@@ -89,7 +89,7 @@
 				<!-- Items: click to select, drag to move, handles to resize, arrows to nudge.
 					The selected one sits above the safe-area guides (z-30), so it can
 					always be dragged even where a guide crosses it; the others sit
-					below, so a full-page background never blocks the guides (not even selected). -->
+					below, so a full-page background never blocks the guides or the items in front of it (not even selected: it keeps its place in the stack). -->
 				<div
 					v-for="box in boxes"
 					:key="box.item.id"
@@ -98,7 +98,7 @@
 					:aria-label="box.label"
 					class="group absolute outline-none touch-none cursor-move"
 					:class="[
-						box.item.id === selectedId ? `${box.coversPage ? 'z-20' : 'z-[35]'} ring-2 ring-(--ui-primary)` : 'z-10 ring-1 ring-transparent hover:ring-(--ui-primary)/60 focus-visible:ring-(--ui-primary)',
+						box.item.id === selectedId ? `${box.coversPage ? 'z-10' : 'z-[35]'} ring-2 ring-(--ui-primary)` : 'z-10 ring-1 ring-transparent hover:ring-(--ui-primary)/60 focus-visible:ring-(--ui-primary)',
 						box.guide && !box.slot ? 'bg-(--ui-primary)/5' : '',
 						// An empty slot (a template's place for a background or scan) or a
 						// locked item never takes the pointer: clicks reach the page and
