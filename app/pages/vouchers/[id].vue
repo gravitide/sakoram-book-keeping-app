@@ -261,6 +261,7 @@
 	import { buildVoucherPdfPayload, resolveVoucherRelatedLabel } from "~/lib/voucher-pdf";
 	import { useBillsStore } from "~/stores/bills";
 	import { useBusinessBanksStore } from "~/stores/business_banks";
+	import { useCreditNotesStore } from "~/stores/credit_notes";
 	import { useInvoicesStore } from "~/stores/invoices";
 	import { usePayslipsStore } from "~/stores/payslips";
 	import { useSettingsStore } from "~/stores/settings";
@@ -335,6 +336,8 @@
 	// + open-another flow.
 	await Promise.all([
 		invoicesStore.ensureLoaded(),
+		// The linked-invoice picker shows balances, which subtract credit notes.
+		useCreditNotesStore().ensureLoaded(),
 		billsStore.ensureLoaded(),
 		payslipsStore.ensureLoaded(),
 		banksStore.ensureLoaded()

@@ -210,8 +210,8 @@ The live open-items list is in the root file.
   upcoming due date (invoices, bills, quote expiries, payslips).
   Hand-rolled grid (no FullCalendar / VCal dep). Filter chips for
   each event kind, per-kind counts on the chips, summary line with
-  visible / overdue counts. Compact density embedded on the
-  dashboard between cashflow/expenses and receivables aging.
+  visible / overdue counts. (The dashboard had a small copy until
+  v0.177.0; it now lists overdue + next 14 days instead.)
 - ✅ **Global back button** in the titlebar, gated on Vue Router's
   history-state position counter so the disabled state stays in
   sync with whether there's actually somewhere to go back to.
@@ -331,8 +331,8 @@ The live open-items list is in the root file.
   geometric sans replaces Inter as the default for both ui_font and
   pdf_font. Inter is still bundled as a secondary fallback in the
   CSS / Typst cascades for missing glyphs.
-- ✅ **Quick-create from calendar** — every cell on `/calendar` (and
-  the dashboard embed) offers two paths to spin off a new document:
+- ✅ **Quick-create from calendar** — every cell on `/calendar`
+  offers two paths to spin off a new document:
   left-click for the day-detail modal's "Create on this day" footer
   buttons, right-click for a UContextMenu with the same actions.
   The picked date threads through to the New modal as the draft's

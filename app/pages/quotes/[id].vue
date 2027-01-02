@@ -702,6 +702,7 @@
 	import { buildQuotePdfPayload } from "~/lib/quote-pdf";
 	import { useBusinessBanksStore } from "~/stores/business_banks";
 	import { useClientsStore } from "~/stores/clients";
+	import { useCreditNotesStore } from "~/stores/credit_notes";
 	import { useInvoicesStore } from "~/stores/invoices";
 	import { canTransition, useQuotesStore } from "~/stores/quotes";
 	import { useSettingsStore } from "~/stores/settings";
@@ -840,7 +841,9 @@
 		settingsStore.ensureLoaded(),
 		clientsStore.ensureLoaded(),
 		banksStore.ensureLoaded(),
-		vouchersStore.ensureLoaded()
+		vouchersStore.ensureLoaded(),
+		// The converted invoice's status subtracts credit notes.
+		useCreditNotesStore().ensureLoaded()
 	]);
 
 	const hydrate = async () => {

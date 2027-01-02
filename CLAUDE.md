@@ -425,6 +425,10 @@ PDF / Typst / page design landmines are in `docs/agents/pdf-rendering.md`.
   notes were first wired in, and 5–7 were missed AGAIN by that fix — a fully
   credited invoice went to the client as a PDF showing its whole total due.
   The symptom of drift is two surfaces disagreeing about one invoice.
+  Copy 1 reads the credit notes STORE, so a page that calls `balanceCentsFor` /
+  `derivedStatus` on invoices must also `ensureLoaded()` credit notes (and
+  vouchers). The dashboard, `/vouchers/[id]` and `/quotes/[id]` didn't until
+  v0.177.0, and counted credited invoices as owed.
   **`bun run verify:sql` is the guard** for the SQL copies: it runs the real
   query strings (dashboard, calendar, and the lifecycle-guard counts, each read
   out of its source file so it can't drift from what's asserted) against a real

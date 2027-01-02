@@ -109,7 +109,7 @@
 				</li>
 			</ol>
 			<HelpCallout variant="tip" title="The dashboard has the same lens">
-				The dashboard's flow widgets — the Net cash tile, Monthly cash flow chart, Expenses by category, and Top clients — follow their own <strong>range chip row</strong> (This month … Fiscal year, plus <strong>All time</strong>). Your pick is remembered per business. Handy while back-filling history: switch to All time or Last year and the numbers you just entered show up immediately. The snapshot tiles (receivables, payables, open quotes) always read "as of today" regardless.
+				The dashboard's <strong>Over time</strong> section — Monthly cash flow, Expenses by category and Top clients — has its own row of periods (This month … Fiscal year, plus <strong>All time</strong>). Your pick is remembered per business. Handy while back-filling history: switch to All time or Last year and the numbers you just entered show up immediately. The rest of the dashboard ignores it: receivables, payables, open quotes, overdue and the next 14 days are always as of today, and Net cash is always this month.
 			</HelpCallout>
 		</HelpSection>
 
