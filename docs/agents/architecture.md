@@ -23,7 +23,7 @@ sakoram_app/
 │  │  ├─ sakoram-icon.svg             ← square mark used in the titlebar
 │  │  └─ sakoram-wordmark.svg         ← wide wordmark used in the welcome screen + About modal
 │  ├─ pages/
-│  │  ├─ index.vue                    ← Dashboard (KPI tiles + cashflow/expenses row + Upcoming calendar embed + receivables aging + recent activity + top clients). A range chip row (This month … Fiscal year / All time, persisted per business via useDashboardRange) drives the FLOW widgets — net-cash tile + the three charts; snapshot tiles (receivables/payables/open quotes/aging) always read "as of today". KPIs reload on every onActivated (keep-alive) AND on range change.
+│  │  ├─ index.vue                    ← Dashboard, attention first: tiles (receivables / payables / open quotes as of today, net cash THIS MONTH) → `DashboardDue` (overdue + next 14 days) → "Over time" (range chips + cash flow, expenses, top clients) → "As of today" (receivables aging, recent activity). The chips (persisted per business via useDashboardRange) change only what sits under "Over time"; keep it that way. KPIs and due lists reload on every onActivated (keep-alive).
 │  │  ├─ welcome.vue                  ← business picker (landing screen); demo-seed overlay while building
 │  │  ├─ onboarding.vue               ← 4-step wizard after creating a new tenant
 │  │  ├─ calendar.vue                 ← full-page month-grid view of every upcoming due-date (invoices / bills / quote expiries / payslips), with kind filter chips
@@ -93,7 +93,8 @@ sakoram_app/
 │  │  ├─ LinkedInvoiceField.vue       ← same shape, open invoices
 │  │  ├─ LinkedPayslipField.vue       ← same shape, unpaid payslips
 │  │  ├─ SignaturePicker.vue          ← shared "insert a saved sign-off" popover for rich-text signature fields (quote/invoice "Prepared by" + letter Signature). Multi-line preview per saved signature (signaturePreviewLines), "Save current as new signature…", + a "Manage in Business details" link. Backed by useLetterSignaturesStore; owns its own ensureLoaded.
-│  │  ├─ UpcomingCalendar.vue         ← month-grid view of every due-date event from useCalendarEvents. Two densities: "full" for the /calendar page, "compact" for the dashboard embed. Day-detail modal footer + per-cell right-click UContextMenu both expose a quick-create flow (Quote / Invoice / Bill / Voucher) routed through one `createForDate(kind, date)` helper that threads the picked date through as the new doc's issue_date (or voucher_date).
+│  │  ├─ DashboardDue.vue             ← dashboard: Overdue (longest first) + Next 14 days, side by side, 6 rows each. Uses the calendar's queries (`fetchCalendarEvents`), so it loads with the tiles and adds no balance maths; sorting / wording in lib/due-list.ts
+│  │  ├─ UpcomingCalendar.vue         ← month-grid view of every due-date event from useCalendarEvents. Used by /calendar. Day-detail modal footer + per-cell right-click UContextMenu both expose a quick-create flow (Quote / Invoice / Bill / Voucher) routed through one `createForDate(kind, date)` helper that threads the picked date through as the new doc's issue_date (or voucher_date).
 │  │  ├─ MonthlyCashFlowChart.vue     ← dashboard: 12-month receipts vs payments (drops to 6 months at lg / xl-expanded)
 │  │  ├─ MonthlySalaryPaidChart.vue   ← payroll dashboard: 12-month salary-paid bars
 │  │  ├─ ReceivablesAgingChart.vue    ← dashboard: outstanding invoices by days-past-due bucket
@@ -261,9 +262,7 @@ sakoram_app/
    stores. Per-source emitters filter out paid / cancelled rows and
    shape what's left into `CalendarEvent` objects keyed by ISO date.
 2. `<UpcomingCalendar>` renders a 6×7 month grid (always rectangular
-   thanks to leading/trailing days from adjacent months). Two
-   densities: `full` for `/calendar`, `compact` for the dashboard
-   embed.
+   thanks to leading/trailing days from adjacent months).
 3. Click a day → modal lists every event for that day with full
    context (kind, party, balance, overdue badge). Click an event →
    navigate to its detail page.

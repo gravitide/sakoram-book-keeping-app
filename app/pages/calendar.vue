@@ -121,7 +121,7 @@
 				<StatChip label="Shown" color="neutral" :value="String(visibleEvents.length)" />
 			</div>
 
-			<UpcomingCalendar density="full" :kind-filter="kindFilter" :calendar="calendar" />
+			<UpcomingCalendar :kind-filter="kindFilter" :calendar="calendar" />
 		</UCard>
 	</div>
 </template>

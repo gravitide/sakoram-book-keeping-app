@@ -38,7 +38,7 @@
 			</div>
 			<!-- Right slot kept for symmetry / future filter chip embed.
 				Empty for now — the page-level filter strip lives on
-				/calendar.vue, and the dashboard embed doesn't need any. -->
+				/calendar.vue. -->
 			<div class="min-w-0 w-[160px]" />
 		</div>
 
@@ -189,12 +189,8 @@
 
 <script setup lang="ts">
 // UpcomingCalendar — month-grid view of every due-date event sourced
-// from useCalendarEvents. Two densities:
-//
-//   - density="full": for the standalone /calendar page. Cells are
-//     taller and show more pills before the "+N more" rollup.
-//   - density="compact": for the dashboard embed. Half the vertical
-//     room, two pills per cell max.
+// from useCalendarEvents, for the /calendar page. (The dashboard shows
+// a short list instead: DashboardDue.)
 //
 // The hand-rolled grid keeps the look consistent with the app's other
 // SVG charts (no Chart.js / FullCalendar / VCal dep). Cell layout is
@@ -207,28 +203,24 @@
 	import { formatLKR } from "~/lib/money";
 
 	const props = withDefaults(defineProps<{
-		density?: "full" | "compact"
 		/** Reactive set of kinds to include. Empty / undefined = show all. */
 		kindFilter?: Set<CalendarEventKind>
 		/**
 		 * Shared calendar instance from the parent. When supplied (the
 		 * /calendar page), this grid + the page's chip counts agree on one
-		 * visible month and fetch once. Omitted (dashboard embed) = self-manage.
+		 * visible month and fetch once. Omitted = self-manage.
 		 */
 		calendar?: ReturnType<typeof useCalendarEvents>
 	}>(), {
-		density: "full",
 		kindFilter: undefined,
 		calendar: undefined
 	});
 
 	const router = useRouter();
 
-	// Density-driven cell sizing. Keeping the day-pill rendering identical
-	// across densities — only the per-cell height and max-event count
-	// differ. Bumping these are the natural knobs to tune the look later.
-	const cellHeight = computed(() => (props.density === "compact" ? 76 : 116));
-	const maxEventsPerCell = computed(() => (props.density === "compact" ? 2 : 4));
+	// The natural knobs to tune the look later.
+	const cellHeight = 116;
+	const maxEventsPerCell = 4;
 
 	// Days-of-week header. en-US short names, Sunday-first to match the
 	// other date pickers (UCalendar default). Locale handling can be
@@ -243,8 +235,7 @@
 	// Anchor month state + windowed event data both come from one calendar
 	// instance now (the composable owns the cursor + the per-month fetch).
 	// Prop-or-self: the /calendar page supplies a shared instance so its chip
-	// counts and this grid agree on the visible month and fetch once; the
-	// dashboard embed passes nothing and we self-manage.
+	// counts and this grid agree on the visible month and fetch once.
 	const filterRef = computed(() => props.kindFilter ?? new Set<CalendarEventKind>());
 	const calendar = props.calendar ?? useCalendarEvents(filterRef);
 	const {

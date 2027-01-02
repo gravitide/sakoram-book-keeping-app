@@ -76,192 +76,10 @@
 			</UCard>
 		</div>
 
-		<!-- Charts / activity skeleton — visible until every store has
-			hydrated. With ~3400 rows total this can run a few seconds
-			on first load. Each card carries a content-shaped placeholder
-			that hints at the upcoming layout (mini bars, donut, calendar
-			grid, list rows) instead of a flat rectangle — feels like a
-			page that's loading rather than a page that's broken. -->
-		<div
-			v-if="!dataReady && !loadError"
-			:class="kpis ? '' : 'mt-6'"
-			class="space-y-4 animate-pulse"
-			aria-busy="true"
-			aria-live="polite"
-		>
-			<div class="text-sm text-(--ui-text-muted) flex items-center gap-2 animate-none">
-				<UIcon name="i-lucide-loader-circle" class="size-4 animate-spin text-(--ui-primary)" />
-				Loading charts and activity…
-			</div>
-
-			<!-- Row 1: Cash flow bars (col-span-4) + Expenses donut
-				(col-span-2). Mirrors the real lg:grid-cols-6 split. -->
-			<div class="grid grid-cols-1 lg:grid-cols-6 gap-4">
-				<UCard class="lg:col-span-4">
-					<template #header>
-						<div class="space-y-1.5">
-							<div class="h-3 w-32 rounded bg-(--ui-bg-muted)" />
-							<div class="h-2 w-48 rounded bg-(--ui-bg-muted)/60" />
-						</div>
-					</template>
-					<!-- Fake twin-bar chart: 12 month columns, two bars
-						each at deterministic varying heights so the
-						shape reads as a chart immediately. -->
-					<div class="flex items-end gap-1.5 h-44">
-						<div
-							v-for="n in 12"
-							:key="`cf-skel-${n}`"
-							class="flex gap-0.5 flex-1"
-						>
-							<div
-								class="flex-1 rounded-sm bg-(--ui-bg-muted)"
-								:style="{ height: `${30 + ((n * 17) % 55)}%` }"
-							/>
-							<div
-								class="flex-1 rounded-sm bg-(--ui-bg-muted)/70"
-								:style="{ height: `${20 + ((n * 23) % 60)}%` }"
-							/>
-						</div>
-					</div>
-				</UCard>
-
-				<UCard class="lg:col-span-2">
-					<template #header>
-						<div class="space-y-1.5">
-							<div class="h-3 w-28 rounded bg-(--ui-bg-muted)" />
-							<div class="h-2 w-36 rounded bg-(--ui-bg-muted)/60" />
-						</div>
-					</template>
-					<!-- Donut + legend rows. The donut is a thick-ring
-						circle (border trick — no SVG needed). -->
-					<div class="flex items-center gap-4">
-						<div class="size-28 shrink-0 rounded-full border-[14px] border-(--ui-bg-muted)" />
-						<div class="flex-1 space-y-2">
-							<div class="h-3 rounded bg-(--ui-bg-muted)" />
-							<div class="h-3 w-4/5 rounded bg-(--ui-bg-muted)" />
-							<div class="h-3 w-3/5 rounded bg-(--ui-bg-muted)" />
-							<div class="h-3 w-2/5 rounded bg-(--ui-bg-muted)/60" />
-						</div>
-					</div>
-				</UCard>
-			</div>
-
-			<!-- Calendar — 6×7 grid of day cells. -->
-			<UCard>
-				<template #header>
-					<div class="space-y-1.5">
-						<div class="h-3 w-20 rounded bg-(--ui-bg-muted)" />
-						<div class="h-2 w-56 rounded bg-(--ui-bg-muted)/60" />
-					</div>
-				</template>
-				<div class="grid grid-cols-7 gap-1">
-					<div
-						v-for="n in 42"
-						:key="`cal-skel-${n}`"
-						class="aspect-square rounded-sm bg-(--ui-bg-muted)"
-						:class="(n + Math.floor((n - 1) / 7)) % 2 === 0 ? 'opacity-90' : 'opacity-60'"
-					/>
-				</div>
-			</UCard>
-
-			<!-- Receivables aging — 5 horizontal bars, decreasing width
-				(longest bar = 0-30 days bucket). -->
-			<UCard>
-				<template #header>
-					<div class="space-y-1.5">
-						<div class="h-3 w-32 rounded bg-(--ui-bg-muted)" />
-						<div class="h-2 w-44 rounded bg-(--ui-bg-muted)/60" />
-					</div>
-				</template>
-				<div class="space-y-2.5">
-					<div
-						v-for="(w, i) in [85, 70, 55, 40, 25]"
-						:key="`age-skel-${i}`"
-						class="flex items-center gap-3"
-					>
-						<div class="h-3 w-16 rounded bg-(--ui-bg-muted)" />
-						<div
-							class="h-6 rounded bg-(--ui-bg-muted)"
-							:style="{ width: `${w}%` }"
-						/>
-					</div>
-				</div>
-			</UCard>
-
-			<!-- Recent activity (col-span-2) + Overdue list (col-span-1).
-				Each is a list of avatar + two text lines + trailing
-				amount. -->
-			<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-				<UCard class="lg:col-span-2">
-					<template #header>
-						<div class="space-y-1.5">
-							<div class="h-3 w-28 rounded bg-(--ui-bg-muted)" />
-							<div class="h-2 w-44 rounded bg-(--ui-bg-muted)/60" />
-						</div>
-					</template>
-					<div class="space-y-3">
-						<div
-							v-for="n in 5"
-							:key="`act-skel-${n}`"
-							class="flex items-center gap-3"
-						>
-							<div class="size-8 shrink-0 rounded-md bg-(--ui-bg-muted)" />
-							<div class="flex-1 space-y-1.5">
-								<div class="h-3 w-3/5 rounded bg-(--ui-bg-muted)" />
-								<div class="h-2 w-2/5 rounded bg-(--ui-bg-muted)/60" />
-							</div>
-							<div class="h-3 w-16 rounded bg-(--ui-bg-muted)" />
-						</div>
-					</div>
-				</UCard>
-
-				<UCard>
-					<template #header>
-						<div class="space-y-1.5">
-							<div class="h-3 w-20 rounded bg-(--ui-bg-muted)" />
-							<div class="h-2 w-32 rounded bg-(--ui-bg-muted)/60" />
-						</div>
-					</template>
-					<div class="space-y-3">
-						<div
-							v-for="n in 4"
-							:key="`od-skel-${n}`"
-							class="flex items-center gap-3"
-						>
-							<div class="size-6 shrink-0 rounded-full bg-(--ui-bg-muted)" />
-							<div class="flex-1 space-y-1">
-								<div class="h-3 w-4/5 rounded bg-(--ui-bg-muted)" />
-								<div class="h-2 w-1/2 rounded bg-(--ui-bg-muted)/60" />
-							</div>
-						</div>
-					</div>
-				</UCard>
-			</div>
-		</div>
-
 		<!-- Real KPI tiles. Rendered as soon as `kpis` populates, even
 			if the stores below are still loading — that's the whole
 			point of the two-tier split. -->
 		<template v-if="kpis">
-			<!-- Range chips: one global lens for the FLOW widgets (net
-				cash tile, monthly cash flow, expenses by category, top
-				clients). Snapshot tiles (receivables / payables / open
-				quotes / aging) always read "as of today" and ignore it.
-				Selection persists per business — see useDashboardRange. -->
-			<div class="flex items-center gap-1 flex-wrap mb-4">
-				<UIcon name="i-lucide-calendar-range" class="size-3.5 text-(--ui-text-muted) mr-1" />
-				<UButton
-					v-for="p in presets"
-					:key="p.id"
-					size="xs"
-					:color="preset === p.id ? 'primary' : 'neutral'"
-					:variant="preset === p.id ? 'soft' : 'ghost'"
-					@click="preset = p.id"
-				>
-					{{ p.label }}
-				</UButton>
-			</div>
-
 			<!-- KPI tiles -->
 			<!-- Layout: 1 col (mobile) → 4 col (md+). The money figures
 			switch to compact form (K/M/B) at md and lg where tile width
@@ -345,27 +163,126 @@
 					</UCard>
 				</NuxtLink>
 
-				<UCard class="h-full">
-					<div class="flex items-start justify-between gap-2">
-						<div class="text-xs text-(--ui-text-muted) leading-tight min-h-[2lh]">
-							Net cash · {{ range.label }}
+				<NuxtLink to="/reports/cash-flow" class="block group h-full">
+					<UCard class="h-full transition group-hover:border-(--ui-primary)">
+						<div class="flex items-start justify-between gap-2">
+							<div class="text-xs text-(--ui-text-muted) leading-tight min-h-[2lh]">
+								Net cash this month
+							</div>
+							<UIcon :name="netCashThisMonth >= 0 ? 'i-lucide-trending-up' : 'i-lucide-trending-down'" class="size-4" :class="netCashThisMonth >= 0 ? 'text-(--ui-success)' : 'text-(--ui-error)'" />
 						</div>
-						<UIcon name="i-lucide-trending-up" class="size-4" :class="netCashInRange >= 0 ? 'text-(--ui-success)' : 'text-(--ui-error)'" />
+						<div
+							class="mt-2 text-2xl md:text-xl 2xl:text-2xl font-semibold tabular-nums"
+							:class="netCashThisMonth >= 0 ? 'text-(--ui-text)' : 'text-(--ui-error)'"
+							:title="`${netCashThisMonth >= 0 ? '+' : '−'}${formatLKR(Math.abs(netCashThisMonth))}`"
+						>
+							{{ netCashThisMonth >= 0 ? '+' : '−' }}{{ kpiMoney(Math.abs(netCashThisMonth)) }}
+						</div>
+						<div class="mt-1 text-xs text-(--ui-text-muted) flex items-center gap-3">
+							<span class="text-(--ui-success) whitespace-nowrap" :title="formatLKR(receiptsThisMonth)">+{{ formatMoneyCompact(receiptsThisMonth) }}</span>
+							<span class="text-(--ui-error) whitespace-nowrap" :title="formatLKR(paymentsThisMonth)">−{{ formatMoneyCompact(paymentsThisMonth) }}</span>
+						</div>
+					</UCard>
+				</NuxtLink>
+			</div>
+		</template>
+
+		<!-- Late money, then what is due next. Loads from SQL with the tiles. -->
+		<DashboardDue class="mb-8" />
+
+		<!-- Everything under this heading follows the chips. Cards about
+			today (the tiles, due lists, aging, activity) sit elsewhere, so it is
+			clear what a chip changes. The pick persists per business — see
+			useDashboardRange. -->
+		<div class="flex items-center justify-between gap-x-4 gap-y-2 flex-wrap mb-3">
+			<h2 class="text-lg font-semibold">
+				Over time
+			</h2>
+			<div class="flex items-center gap-1 flex-wrap" role="group" aria-label="Period for the charts">
+				<UIcon name="i-lucide-calendar-range" class="size-3.5 text-(--ui-text-muted) mr-1" />
+				<UButton
+					v-for="p in presets"
+					:key="p.id"
+					size="xs"
+					:color="preset === p.id ? 'primary' : 'neutral'"
+					:variant="preset === p.id ? 'soft' : 'ghost'"
+					:aria-pressed="preset === p.id"
+					@click="preset = p.id"
+				>
+					{{ p.label }}
+				</UButton>
+			</div>
+		</div>
+
+		<!-- Charts / activity skeleton — visible until every store has
+			hydrated. With ~3400 rows total this can run a few seconds
+			on first load. Each card carries a content-shaped placeholder
+			that hints at the upcoming layout (mini bars, donut) instead of
+			a flat rectangle — feels like a page that's loading rather than
+			a page that's broken. -->
+		<div
+			v-if="!dataReady && !loadError"
+			class="space-y-4 mb-8 animate-pulse"
+			aria-busy="true"
+			aria-live="polite"
+		>
+			<div class="text-sm text-(--ui-text-muted) flex items-center gap-2 animate-none">
+				<UIcon name="i-lucide-loader-circle" class="size-4 animate-spin text-(--ui-primary)" />
+				Loading charts…
+			</div>
+
+			<!-- Row 1: Cash flow bars (col-span-4) + Expenses donut
+				(col-span-2). Mirrors the real lg:grid-cols-6 split. -->
+			<div class="grid grid-cols-1 lg:grid-cols-6 gap-4">
+				<UCard class="lg:col-span-4">
+					<template #header>
+						<div class="space-y-1.5">
+							<div class="h-3 w-32 rounded bg-(--ui-bg-muted)" />
+							<div class="h-2 w-48 rounded bg-(--ui-bg-muted)/60" />
+						</div>
+					</template>
+					<!-- Fake twin-bar chart: 12 month columns, two bars
+						each at deterministic varying heights so the
+						shape reads as a chart immediately. -->
+					<div class="flex items-end gap-1.5 h-44">
+						<div
+							v-for="n in 12"
+							:key="`cf-skel-${n}`"
+							class="flex gap-0.5 flex-1"
+						>
+							<div
+								class="flex-1 rounded-sm bg-(--ui-bg-muted)"
+								:style="{ height: `${30 + ((n * 17) % 55)}%` }"
+							/>
+							<div
+								class="flex-1 rounded-sm bg-(--ui-bg-muted)/70"
+								:style="{ height: `${20 + ((n * 23) % 60)}%` }"
+							/>
+						</div>
 					</div>
-					<div
-						class="mt-2 text-2xl md:text-xl 2xl:text-2xl font-semibold tabular-nums"
-						:class="netCashInRange >= 0 ? 'text-(--ui-text)' : 'text-(--ui-error)'"
-						:title="`${netCashInRange >= 0 ? '+' : '−'}${formatLKR(Math.abs(netCashInRange))}`"
-					>
-						{{ netCashInRange >= 0 ? '+' : '−' }}{{ kpiMoney(Math.abs(netCashInRange)) }}
-					</div>
-					<div class="mt-1 text-xs text-(--ui-text-muted) flex items-center gap-3">
-						<span class="text-(--ui-success)" :title="formatLKR(receiptsInRange)">+{{ kpiMoney(receiptsInRange) }}</span>
-						<span class="text-(--ui-error)" :title="formatLKR(paymentsInRange)">−{{ kpiMoney(paymentsInRange) }}</span>
+				</UCard>
+
+				<UCard class="lg:col-span-2">
+					<template #header>
+						<div class="space-y-1.5">
+							<div class="h-3 w-28 rounded bg-(--ui-bg-muted)" />
+							<div class="h-2 w-36 rounded bg-(--ui-bg-muted)/60" />
+						</div>
+					</template>
+					<!-- Donut + legend rows. The donut is a thick-ring
+						circle (border trick — no SVG needed). -->
+					<div class="flex items-center gap-4">
+						<div class="size-28 shrink-0 rounded-full border-[14px] border-(--ui-bg-muted)" />
+						<div class="flex-1 space-y-2">
+							<div class="h-3 rounded bg-(--ui-bg-muted)" />
+							<div class="h-3 w-4/5 rounded bg-(--ui-bg-muted)" />
+							<div class="h-3 w-3/5 rounded bg-(--ui-bg-muted)" />
+							<div class="h-3 w-2/5 rounded bg-(--ui-bg-muted)/60" />
+						</div>
 					</div>
 				</UCard>
 			</div>
-		</template>
+		</div>
 
 		<!-- Real charts / activity. Gated on every store having hydrated,
 			so the chart components don't render with empty arrays
@@ -377,11 +294,7 @@
 			expanded = 3/6 + 3/6 (donut + legend; cashflow shrinks).
 			At 2xl a 5-col grid is fixed at 3/5 + 2/5 with the donut
 			always shown (toggle hidden — there's enough room without
-			compromise).
-
-			Calendar + receivables aging now live in their own rows
-			below this block — see the cards under the calendar
-			placement comment. -->
+			compromise). -->
 			<div class="grid grid-cols-1 lg:grid-cols-6 2xl:grid-cols-5 gap-4 mb-4">
 				<UCard
 					style="view-transition-name: dashboard-cashflow"
@@ -456,54 +369,48 @@
 				</UCard>
 			</div>
 
-			<!-- Upcoming due-dates calendar. Compact density so the
-			dashboard row stays roughly aligned in height with the
-			surrounding cards. "View calendar" link in the header jumps
-			to the full page for the fuller view + filter chips. -->
-			<UCard class="mb-4">
+			<!-- Top clients — full-width (the list-with-bars reads better
+			with horizontal room). -->
+			<UCard>
 				<template #header>
 					<div class="flex items-center justify-between gap-2">
 						<div>
 							<div class="font-medium">
-								Upcoming
+								Top clients
 							</div>
 							<div class="text-xs text-(--ui-text-muted) mt-0.5">
-								Due dates across receivables, payables, quote expiries and payslips.
+								Invoiced revenue — {{ range.label.toLowerCase() }} — concentration check.
 							</div>
 						</div>
-						<NuxtLink to="/calendar" class="text-xs text-(--ui-primary) hover:underline inline-flex items-center gap-1">
-							View calendar
-							<UIcon name="i-lucide-arrow-right" class="size-3.5" />
-						</NuxtLink>
+						<UIcon name="i-lucide-users" class="size-4 text-(--ui-text-muted)" />
 					</div>
 				</template>
-				<UpcomingCalendar density="compact" />
+				<TopClientsChart :from="range.from" :to="range.to" :range-label="range.label" />
 			</UCard>
 
-			<!-- Receivables aging — full-width row, sits below the calendar
-			so "what's coming due" reads first, then the past-due
-			breakdown for finer triage. -->
-			<UCard class="mb-4">
-				<template #header>
-					<div class="flex items-center justify-between gap-2">
-						<div>
-							<div class="font-medium">
-								Receivables aging
+			<!-- Where things stand today. Kept out from under the range
+			chips, which these two cards ignore. -->
+			<h2 class="text-lg font-semibold mt-8 mb-3">
+				As of today
+			</h2>
+			<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+				<UCard>
+					<template #header>
+						<div class="flex items-center justify-between gap-2">
+							<div>
+								<div class="font-medium">
+									Receivables aging
+								</div>
+								<div class="text-xs text-(--ui-text-muted) mt-0.5">
+									Outstanding invoice balances by days past due.
+								</div>
 							</div>
-							<div class="text-xs text-(--ui-text-muted) mt-0.5">
-								Outstanding invoice balances by days past due.
-							</div>
+							<UIcon name="i-lucide-alarm-clock" class="size-4 text-(--ui-text-muted)" />
 						</div>
-						<UIcon name="i-lucide-alarm-clock" class="size-4 text-(--ui-text-muted)" />
-					</div>
-				</template>
-				<ReceivablesAgingChart />
-			</UCard>
+					</template>
+					<ReceivablesAgingChart />
+				</UCard>
 
-			<!-- Recent activity + at-a-glance lists. Placed above Top clients
-			so the things that need attention (activity, overdue) come
-			first. -->
-			<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
 				<UCard class="lg:col-span-2">
 					<template #header>
 						<div class="flex items-center justify-between">
@@ -530,7 +437,7 @@
 								<div class="min-w-0 flex-1">
 									<div class="flex items-center gap-2 flex-wrap">
 										<span class="font-medium text-sm tabular-nums">{{ item.number }}</span>
-										<UBadge :color="item.badgeColor" variant="subtle" size="sm">
+										<UBadge color="neutral" variant="subtle" size="sm">
 											{{ item.kindLabel }}
 										</UBadge>
 										<span class="text-xs text-(--ui-text-muted) truncate">
@@ -551,61 +458,7 @@
 						</li>
 					</ul>
 				</UCard>
-
-				<UCard>
-					<template #header>
-						<div class="flex items-center justify-between">
-							<div class="font-medium">
-								Overdue
-							</div>
-							<UIcon name="i-lucide-alarm-clock" class="size-4 text-(--ui-error)" />
-						</div>
-					</template>
-
-					<div v-if="overdueItems.length === 0" class="text-sm text-(--ui-text-muted) py-3">
-						Nothing overdue. Nice.
-					</div>
-					<ul v-else class="space-y-2">
-						<li v-for="item in overdueItems" :key="`${item.kind}-${item.id}`">
-							<NuxtLink
-								:to="item.to"
-								class="flex items-center justify-between gap-2 hover:text-(--ui-primary) text-sm"
-							>
-								<div class="min-w-0">
-									<div class="font-medium tabular-nums truncate">
-										{{ item.number }}
-									</div>
-									<div class="text-xs text-(--ui-text-muted) truncate">
-										{{ item.subtitle }} · due {{ item.dueDate }}
-									</div>
-								</div>
-								<div class="text-sm font-medium tabular-nums shrink-0" :class="item.amountClass">
-									{{ formatLKR(item.amountCents) }}
-								</div>
-							</NuxtLink>
-						</li>
-					</ul>
-				</UCard>
 			</div>
-
-			<!-- Top clients — full-width (the list-with-bars reads better
-			with horizontal room). Sits below activity / overdue. -->
-			<UCard>
-				<template #header>
-					<div class="flex items-center justify-between gap-2">
-						<div>
-							<div class="font-medium">
-								Top clients
-							</div>
-							<div class="text-xs text-(--ui-text-muted) mt-0.5">
-								Invoiced revenue — {{ range.label.toLowerCase() }} — concentration check.
-							</div>
-						</div>
-						<UIcon name="i-lucide-users" class="size-4 text-(--ui-text-muted)" />
-					</div>
-				</template>
-				<TopClientsChart :from="range.from" :to="range.to" :range-label="range.label" />
-			</UCard>
 		</template>
 	</div>
 </template>
@@ -620,9 +473,12 @@
 	import type { DashboardKpis } from "~/lib/dashboard-data";
 	import type { ClientSnapshot } from "~/stores/quotes";
 	import { useMediaQuery } from "@vueuse/core";
+	import { todayISO } from "~/lib/calendar-events";
 	import { loadDashboardKpis } from "~/lib/dashboard-data";
+	import { resolveDashboardRange } from "~/lib/dashboard-range";
 	import { formatLKR, formatMoneyCompact } from "~/lib/money";
 	import { useBillsStore } from "~/stores/bills";
+	import { useCreditNotesStore } from "~/stores/credit_notes";
 	import { useInvoicesStore } from "~/stores/invoices";
 	import { usePayslipsStore } from "~/stores/payslips";
 	import { useQuotesStore } from "~/stores/quotes";
@@ -635,10 +491,10 @@
 	const quotesStore = useQuotesStore();
 	const vouchersStore = useVouchersStore();
 	const payslipsStore = usePayslipsStore();
+	const creditNotesStore = useCreditNotesStore();
 
-	// Global range lens for the flow widgets (net cash tile + the three
-	// charts). Preset chips render above the KPI strip; the selection
-	// persists per business. Snapshot tiles ignore it by design.
+	// The period behind "Over time" (cash flow, expenses, top clients). The
+	// selection persists per business. Nothing else on the page follows it.
 	const { preset, range, presets } = useDashboardRange();
 
 	// Expand/collapse state for the Expenses-by-category card. Only
@@ -724,7 +580,7 @@
 	// bucketing). So:
 	//
 	//   - `kpis` populates in <500ms; KPI section paints immediately.
-	//   - `dataReady` (all 5 stores hydrated) takes longer at heavy
+	//   - `dataReady` (every store hydrated) takes longer at heavy
 	//     volume; chart section keeps its skeleton until then.
 	//
 	// Both ride alongside the existing `ensureLoaded` cache — second
@@ -738,6 +594,7 @@
 		&& quotesStore.loaded
 		&& vouchersStore.loaded
 		&& payslipsStore.loaded
+		&& creditNotesStore.loaded
 	);
 
 	// KPI aggregates reload on EVERY activation, not just first mount —
@@ -749,18 +606,13 @@
 	// them per visit is free.
 	const refreshKpis = async () => {
 		try {
-			kpis.value = await loadDashboardKpis({ from: range.value.from, to: range.value.to });
+			const month = resolveDashboardRange("thisMonth", todayISO(), 1);
+			kpis.value = await loadDashboardKpis({ from: month.from, to: month.to });
 			loadError.value = null;
 		} catch (err) {
 			loadError.value = err instanceof Error ? err.message : String(err);
 		}
 	};
-
-	// Chip clicks re-run the (cheap) KPI aggregates so the net-cash tile
-	// follows the picked range; the charts react to the range via props.
-	watch(range, () => {
-		void refreshKpis();
-	});
 
 	// onActivated also fires on the initial mount (right after
 	// onMounted), so this is the ONLY kpi load — no double fetch on the
@@ -781,7 +633,10 @@
 				billsStore.ensureLoaded(),
 				quotesStore.ensureLoaded(),
 				vouchersStore.ensureLoaded(),
-				payslipsStore.ensureLoaded()
+				payslipsStore.ensureLoaded(),
+				// Invoice balances subtract credit notes; without this the
+				// aging card counts a credited invoice as still owed.
+				creditNotesStore.ensureLoaded()
 			]);
 		} catch (err) {
 			loadError.value = err instanceof Error ? err.message : String(err);
@@ -857,9 +712,9 @@
 	const openQuotesCount = computed(() => kpis.value?.quotes.open_count ?? 0);
 	const acceptedQuotesCount = computed(() => kpis.value?.quotes.accepted_count ?? 0);
 	const openQuotesValue = computed(() => kpis.value?.quotes.open_value_cents ?? 0);
-	const receiptsInRange = computed(() => kpis.value?.cash.receipts_cents ?? 0);
-	const paymentsInRange = computed(() => kpis.value?.cash.payments_cents ?? 0);
-	const netCashInRange = computed(() => receiptsInRange.value - paymentsInRange.value);
+	const receiptsThisMonth = computed(() => kpis.value?.cash.receipts_cents ?? 0);
+	const paymentsThisMonth = computed(() => kpis.value?.cash.payments_cents ?? 0);
+	const netCashThisMonth = computed(() => receiptsThisMonth.value - paymentsThisMonth.value);
 
 	// --- Recent activity feed ---
 
@@ -877,7 +732,6 @@
 		to: string
 		icon: string
 		iconClass: string
-		badgeColor: "primary" | "success" | "warning" | "error" | "info" | "neutral"
 	}
 
 	const parseClientName = (snap: string): string => {
@@ -922,8 +776,7 @@
 				amountClass: "text-(--ui-text-muted)",
 				to: `/quotes/${q.id}`,
 				icon: "i-lucide-file-text",
-				iconClass: "text-(--ui-text-muted)",
-				badgeColor: "neutral"
+				iconClass: "text-(--ui-text-muted)"
 			});
 		}
 
@@ -941,8 +794,7 @@
 				amountClass: "text-(--ui-text)",
 				to: `/invoices/${i.id}`,
 				icon: "i-lucide-receipt",
-				iconClass: "text-(--ui-primary)",
-				badgeColor: "primary"
+				iconClass: "text-(--ui-primary)"
 			});
 		}
 
@@ -960,8 +812,7 @@
 				amountClass: "text-(--ui-text)",
 				to: `/bills/${b.id}`,
 				icon: "i-lucide-file-input",
-				iconClass: "text-(--ui-warning)",
-				badgeColor: "warning"
+				iconClass: "text-(--ui-warning)"
 			});
 		}
 
@@ -980,63 +831,12 @@
 				amountClass: isReceipt ? "text-(--ui-success)" : "text-(--ui-error)",
 				to: `/vouchers/${v.id}`,
 				icon: "i-lucide-ticket",
-				iconClass: isReceipt ? "text-(--ui-success)" : "text-(--ui-error)",
-				badgeColor: isReceipt ? "success" : "error"
+				iconClass: isReceipt ? "text-(--ui-success)" : "text-(--ui-error)"
 			});
 		}
 
 		// Sort by created_at descending (lex sort works for ISO timestamps).
 		items.sort((a, b) => (a.sortKey < b.sortKey ? 1 : a.sortKey > b.sortKey ? -1 : 0));
-		return items.slice(0, 10);
-	});
-
-	// --- Overdue list (right column) ---
-
-	interface OverdueItem {
-		kind: "invoice" | "bill"
-		id: number
-		number: string
-		subtitle: string
-		dueDate: string
-		amountCents: number
-		amountClass: string
-		to: string
-	}
-
-	const overdueItems = computed<OverdueItem[]>(() => {
-		const items: OverdueItem[] = [];
-		for (const i of invoicesStore.invoices) {
-			// Invoice status is now derived from linked receipt vouchers
-			// + due date — the persisted column is only draft|sent|cancelled.
-			if (invoicesStore.derivedStatus(i) !== "overdue") continue;
-			items.push({
-				kind: "invoice",
-				id: i.id,
-				number: i.number,
-				subtitle: parseClientName(i.client_snapshot),
-				dueDate: formatDate(i.due_date),
-				amountCents: invoicesStore.balanceCentsFor(i),
-				amountClass: "text-(--ui-error)",
-				to: `/invoices/${i.id}`
-			});
-		}
-		for (const b of billsStore.bills) {
-			// Bill status is now derived from the linked payment vouchers
-			// + due date — the row's persisted `status` is just open|cancelled.
-			if (billsStore.derivedStatus(b) !== "overdue") continue;
-			items.push({
-				kind: "bill",
-				id: b.id,
-				number: b.number,
-				subtitle: parseVendorName(b.vendor_snapshot),
-				dueDate: formatDate(b.due_date),
-				amountCents: billsStore.balanceCentsFor(b),
-				amountClass: "text-(--ui-warning)",
-				to: `/bills/${b.id}`
-			});
-		}
-		// Earliest due_date first (the most painful one).
-		items.sort((a, b) => (a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : 0));
-		return items.slice(0, 6);
+		return items.slice(0, 8);
 	});
 </script>

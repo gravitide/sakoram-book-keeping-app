@@ -82,6 +82,17 @@ async function fetchPayslipEvents(from: string, to: string, today: string): Prom
 	return rows.map((r) => buildPayslipEvent(r, today)).filter((e): e is CalendarEvent => e !== null);
 }
 
+/** Everything still to settle with a date in the (inclusive) range. */
+export async function fetchCalendarEvents(from: string, to: string): Promise<CalendarEvent[]> {
+	const today = todayISO();
+	return (await Promise.all([
+		fetchInvoiceEvents(from, to, today),
+		fetchBillEvents(from, to, today),
+		fetchQuoteEvents(from, to, today),
+		fetchPayslipEvents(from, to, today)
+	])).flat();
+}
+
 /**
  * Range-driven calendar events. Owns the month cursor; fetches only the
  * visible 42-day window. `kindFilter` is reactive — pass a Set ref to drive
@@ -119,16 +130,9 @@ export const useCalendarEvents = (kindFilter?: Ref<Set<CalendarEventKind>>) => {
 
 	async function fetchWindow() {
 		const { from, to } = windowRange.value;
-		const today = todayISO();
 		loading.value = true;
 		try {
-			const [inv, bill, quote, pay] = await Promise.all([
-				fetchInvoiceEvents(from, to, today),
-				fetchBillEvents(from, to, today),
-				fetchQuoteEvents(from, to, today),
-				fetchPayslipEvents(from, to, today)
-			]);
-			windowEvents.value = [...inv, ...bill, ...quote, ...pay];
+			windowEvents.value = await fetchCalendarEvents(from, to);
 		} finally {
 			loading.value = false;
 		}
