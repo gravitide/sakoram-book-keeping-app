@@ -49,7 +49,7 @@ sakoram_app/
 │  │     ├─ index.vue                 ← redirect to /settings/company
 │  │     ├─ company.vue               ← business info, address, bank, signatures, defaults, logo
 │  │     ├─ pdf.vue                   ← a launcher: the saved design's live page-1 render, a summary, **Open page designer** (+ its help ?). Everything about the page is edited in the designer window
-│  │     ├─ appearance.vue            ← UI font, theme color (9 swatches + custom), light/dark/system toggle, zoom (6 discrete steps)
+│  │     ├─ appearance.vue            ← two cards: **This computer** (theme tiles, zoom; both apply at once) and **This business** (theme color, UI font; saved with the save bar)
 │  │     ├─ payroll.vue               ← cycle template (period_start_day / period_end_day / pay_day)
 │  │     ├─ letters.vue               ← manage letter_categories (name-only lookup) + an **Open page designer** button. A letter's "pre-printed paper" choice prints none of the design (keeps its safe area)
 │  │     ├─ businesses.vue            ← tenant CRUD + Export/Import (local .zip)
@@ -90,6 +90,7 @@ sakoram_app/
 │  │  ├─ PdfPreviewModal.vue          ← chromeless PDF preview (header sr-only, PDFium toolbar suppressed via #toolbar=0). iframe loads from a same-origin blob URL (built from the temp file via tauri-plugin-fs readFile) so the footer "Print" button can call contentWindow.print() without tripping same-origin policy.
 │  │  ├─ PhoneUploadModal.vue         ← QR + LAN-server flow to attach a photo from a phone
 │  │  ├─ AttachmentsCard.vue          ← shared attachments card (local + phone upload) for all document detail pages
+│  │  ├─ SteppedSlider.vue            ← slider over a fixed list of values (Appearance zoom). Knob, dots and labels share one position function in `lib/stepped-slider.ts`; sends its value on release, not while dragging
 │  │  ├─ StatusBadge.vue              ← color-coded status badges (no `primary` — theme-stable semantic colours only). min-w-24 + uppercase + tracking-wider so every badge sits at uniform width.
 │  │  ├─ StatChip.vue                 ← joined-pill stat readout (filled label + outlined value). Used for the filtered-totals row above every list table.
 │  │  ├─ LinkedBillField.vue          ← USelectMenu of open bills with status badge + remaining balance — used by the new-voucher form

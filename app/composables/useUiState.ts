@@ -14,7 +14,7 @@ const BREAKPOINT_BADGE_KEY = "sakoram.ui.showBreakpointBadge";
 // rem cascade (Tailwind / NuxtUI units are rem-based).
 export const ZOOM_LEVELS = [80, 85, 90, 95, 100, 105, 110, 115, 125, 150] as const;
 export type ZoomLevel = (typeof ZOOM_LEVELS)[number];
-const DEFAULT_ZOOM: ZoomLevel = 100;
+export const DEFAULT_ZOOM: ZoomLevel = 100;
 
 const isZoomLevel = (n: number): n is ZoomLevel =>
 	(ZOOM_LEVELS as readonly number[]).includes(n);

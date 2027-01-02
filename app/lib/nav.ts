@@ -211,10 +211,10 @@ export const NAV: NavBlock[] = [
 				keywords: "dark light",
 				group: THIS_APP,
 				sections: [
-					{ hash: "#ui-font", label: "UI font", icon: "i-lucide-type" },
-					{ hash: "#theme-color", label: "Theme color", icon: "i-lucide-palette" },
 					{ hash: "#theme", label: "Theme", icon: "i-lucide-sun-moon" },
-					{ hash: "#zoom", label: "Zoom", icon: "i-lucide-zoom-in" }
+					{ hash: "#zoom", label: "Zoom", icon: "i-lucide-zoom-in" },
+					{ hash: "#theme-color", label: "Theme color", icon: "i-lucide-palette" },
+					{ hash: "#ui-font", label: "UI font", icon: "i-lucide-type" }
 				]
 			},
 			{ to: "/settings/businesses", label: "Businesses", icon: "i-lucide-briefcase", keywords: "switch companies export import", group: THIS_APP },

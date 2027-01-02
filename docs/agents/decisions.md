@@ -38,7 +38,7 @@ calendar). See `app/layouts/default.vue`.
 
 ### Why root-`font-size` for UI zoom (not CSS `zoom` or `transform: scale`)
 
-User-facing zoom levels (80, 90, 100, 110, 125, 150 %) are applied via
+User-facing zoom levels (`ZOOM_LEVELS`, 80 to 150 %) are applied via
 `document.documentElement.style.fontSize = '<level%>'`. Tailwind v4 +
 NuxtUI 4 are almost entirely rem-based, so the whole interface scales
 proportionally — fonts, paddings, icons, gaps, modals, teleported
@@ -529,3 +529,9 @@ The picker on `/settings/appearance` uses `useColorMode()` from
 `system` (default — follows the OS), `light`, `dark`. Preference is
 per-machine (localStorage), not per-tenant — doesn't ride the export
 bundle.
+
+That page is split by where a setting is kept, because it decides how the
+setting behaves: theme and zoom belong to the computer and apply at once,
+theme color and UI font belong to the business and wait for Save. Zoom is
+set with `SteppedSlider`, which applies on release: zoom resizes the page,
+so applying during a drag would move the track from under the pointer.

@@ -295,10 +295,9 @@ The live open-items list is in the root file.
   `payslipsStore.statusFilters = ['unpaid', 'partial']` before
   navigating to `/payslips`, matching the dashboard KPI prefilter
   pattern.
-- ✅ **Appearance settings 2-col layout at lg+** — UI font card on
-  the left, Theme color + Theme + Zoom stacked on the right inside
-  `max-w-5xl`. Sticky save bar stays outside the grid so it spans
-  both columns.
+- ✅ **Appearance settings in two cards** — This computer (theme, zoom)
+  and This business (theme color, UI font), one row per setting inside
+  `max-w-4xl`. Replaced a two-column grid that left half the page empty.
 - ✅ **Toasts pop top-centre** via `<UApp :toaster="{ position:
   'top-center' }">` so they don't fight the sticky save bar pinned
   bottom-right on every detail / settings page.
