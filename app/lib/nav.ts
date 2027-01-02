@@ -1,11 +1,11 @@
 // The app's navigation: one list, read by the sidebar (layouts/default.vue)
 // and by Ctrl+K search (components/CommandSearch.vue).
 //
-// The sidebar has one job: show the pages used every day without scrolling at
-// the default window size. So the document pages are always visible, each next
-// to the people it belongs to (Clients with sales, Vendors with purchases), and
-// everything used weekly or less sits in a group that starts closed. Adding a
-// row to an always-visible block pushes the last group off the screen.
+// The sidebar is a column of cards ("islands"), one per part of the business,
+// and every named part opens and closes. Documents sit next to the people they
+// belong to (Clients with sales, Vendors with purchases). Only Sales starts
+// open, and as it starts the sidebar fits the default window without scrolling;
+// nav.test.ts checks that, so a new row may need room made for it.
 //
 // Pure, store-free, relative imports only (vitest).
 
@@ -30,11 +30,14 @@ export interface NavLink {
 export interface NavBlock {
 	key: string
 	label?: string
+	/** Collapsible blocks without an icon read as a heading, not as a row. */
 	icon?: string
-	/** A button that opens and closes the links, rather than a plain heading. */
+	/** The label is a button that opens and closes the links. */
 	collapsible?: boolean
-	/** Thin rule above the block. */
-	divider?: boolean
+	/** Open until the user closes it. */
+	startsOpen?: boolean
+	/** Shares the card of the block above instead of starting its own. */
+	sameCard?: boolean
 	items: NavLink[]
 }
 
@@ -52,6 +55,8 @@ export const NAV: NavBlock[] = [
 	{
 		key: "sales",
 		label: "Sales",
+		collapsible: true,
+		startsOpen: true,
 		items: [
 			{ to: "/quotes", label: "Quotes", icon: "i-lucide-file-text", keywords: "quotations estimates proposals" },
 			{ to: "/invoices", label: "Invoices", icon: "i-lucide-receipt", keywords: "billing" },
@@ -63,6 +68,7 @@ export const NAV: NavBlock[] = [
 	{
 		key: "purchases",
 		label: "Purchases",
+		collapsible: true,
 		items: [
 			{ to: "/bills", label: "Bills", icon: "i-lucide-file-input", keywords: "expenses" },
 			{ to: "/recurring-bills", label: "Recurring bills", icon: "i-lucide-repeat-2", keywords: "repeat monthly expenses" },
@@ -73,22 +79,15 @@ export const NAV: NavBlock[] = [
 	{
 		key: "banking",
 		label: "Banking",
+		collapsible: true,
 		items: [
 			{ to: "/vouchers", label: "Vouchers", icon: "i-lucide-ticket", keywords: "receipts payments cash money" },
 			{ to: "/reconcile", label: "Reconcile", icon: "i-lucide-scale", keywords: "bank statement import reconciliation" }
 		]
 	},
 	{
-		key: "letters",
-		divider: true,
-		items: [
-			{ to: "/letters", label: "Letters", icon: "i-lucide-mail", keywords: "correspondence" }
-		]
-	},
-	{
 		key: "payroll",
 		label: "Payroll",
-		icon: "i-lucide-wallet",
 		collapsible: true,
 		items: [
 			{ to: "/payroll/dashboard", label: "Dashboard", searchLabel: "Payroll dashboard", icon: "i-lucide-layout-dashboard" },
@@ -112,7 +111,6 @@ export const NAV: NavBlock[] = [
 	{
 		key: "reports",
 		label: "Reports",
-		icon: "i-lucide-chart-pie",
 		collapsible: true,
 		items: [
 			{ to: "/reports/profit-loss", label: "Profit & Loss", icon: "i-lucide-trending-up", keywords: "p&l pnl income" },
@@ -126,6 +124,12 @@ export const NAV: NavBlock[] = [
 		]
 	},
 	{
+		key: "letters",
+		items: [
+			{ to: "/letters", label: "Letters", icon: "i-lucide-mail", keywords: "correspondence" }
+		]
+	},
+	{
 		// Two kinds of settings in one group. "This business" belongs to the
 		// open business and mostly travels with its backup; "The app" is
 		// per-machine or covers every business.
@@ -133,6 +137,7 @@ export const NAV: NavBlock[] = [
 		label: "Settings",
 		icon: "i-lucide-settings",
 		collapsible: true,
+		sameCard: true,
 		items: [
 			{
 				to: "/settings/company",
@@ -219,6 +224,13 @@ export const NAV: NavBlock[] = [
 	}
 ];
 
+/** The blocks, grouped into the cards they are drawn on. */
+export const ISLANDS: NavBlock[][] = NAV.reduce<NavBlock[][]>((cards, block) => {
+	if (block.sameCard) cards.at(-1)?.push(block);
+	else cards.push([block]);
+	return cards;
+}, []);
+
 // --- Where am I ------------------------------------------------------------
 
 /** A link owns its page and everything under it (`/employees/12`). */
@@ -232,26 +244,41 @@ export function activeGroupKey(path: string): string | null {
 }
 
 // --- Open and closed groups ------------------------------------------------
-// A group is open when the user opened it, or while they are on one of its
-// pages. The second kind closes by itself on leaving, so visiting a report
-// doesn't leave eight more rows in the sidebar for the rest of the day.
+// A group is open when the user opened it (or it starts open and they haven't
+// closed it), or while they are on one of its pages. The second kind closes by
+// itself on leaving, so visiting a report doesn't leave eight more rows in the
+// sidebar for the rest of the day.
 
 export interface NavGroupState {
-	/** Groups the user opened. Remembered between sessions. */
-	open: string[]
+	/** Groups the user opened (true) or closed (false). Remembered between sessions. */
+	choices: Record<string, boolean>
 	/** The current page's group, if the user closed it. Cleared on leaving it. */
 	closedActive: string | null
 }
 
 export function isGroupOpen(state: NavGroupState, key: string, activeKey: string | null): boolean {
-	return state.open.includes(key) || (key === activeKey && state.closedActive !== key);
+	const chosen = state.choices[key] ?? NAV.find((b) => b.key === key)?.startsOpen ?? false;
+	return chosen || (key === activeKey && state.closedActive !== key);
 }
 
 export function toggleGroup(state: NavGroupState, key: string, activeKey: string | null): NavGroupState {
 	if (isGroupOpen(state, key, activeKey)) {
-		return { open: state.open.filter((k) => k !== key), closedActive: key === activeKey ? key : state.closedActive };
+		return { choices: { ...state.choices, [key]: false }, closedActive: key === activeKey ? key : state.closedActive };
 	}
-	return { open: [...state.open, key], closedActive: state.closedActive === key ? null : state.closedActive };
+	return { choices: { ...state.choices, [key]: true }, closedActive: state.closedActive === key ? null : state.closedActive };
+}
+
+/** The saved choices. Before v0.179 only a list of the opened groups was saved. */
+export function readGroupChoices(raw: string | null): Record<string, boolean> {
+	let saved: unknown;
+	try {
+		saved = JSON.parse(raw ?? "{}");
+	} catch {
+		return {};
+	}
+	if (Array.isArray(saved)) return Object.fromEntries(saved.filter((k) => typeof k === "string").map((k) => [k, true]));
+	if (typeof saved !== "object" || saved === null) return {};
+	return Object.fromEntries(Object.entries(saved).filter(([, open]) => typeof open === "boolean"));
 }
 
 // --- Search ----------------------------------------------------------------

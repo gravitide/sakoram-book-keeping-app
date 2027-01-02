@@ -352,23 +352,27 @@ appears in both.
 ```
 Search                  ← opens the Ctrl+K dialog
 Dashboard · Calendar
-Sales                   Quotes · Invoices · Recurring invoices · Credit notes · Clients
-Purchases               Bills · Recurring bills · Vendors · Bill categories
-Banking                 Vouchers · Reconcile
-─── (divider)
-Letters
+Sales     ▾             Quotes · Invoices · Recurring invoices · Credit notes · Clients
+Purchases ▸             Bills · Recurring bills · Vendors · Bill categories
+Banking   ▸             Vouchers · Reconcile
 Payroll   ▸             Dashboard · Employees · Payslips · Settings (/settings/payroll)
 Reports   ▸             Profit & Loss · VAT · Aged receivables / payables · Cash flow
                         · Sales by client · Expenses by vendor · Payroll register
+Letters
 Settings  ▸  This business   Business details · Quotes & invoices · PDF · Letters
                              · Security · Maintenance
              The app         Appearance · Businesses · Backup · Developer
 ─── footer              wordmark · Help (own window) · About
 ```
 
-- **Everything above the ▸ groups is always visible, and it all fits without
-  scrolling at the default 1280×800 window.** That is the point of the layout:
-  `nav.test.ts` caps the always-visible links at 14. Rows are 28px.
+- **Each part of the business is its own card** ("islands", since v0.179):
+  business + search, then `ISLANDS` from `nav.ts`. Blocks marked `sameCard`
+  join the card above: Letters and Settings share the last one.
+- **Only Sales starts open** (`startsOpen`). The default 1280×800 window has
+  room for that plus Banking without scrolling (`nav.test.ts` checks the
+  height); opening a bigger group scrolls. Rows are 30px, headings 11px.
+- **A group without an icon is drawn as a heading** (SALES) with its links level
+  with it; one with an icon is drawn as a row with its links indented.
 - **Settings holds two kinds of settings** under small headings: "This
   business" (belongs to the open business, mostly travels with its backup) and
   "The app" (per machine, or covers every business). URLs are all
@@ -380,12 +384,13 @@ Settings  ▸  This business   Business details · Quotes & invoices · PDF · L
 
 **A block with `collapsible` is a GROUP, not a page** (since v0.160.6). The row
 only opens and closes its links. The old `/payroll`, `/reports`, `/lists`
-landing pages were deleted; don't reintroduce them. Groups start closed. One is
-open when the user opened it (remembered in localStorage,
-`sakoram.ui.openNavGroups`) or while they are on one of its pages; the second
-kind closes by itself on leaving. The rules are `isGroupOpen` / `toggleGroup` in
-`nav.ts`. Opening a group scrolls it into view, since the groups sit at the
-bottom.
+landing pages were deleted; don't reintroduce them. A group is open when the
+user opened it (or it starts open and they haven't closed it), or while they are
+on one of its pages; the second kind closes by itself on leaving. What the user
+opened or closed is remembered in localStorage (`sakoram.ui.openNavGroups`, a
+key → true / false map; `readGroupChoices` also reads the plain list saved
+before v0.179). The rules are `isGroupOpen` / `toggleGroup` in `nav.ts`. Opening
+a group scrolls it into view.
 
 **Active link** is a path-prefix match (`isLinkActive`), so `/invoices/12` marks
 Invoices. The pages are flat routes, which Vue Router's own `active-class`
@@ -415,8 +420,8 @@ open flag is `useCommandSearch()`):
 - It doesn't open over another dialog: pages are kept alive, so leaving from
   under a dialog would strand it open.
 
-The sidebar itself is a floating card (`m-2 mt-0 rounded-lg shadow-lg`)
-sitting against the floor of the titlebar; main content is flush with
+The sidebar is a column of floating cards on the page background (`m-2 mt-0`,
+8px apart) sitting against the floor of the titlebar; main content is flush with
 the right and bottom of the window. Collapsible via the toggle on the
 left of the titlebar (state in `useUiState.sidebarCollapsed`,
 persisted to localStorage).

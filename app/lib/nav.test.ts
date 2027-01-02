@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeGroupKey, isGroupOpen, isLinkActive, matchEntries, NAV, NEW_ACTIONS, pageEntries, toggleGroup } from "./nav";
+import { activeGroupKey, isGroupOpen, ISLANDS, isLinkActive, matchEntries, NAV, NEW_ACTIONS, pageEntries, readGroupChoices, toggleGroup } from "./nav";
 
 const block = (key: string) => NAV.find((b) => b.key === key)!;
 const labels = (key: string) => block(key).items.map((i) => i.label);
@@ -10,9 +10,27 @@ describe("the sidebar", () => {
 		expect(labels("purchases")).toContain("Vendors");
 	});
 
-	it("shows at most 14 links before a group is opened", () => {
-		const links = NAV.filter((b) => !b.collapsible).flatMap((b) => b.items);
-		expect(links.length).toBeLessThanOrEqual(14);
+	it("fits the default window as it starts, with room for a small group", () => {
+		// 30px rows, 8px gaps, 8px of card padding and border, in the 620px that
+		// the 1280x800 window leaves between the search box and the logo.
+		const open = [...NAV.filter((b) => b.startsOpen).map((b) => b.key), "banking"];
+		const rows = NAV.flatMap((b) => [
+			...(b.collapsible ? ["heading"] : []),
+			...(!b.collapsible || open.includes(b.key) ? b.items : [])
+		]).length;
+		expect(rows * 30 + ISLANDS.length * 8 + (ISLANDS.length - 1) * 8).toBeLessThanOrEqual(620);
+	});
+
+	it("gives every named part its own card, and the leftovers share the last", () => {
+		expect(ISLANDS.map((blocks) => blocks.map((b) => b.key).join("+"))).toEqual([
+			"home",
+			"sales",
+			"purchases",
+			"banking",
+			"payroll",
+			"reports",
+			"letters+settings"
+		]);
 	});
 
 	it("lists every page once", () => {
@@ -35,17 +53,22 @@ describe("isLinkActive", () => {
 });
 
 describe("groups", () => {
-	const none = { open: [], closedActive: null };
+	const none = { choices: {}, closedActive: null };
 
 	it("finds the group of the current page", () => {
 		expect(activeGroupKey("/employees/4")).toBe("payroll");
 		expect(activeGroupKey("/settings/payroll")).toBe("payroll");
 		expect(activeGroupKey("/settings/pdf")).toBe("settings");
-		expect(activeGroupKey("/invoices")).toBeNull();
+		expect(activeGroupKey("/invoices/12")).toBe("sales");
+		expect(activeGroupKey("/letters")).toBeNull();
 	});
 
-	it("starts closed, and opens for the page you are on", () => {
-		expect(isGroupOpen(none, "reports", null)).toBe(false);
+	it("starts with only Sales open", () => {
+		const open = NAV.filter((b) => b.collapsible && isGroupOpen(none, b.key, null)).map((b) => b.key);
+		expect(open).toEqual(["sales"]);
+	});
+
+	it("opens for the page you are on", () => {
 		expect(isGroupOpen(none, "reports", "reports")).toBe(true);
 	});
 
@@ -63,7 +86,29 @@ describe("groups", () => {
 
 	it("does not stay open when closing one you opened by hand", () => {
 		const opened = toggleGroup(none, "reports", null);
-		expect(toggleGroup(opened, "reports", "reports").open).toEqual([]);
+		const closed = toggleGroup(opened, "reports", "reports");
+		expect(isGroupOpen(closed, "reports", null)).toBe(false);
+	});
+
+	it("keeps Sales closed once you close it", () => {
+		const closed = toggleGroup(none, "sales", null);
+		expect(isGroupOpen(closed, "sales", null)).toBe(false);
+		expect(isGroupOpen({ choices: readGroupChoices(JSON.stringify(closed.choices)), closedActive: null }, "sales", null)).toBe(false);
+	});
+});
+
+describe("remembered groups", () => {
+	it("reads the list older versions saved, leaving Sales open", () => {
+		const choices = readGroupChoices("[\"reports\"]");
+		expect(choices).toEqual({ reports: true });
+		expect(isGroupOpen({ choices, closedActive: null }, "sales", null)).toBe(true);
+	});
+
+	it("ignores anything it can't use", () => {
+		expect(readGroupChoices(null)).toEqual({});
+		expect(readGroupChoices("{oops")).toEqual({});
+		expect(readGroupChoices("null")).toEqual({});
+		expect(readGroupChoices("{\"sales\":\"no\",\"banking\":true}")).toEqual({ banking: true });
 	});
 });
 

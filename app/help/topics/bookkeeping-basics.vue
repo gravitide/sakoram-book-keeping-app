@@ -248,6 +248,9 @@
 				Press <kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">Ctrl</kbd> + <kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">K</kbd> (<kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">⌘</kbd> + <kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">K</kbd> on a Mac) anywhere, or click <strong>Search</strong> at the top of the sidebar. Type part of a name or a document number: <em>inv 8</em> finds INV-0008. You can also type a page name, or what you want to create, such as <em>new bill</em>.
 			</p>
 			<p>
+				In the sidebar, click a heading such as <strong>Purchases</strong> to show or hide its pages. Sakoram remembers which ones you leave open.
+			</p>
+			<p>
 				Every list (invoices, bills, vouchers, clients and the rest) works without the mouse. Press <kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">Tab</kbd> until a row is outlined, then:
 			</p>
 			<ul class="list-disc pl-5 space-y-1.5">
