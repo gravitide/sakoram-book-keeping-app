@@ -58,7 +58,7 @@
 							<template #content>
 								<div class="p-4 w-[420px] space-y-4">
 									<div>
-										<div class="text-xs font-medium uppercase tracking-wider text-(--ui-text-muted) mb-1.5 flex items-center gap-1.5">
+										<div class="text-xs font-medium text-(--ui-text-muted) mb-1.5 flex items-center gap-1.5">
 											<UIcon name="i-lucide-calendar" class="size-3.5" />
 											Voucher date
 										</div>
@@ -218,7 +218,7 @@
 				</Column>
 				<Column field="voucher_type" header="Type" sortable>
 					<template #body="{ data }">
-						<!-- Same min-w + justify-center + uppercase shape as
+						<!-- Same min-w + justify-center shape as
 							StatusBadge so the Type column reads as a tidy
 							stack of equal-width pills alongside the status
 							columns on the other lists. -->
@@ -226,7 +226,7 @@
 							:color="data.voucher_type === 'receipt' ? 'success' : 'warning'"
 							variant="subtle"
 							size="sm"
-							class="min-w-24 justify-center uppercase tracking-wider"
+							class="min-w-24 justify-center"
 						>
 							{{ data.voucher_type === 'receipt' ? 'Receipt' : 'Payment' }}
 						</UBadge>
@@ -455,8 +455,8 @@
 		payment: "Payments"
 	};
 	const TYPE_ACTIVE_CLASSES: Record<VoucherType, string> = {
-		receipt: "bg-(--ui-success)/15 border-(--ui-success)/40 text-(--ui-success)",
-		payment: "bg-(--ui-error)/15 border-(--ui-error)/40 text-(--ui-error)"
+		receipt: "bg-(--tint-success) border-(--ui-success)/40 text-(--ui-success)",
+		payment: "bg-(--tint-error) border-(--ui-error)/40 text-(--ui-error)"
 	};
 	const inactiveChip = "bg-transparent border-(--ui-border) text-(--ui-text-muted) hover:bg-(--ui-bg-muted) hover:text-(--ui-text)";
 	const typeChipClasses = (t: VoucherType): string =>
@@ -512,7 +512,7 @@
 	};
 	const datePresetClasses = (key: DatePresetKey): string =>
 		isDatePresetActive(key)
-			? "bg-(--ui-info)/15 border-(--ui-info)/40 text-(--ui-info)"
+			? "bg-(--tint-info) border-(--ui-info)/40 text-(--ui-info)"
 			: inactiveChip;
 
 	const methodLabel = (m: string | null): string => {

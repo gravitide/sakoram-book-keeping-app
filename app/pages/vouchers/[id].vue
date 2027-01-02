@@ -411,14 +411,14 @@
 				label: "Receipt",
 				desc: "Money received",
 				icon: "i-lucide-arrow-down-left",
-				tile: "border-(--ui-success) bg-(--ui-success)/10 ring-1 ring-(--ui-success)",
+				tile: "border-(--ui-success) bg-(--tint-success) ring-1 ring-(--ui-success)",
 				chip: "bg-(--ui-success) text-(--ui-bg)"
 			}
 			: {
 				label: "Payment",
 				desc: "Money paid out",
 				icon: "i-lucide-arrow-up-right",
-				tile: "border-(--ui-warning) bg-(--ui-warning)/10 ring-1 ring-(--ui-warning)",
+				tile: "border-(--ui-warning) bg-(--tint-warning) ring-1 ring-(--ui-warning)",
 				chip: "bg-(--ui-warning) text-(--ui-bg)"
 			}
 	);

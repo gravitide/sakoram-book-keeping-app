@@ -130,13 +130,13 @@
 					</template>
 					<span
 						v-if="box.guide && !box.slot"
-						class="absolute top-1 left-1 rounded bg-(--ui-primary) px-1 text-[9px] font-medium text-white pointer-events-none"
+						class="absolute top-1 left-1 rounded bg-(--ui-primary) px-1 text-[9px] font-medium text-(--ui-bg) pointer-events-none"
 					>Guide · not printed</span>
 					<!-- Over the safe area: allowed (watermarks), but said. A press on it
 						still reaches the box, so it drags like the rest. -->
 					<span
 						v-if="box.overlap"
-						class="absolute top-1 right-1 flex rounded bg-amber-500 p-0.5 text-white"
+						class="absolute top-1 right-1 flex rounded bg-(--ui-warning) p-0.5 text-(--ui-bg)"
 						title="Overlaps the safe area: the document prints on top of it"
 						aria-label="Overlaps the safe area"
 					>
@@ -150,7 +150,7 @@
 							:class="handleClass(box.item, h)"
 							@pointerdown.stop="onItemPointerDown(box.item.id, h, $event)"
 						/>
-						<span class="absolute top-full mt-1 left-0 whitespace-nowrap rounded bg-(--ui-primary) px-1.5 py-0.5 text-[10px] font-medium text-white tabular-nums pointer-events-none">
+						<span class="absolute top-full mt-1 left-0 whitespace-nowrap rounded bg-(--ui-primary) px-1.5 py-0.5 text-[10px] font-medium text-(--ui-bg) tabular-nums pointer-events-none">
 							{{ box.size }}
 						</span>
 					</template>
@@ -181,7 +181,7 @@
 						:class="[g.axis === 'y' ? 'h-px w-full' : 'w-px h-full', draggingGuide(g.side) ? 'opacity-100' : 'opacity-50 group-hover:opacity-100 group-focus-visible:opacity-100']"
 					/>
 					<span
-						class="absolute whitespace-nowrap rounded bg-(--ui-primary) px-1.5 py-0.5 text-[10px] font-medium text-white tabular-nums pointer-events-none transition-opacity"
+						class="absolute whitespace-nowrap rounded bg-(--ui-primary) px-1.5 py-0.5 text-[10px] font-medium text-(--ui-bg) tabular-nums pointer-events-none transition-opacity"
 						:class="[GUIDE_LABEL_POSITION[g.side], draggingGuide(g.side) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100']"
 					>
 						{{ g.label }} {{ formatMm(design.margins[g.side]) }} mm

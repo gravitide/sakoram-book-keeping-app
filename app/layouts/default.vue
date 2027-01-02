@@ -54,7 +54,7 @@
 								below it by money-flow direction (INCOMING / OUTGOING / BANKING). -->
 							<div
 								v-if="item.heading"
-								class="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-(--ui-text-dimmed) select-none"
+								class="px-3 pt-3 pb-1 text-xs font-semibold text-(--ui-text-dimmed) select-none"
 							>
 								{{ item.label }}
 							</div>

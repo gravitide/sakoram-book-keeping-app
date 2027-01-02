@@ -26,16 +26,16 @@
 						? 'text-(--ui-primary) font-medium'
 						: idx + 1 < currentStep
 							? 'text-(--ui-text-muted) hover:text-(--ui-text)'
-							: 'text-(--ui-text-muted)/50 cursor-default'"
+							: 'text-(--ui-text-dimmed) cursor-default'"
 					:disabled="idx + 1 > currentStep"
 					@click="goToStep(idx + 1)"
 				>
 					<span
-						class="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-medium"
+						class="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-medium"
 						:class="idx + 1 === currentStep
 							? 'bg-(--ui-primary) text-(--ui-bg)'
 							: idx + 1 < currentStep
-								? 'bg-(--ui-success)/20 text-(--ui-success)'
+								? 'bg-(--tint-success) text-(--ui-success)'
 								: 'bg-(--ui-bg-muted) text-(--ui-text-muted)'"
 					>
 						<UIcon v-if="idx + 1 < currentStep" name="i-lucide-check" class="size-3" />
@@ -290,7 +290,7 @@
 					<div class="text-xs font-medium text-(--ui-text) mb-2">
 						Accent colour
 					</div>
-					<div class="grid grid-cols-8 gap-3 max-w-md">
+					<div class="grid grid-cols-9 gap-3 max-w-md">
 						<button
 							v-for="c in THEME_COLORS"
 							:key="c.value"
@@ -322,7 +322,7 @@
 			</template>
 
 			<div class="space-y-4">
-				<div class="text-sm text-(--ui-warning) bg-(--ui-warning)/10 border border-(--ui-warning)/30 rounded p-3 flex gap-2">
+				<div class="text-sm text-(--ui-warning) bg-(--tint-warning) border border-(--ui-warning)/30 rounded p-3 flex gap-2">
 					<UIcon name="i-lucide-triangle-alert" class="size-4 shrink-0 mt-0.5" />
 					<div>
 						If you set a password, you'll see a <span class="font-semibold">recovery key</span> once. Save it somewhere safe — if you forget the password <span class="font-semibold">and</span> lose the recovery key, this business's data is unrecoverable. There's no backdoor.

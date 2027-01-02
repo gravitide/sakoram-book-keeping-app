@@ -67,14 +67,14 @@ describe("resolvePrimary", () => {
 		// NuxtUI would turn an unrecognised name into var(--color-<name>-500),
 		// which resolves to nothing and strips every accent in the app. A
 		// legacy or hand-edited theme_color must not be able to do that.
-		expect(resolvePrimary("purple")).toEqual({ kind: "named", name: "red" });
-		expect(resolvePrimary("chartreuse; --evil: 1")).toEqual({ kind: "named", name: "red" });
-		expect(resolvePrimary("#nothex")).toEqual({ kind: "named", name: "red" });
+		expect(resolvePrimary("purple")).toEqual({ kind: "named", name: "cyan" });
+		expect(resolvePrimary("chartreuse; --evil: 1")).toEqual({ kind: "named", name: "cyan" });
+		expect(resolvePrimary("#nothex")).toEqual({ kind: "named", name: "cyan" });
 	});
 
 	it("leaves the accent alone when nothing is stored yet", () => {
 		// Settings load async; forcing a fallback here would flash the seeded
-		// app.config colour to red and back on every boot.
+		// app.config colour to the default and back on every boot.
 		expect(resolvePrimary(null)).toEqual({ kind: "unset" });
 		expect(resolvePrimary(undefined)).toEqual({ kind: "unset" });
 		expect(resolvePrimary("   ")).toEqual({ kind: "unset" });

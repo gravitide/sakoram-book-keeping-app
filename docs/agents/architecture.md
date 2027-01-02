@@ -49,7 +49,7 @@ sakoram_app/
 │  │     ├─ index.vue                 ← redirect to /settings/company
 │  │     ├─ company.vue               ← business info, address, bank, signatures, defaults, logo
 │  │     ├─ pdf.vue                   ← a launcher: the saved design's live page-1 render, a summary, **Open page designer** (+ its help ?). Everything about the page is edited in the designer window
-│  │     ├─ appearance.vue            ← UI font, theme color (8-swatch), light/dark/system toggle, zoom (6 discrete steps)
+│  │     ├─ appearance.vue            ← UI font, theme color (9 swatches + custom), light/dark/system toggle, zoom (6 discrete steps)
 │  │     ├─ payroll.vue               ← cycle template (period_start_day / period_end_day / pay_day)
 │  │     ├─ letters.vue               ← manage letter_categories (name-only lookup) + an **Open page designer** button. A letter's "pre-printed paper" choice prints none of the design (keeps its safe area)
 │  │     ├─ businesses.vue            ← tenant CRUD + Export/Import (local .zip)
@@ -69,7 +69,7 @@ sakoram_app/
 │  │  ├─ PageDesignerCanvas.vue       ← the designer's page: the Typst render as an <img>, mm rulers, zoom, item boxes + handles (drag / resize / snap / nudge), safe-area guides, the printer band, drag ghosts (the item itself, never a crop of the render), measured text heights, overlap / guide badges, panning (hand tool / Space / middle-drag), file drops → slotAt
 │  │  ├─ DesignTextStyleFields.vue    ← a text box / page number's font, size, B / I, alignment, colour
 │  │  ├─ DesignColorField.vue         ← an item colour: Accent, greys, white, or a custom one (native colour well)
-│  │  ├─ PdfColorRow.vue              ← the designer's Accent colour: 8 presets + a colour-wheel swatch, one row
+│  │  ├─ PdfColorRow.vue              ← the designer's Accent colour: 9 presets + a colour-wheel swatch, one row
 │  │  ├─ PdfLayoutThumb.vue           ← a mini page per Document style, in the accent colour (designer, onboarding)
 │  │  ├─ BankColorDot.vue             ← the bank-account colour marker (business_banks.color → themeHex dot, grey fallback) rendered in front of bank identities everywhere
 │  │  ├─ NewQuoteModal.vue            ← "New quote" form-in-a-modal (client + project title) — replaces /quotes/new

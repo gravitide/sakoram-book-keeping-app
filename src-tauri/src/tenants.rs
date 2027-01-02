@@ -111,6 +111,7 @@ const MIGRATIONS: &[(i32, &str, &str)] = &[
 	(55, "pdf layout + stationery", include_str!("../migrations/0055_pdf_layout_stationery.sql")),
 	(56, "drop letter preprinted margins", include_str!("../migrations/0056_drop_letter_preprinted_margins.sql")),
 	(57, "page design", include_str!("../migrations/0057_page_design.sql")),
+	(58, "petrol accent", include_str!("../migrations/0058_petrol_accent.sql")),
 ];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

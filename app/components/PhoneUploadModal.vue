@@ -81,7 +81,7 @@
 						<span>Code valid for {{ countdownLabel }}</span>
 					</div>
 
-					<div v-if="received.length > 0" class="rounded-lg border border-(--ui-success)/40 bg-(--ui-success)/10 p-3">
+					<div v-if="received.length > 0" class="rounded-lg border border-(--ui-success)/40 bg-(--tint-success) p-3">
 						<div class="text-xs font-medium text-(--ui-text) mb-1.5">
 							{{ received.length }} photo{{ received.length === 1 ? "" : "s" }} received
 						</div>

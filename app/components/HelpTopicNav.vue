@@ -6,7 +6,7 @@
 		fine as one column. -->
 	<aside class="hidden lg:block">
 		<div class="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto pr-2">
-			<div class="text-xs uppercase tracking-wide text-(--ui-text-muted) font-medium mb-2 px-2">
+			<div class="text-xs text-(--ui-text-muted) font-medium mb-2 px-2">
 				On this page
 			</div>
 			<nav v-if="entries.length > 0" class="space-y-0.5">

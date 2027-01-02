@@ -28,7 +28,7 @@
 						<!-- Select-all header. Click toggles every checkbox. -->
 						<div class="px-3 py-2 bg-(--ui-bg-muted) border-b border-(--ui-border) text-xs flex items-center gap-2 select-none">
 							<UCheckbox v-model="allSelected" :indeterminate="someButNotAllSelected" @change="toggleAll" />
-							<span class="font-medium uppercase tracking-wider text-(--ui-text-muted)">
+							<span class="font-medium text-(--ui-text-muted)">
 								{{ selectedIds.size }} of {{ pending.length }} selected
 							</span>
 						</div>

@@ -554,7 +554,7 @@
 						List them with links so the user can jump straight to
 						each voucher and delete it, instead of hunting the
 						ledger for whatever the guard message meant. -->
-					<div v-if="revertVouchers.length > 0" class="rounded-md border border-(--ui-warning)/40 bg-(--ui-warning)/10 p-3 space-y-2">
+					<div v-if="revertVouchers.length > 0" class="rounded-md border border-(--ui-warning)/40 bg-(--tint-warning) p-3 space-y-2">
 						<p class="font-medium text-(--ui-text)">
 							{{ revertVouchers.length === 1 ? "A payment is" : `${revertVouchers.length} payments are` }} recorded against this invoice
 						</p>
@@ -611,7 +611,7 @@
 						number {{ quote.number }} will not be reused — it'll show as a
 						gap in your sequence.
 					</p>
-					<div v-if="quote.converted_invoice_id" class="rounded-md border border-(--ui-info)/40 bg-(--ui-info)/10 p-3 space-y-1">
+					<div v-if="quote.converted_invoice_id" class="rounded-md border border-(--ui-info)/40 bg-(--tint-info) p-3 space-y-1">
 						<p class="font-medium text-(--ui-text)">
 							Linked to an invoice
 						</p>
@@ -622,7 +622,7 @@
 							“converted from” link.
 						</p>
 					</div>
-					<div v-if="!isDraft" class="rounded-md border border-(--ui-warning)/40 bg-(--ui-warning)/10 p-3 space-y-2">
+					<div v-if="!isDraft" class="rounded-md border border-(--ui-warning)/40 bg-(--tint-warning) p-3 space-y-2">
 						<p class="font-medium text-(--ui-text)">
 							This quote has been issued ({{ status }}).
 						</p>

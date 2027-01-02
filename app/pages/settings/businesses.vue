@@ -121,7 +121,7 @@
 							<div class="text-xs text-(--ui-text-muted) truncate mt-0.5" :title="t.path">
 								{{ t.path || t.id }}
 							</div>
-							<p v-if="missingFolders[t.id]" class="text-xs text-(--ui-error)/90 mt-1">
+							<p v-if="missingFolders[t.id]" class="text-xs text-(--ui-error) mt-1">
 								This folder was moved or deleted. Remove it from the list, or Open it again from its new location.
 							</p>
 						</div>
@@ -226,7 +226,7 @@
 						/>
 					</UFormField>
 
-					<div v-if="importMode === 'replace'" class="text-sm text-(--ui-error)/90 bg-(--ui-error)/10 border border-(--ui-error)/30 rounded p-3 flex gap-2">
+					<div v-if="importMode === 'replace'" class="text-sm text-(--ui-error) bg-(--tint-error) border border-(--ui-error)/30 rounded p-3 flex gap-2">
 						<UIcon name="i-lucide-triangle-alert" class="size-4 shrink-0 mt-0.5" />
 						<div>
 							This <span class="font-semibold">permanently overwrites</span> the target's clients, quotes, invoices, bills, vouchers, settings, and document number sequences. There's no undo.
@@ -272,7 +272,7 @@
 
 					<div
 						v-else-if="exportTarget?.encrypted"
-						class="text-sm text-(--ui-warning) bg-(--ui-warning)/10 border border-(--ui-warning)/30 rounded p-3 flex gap-2"
+						class="text-sm text-(--ui-warning) bg-(--tint-warning) border border-(--ui-warning)/30 rounded p-3 flex gap-2"
 					>
 						<UIcon name="i-lucide-triangle-alert" class="size-4 shrink-0 mt-0.5" />
 						<span>
@@ -307,7 +307,7 @@
 				</p>
 				<div
 					v-if="deleteTarget?.id === tenants.activeTenantId"
-					class="text-sm text-(--ui-error)/90 bg-(--ui-error)/10 border border-(--ui-error)/30 rounded p-3 mt-3 flex gap-2"
+					class="text-sm text-(--ui-error) bg-(--tint-error) border border-(--ui-error)/30 rounded p-3 mt-3 flex gap-2"
 				>
 					<UIcon name="i-lucide-triangle-alert" class="size-4 shrink-0 mt-0.5" />
 					<div>

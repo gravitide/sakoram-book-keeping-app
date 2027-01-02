@@ -5,7 +5,7 @@
 		as a tidy stack of pills rather than a ragged-right alignment.
 		Used on table rows, detail-page headers, payroll dashboards and
 		linked-doc dropdowns — uniform width helps each surface. -->
-	<UBadge :color="color" variant="subtle" :size="size" class="min-w-24 justify-center uppercase tracking-wider">
+	<UBadge :color="color" variant="subtle" :size="size" class="min-w-24 justify-center">
 		{{ label }}
 	</UBadge>
 </template>

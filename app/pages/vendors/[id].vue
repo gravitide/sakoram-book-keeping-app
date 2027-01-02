@@ -110,14 +110,14 @@
 		<section v-if="!isNew" class="mb-10 grid grid-cols-1 md:grid-cols-2 gap-4">
 			<button
 				type="button"
-				class="group text-left rounded-lg border border-(--ui-info)/40 bg-(--ui-info)/10 hover:border-(--ui-info)/80 hover:bg-(--ui-info)/15 transition p-4 flex items-start gap-3 cursor-pointer shadow-md shadow-black/10"
+				class="group text-left rounded-lg border border-(--ui-info)/40 bg-(--tint-info) hover:border-(--ui-info)/80 hover:brightness-95 transition p-4 flex items-start gap-3 cursor-pointer shadow-md shadow-black/10"
 				@click="viewBills"
 			>
 				<span class="size-10 shrink-0 rounded-md bg-(--ui-info)/20 flex items-center justify-center">
 					<UIcon name="i-lucide-file-input" class="size-5 text-(--ui-info)" />
 				</span>
 				<span class="min-w-0 flex-1">
-					<span class="block text-xs font-medium uppercase tracking-wider text-(--ui-info)">Bills</span>
+					<span class="block text-xs font-medium text-(--ui-info)">Bills</span>
 					<span class="block text-2xl font-semibold tabular-nums leading-tight">{{ stats.loaded ? stats.billsTotal : "—" }}</span>
 					<span class="block text-xs text-(--ui-text-muted) mt-0.5">
 						{{ !stats.loaded ? "Loading…"
@@ -136,8 +136,8 @@
 				type="button"
 				class="group text-left rounded-lg border transition p-4 flex items-start gap-3 shadow-md shadow-black/10"
 				:class="stats.billsOpen > 0
-					? 'border-(--ui-warning)/50 bg-(--ui-warning)/10 hover:border-(--ui-warning) hover:bg-(--ui-warning)/15 cursor-pointer'
-					: 'border-(--ui-success)/40 bg-(--ui-success)/10 cursor-default'"
+					? 'border-(--ui-warning)/50 bg-(--tint-warning) hover:border-(--ui-warning) hover:brightness-95 cursor-pointer'
+					: 'border-(--ui-success)/40 bg-(--tint-success) cursor-default'"
 				:disabled="stats.billsOpen === 0"
 				@click="viewOutstandingBills"
 			>
@@ -153,7 +153,7 @@
 				</span>
 				<span class="min-w-0 flex-1">
 					<span
-						class="block text-xs font-medium uppercase tracking-wider"
+						class="block text-xs font-medium"
 						:class="stats.billsOpen > 0 ? 'text-(--ui-warning)' : 'text-(--ui-success)'"
 					>Payable</span>
 					<span

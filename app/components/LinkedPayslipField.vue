@@ -178,9 +178,9 @@
 	};
 	const STATUS_ACTIVE_CLASSES: Record<PayslipStatus, string> = {
 		draft: "bg-(--ui-bg-muted) border-(--ui-text-muted)/40 text-(--ui-text)",
-		unpaid: "bg-(--ui-warning)/15 border-(--ui-warning)/40 text-(--ui-warning)",
-		partial: "bg-(--ui-warning)/15 border-(--ui-warning)/40 text-(--ui-warning)",
-		paid: "bg-(--ui-success)/15 border-(--ui-success)/40 text-(--ui-success)",
+		unpaid: "bg-(--tint-warning) border-(--ui-warning)/40 text-(--ui-warning)",
+		partial: "bg-(--tint-warning) border-(--ui-warning)/40 text-(--ui-warning)",
+		paid: "bg-(--tint-success) border-(--ui-success)/40 text-(--ui-success)",
 		cancelled: "bg-(--ui-bg-muted) border-(--ui-text-muted)/40 text-(--ui-text-muted)"
 	};
 	const inactiveChip = "bg-transparent border-(--ui-border) text-(--ui-text-muted) hover:bg-(--ui-bg-muted) hover:text-(--ui-text)";

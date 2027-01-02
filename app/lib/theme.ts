@@ -6,9 +6,8 @@
 //                                                       + accents in document.typ
 //                                                       and voucher.typ
 //
-// We intentionally pick the -500 Tailwind shade for the PDF hex: it reads
-// well on white paper and matches the screen accent within a perceptual
-// step or two.
+// The PDF hex is the -500 Tailwind shade, except Petrol: that is Tailwind's
+// cyan scale used at its dark end, and cyan-500 would be a different colour.
 
 export type ThemeColor
 	= | "red"
@@ -16,6 +15,7 @@ export type ThemeColor
 		| "amber"
 		| "green"
 		| "emerald"
+		| "cyan"
 		| "sky"
 		| "blue"
 		| "violet";
@@ -23,9 +23,9 @@ export type ThemeColor
 /**
  * Where an unrecognised stored colour lands. Shared so the applied accent,
  * the swatch the picker shows as selected, and the PDF hex fallback can't
- * drift apart.
+ * drift apart. Not red: that means overdue, expense and delete.
  */
-export const DEFAULT_THEME_COLOR: ThemeColor = "red";
+export const DEFAULT_THEME_COLOR: ThemeColor = "cyan";
 
 export const THEME_COLORS: ReadonlyArray<{ value: ThemeColor, label: string, hex: string }> = [
 	{ value: "red", label: "Red", hex: "#ef4444" },
@@ -33,6 +33,7 @@ export const THEME_COLORS: ReadonlyArray<{ value: ThemeColor, label: string, hex
 	{ value: "amber", label: "Amber", hex: "#f59e0b" },
 	{ value: "green", label: "Green", hex: "#22c55e" },
 	{ value: "emerald", label: "Emerald", hex: "#10b981" },
+	{ value: "cyan", label: "Petrol", hex: "#005f78" },
 	{ value: "sky", label: "Sky", hex: "#0ea5e9" },
 	{ value: "blue", label: "Blue", hex: "#3b82f6" },
 	{ value: "violet", label: "Violet", hex: "#8b5cf6" }
@@ -58,7 +59,7 @@ export const themeHex = (name: string | null | undefined): string => {
 	// A custom PDF accent is stored as a literal hex in the same column that
 	// otherwise holds a preset name — pass it straight through. Without this
 	// the lookup below misses and EVERY generated PDF silently renders the
-	// red fallback.
+	// fallback colour.
 	if (isHexColor(name)) return name!.trim().toLowerCase();
 	const found = THEME_COLORS.find((c) => c.value === name);
 	return found?.hex ?? THEME_COLORS.find((c) => c.value === DEFAULT_THEME_COLOR)!.hex;

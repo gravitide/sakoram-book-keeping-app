@@ -14,7 +14,7 @@
 
 			<template #content>
 				<div class="w-80 p-1">
-					<div class="px-2 py-1.5 text-[11px] uppercase tracking-wide text-(--ui-text-muted)">
+					<div class="px-2 py-1.5 text-xs text-(--ui-text-muted)">
 						Insert a saved sign-off
 					</div>
 

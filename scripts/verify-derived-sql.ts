@@ -229,5 +229,25 @@ for (const gone of ["pdf_stationery_mode", "pdf_stationery", "pdf_header_logo_pa
 	check(`${gone} is gone`, settingsColumns.includes(gone), false);
 }
 
+// --- 14. Petrol replaces red as the default accent (migration 0058) ------
+console.log("\n-- migration 0058: red accent → Petrol --");
+const at0058 = files.find((f: string) => f.startsWith("0058"));
+check("0058 exists", Boolean(at0058), true);
+for (const [theme, pdf, wantTheme, wantPdf] of [
+	["red", null, "cyan", "red"],
+	["red", "green", "cyan", "green"],
+	["violet", null, "violet", null],
+	["#1d4ed8", "red", "#1d4ed8", "red"]
+] as const) {
+	const m = new Database(":memory:");
+	for (const f of files.filter((f: string) => f < "0058")) m.exec(readFileSync(join(MIGRATIONS, f), "utf8"));
+	m.query(`UPDATE company_settings SET theme_color = ?, pdf_theme_color = ?`).run(theme, pdf);
+	if (at0058) m.exec(readFileSync(join(MIGRATIONS, at0058), "utf8"));
+	const row = m.query(`SELECT theme_color, pdf_theme_color FROM company_settings`).get() as Record<string, string | null>;
+	check(`app ${theme} → ${wantTheme}`, row.theme_color, wantTheme);
+	check(`PDF ${pdf ?? "unset"} → ${wantPdf ?? "unset"}`, row.pdf_theme_color, wantPdf);
+}
+check("fresh business starts on Petrol", (db.query(`SELECT theme_color FROM company_settings`).get() as { theme_color: string }).theme_color, "cyan");
+
 console.log(`\n${failures === 0 ? "ALL CHECKS PASSED" : `${failures} CHECK(S) FAILED`}`);
 process.exit(failures === 0 ? 0 : 1);

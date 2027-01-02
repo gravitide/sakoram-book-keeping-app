@@ -141,7 +141,7 @@
 							the math before clicking Create. -->
 						<div
 							v-if="overpaying"
-							class="mt-2 flex items-start gap-2 rounded-md border border-(--ui-warning)/40 bg-(--ui-warning)/10 px-3 py-2 text-xs"
+							class="mt-2 flex items-start gap-2 rounded-md border border-(--ui-warning)/40 bg-(--tint-warning) px-3 py-2 text-xs"
 						>
 							<UIcon name="i-lucide-triangle-alert" class="size-4 text-(--ui-warning) shrink-0 mt-0.5" />
 							<div class="text-(--ui-text)">
@@ -470,11 +470,11 @@
 	// Tailwind's JIT picks them up.
 	const TYPE_ACTIVE: Record<VoucherType, { tile: string, chip: string }> = {
 		payment: {
-			tile: "border-(--ui-warning) bg-(--ui-warning)/10 ring-1 ring-(--ui-warning)",
+			tile: "border-(--ui-warning) bg-(--tint-warning) ring-1 ring-(--ui-warning)",
 			chip: "bg-(--ui-warning) text-(--ui-bg)"
 		},
 		receipt: {
-			tile: "border-(--ui-success) bg-(--ui-success)/10 ring-1 ring-(--ui-success)",
+			tile: "border-(--ui-success) bg-(--tint-success) ring-1 ring-(--ui-success)",
 			chip: "bg-(--ui-success) text-(--ui-bg)"
 		}
 	};

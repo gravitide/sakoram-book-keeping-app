@@ -58,7 +58,7 @@
 						<text
 							x="50" y="58"
 							text-anchor="middle"
-							class="fill-(--ui-text-muted) text-[6px] uppercase tracking-wider"
+							class="fill-(--ui-text-muted) text-[6px]"
 						>
 							{{ centreSub }}
 						</text>

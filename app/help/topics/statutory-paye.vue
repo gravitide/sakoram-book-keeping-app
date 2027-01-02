@@ -22,7 +22,7 @@
 			</p>
 			<div class="overflow-x-auto rounded-lg border border-(--ui-border) bg-(--ui-bg)">
 				<table class="w-full text-sm">
-					<thead class="bg-(--ui-bg-accented) text-left text-xs uppercase tracking-wide text-(--ui-text-muted)">
+					<thead class="bg-(--ui-bg-accented) text-left text-xs text-(--ui-text-muted)">
 						<tr>
 							<th class="px-3 py-2 font-medium">
 								Contribution
@@ -115,7 +115,7 @@
 				Sakoram ships with the current table pre-loaded — relief <strong>Rs 150,000</strong> per month, then on the taxable income above relief:
 				<div class="overflow-x-auto rounded-lg border border-(--ui-border) bg-(--ui-bg) mt-3">
 					<table class="w-full text-sm">
-						<thead class="bg-(--ui-bg-accented) text-left text-xs uppercase tracking-wide text-(--ui-text-muted)">
+						<thead class="bg-(--ui-bg-accented) text-left text-xs text-(--ui-text-muted)">
 							<tr>
 								<th class="px-3 py-2 font-medium">
 									Taxable income (after relief)

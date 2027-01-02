@@ -20,7 +20,7 @@ export interface BusinessBankRow {
 	bank_account_name: string | null
 	bank_account_number: string | null
 	bank_branch: string | null
-	/// One of the 8 predefined THEME_COLORS swatch names (migration 0048).
+	/// One of the predefined THEME_COLORS swatch names (migration 0048).
 	/// Rendered as a small BankColorDot in front of the bank identity
 	/// everywhere so multiple accounts are recognisable at a glance.
 	color: string

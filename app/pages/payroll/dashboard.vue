@@ -38,7 +38,7 @@
 
 			<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 				<div>
-					<div class="text-xs uppercase tracking-wide text-(--ui-text-muted)">
+					<div class="text-xs text-(--ui-text-muted)">
 						Next pay date
 					</div>
 					<div class="mt-1 text-2xl font-semibold tabular-nums">
@@ -49,7 +49,7 @@
 					</div>
 				</div>
 				<div>
-					<div class="text-xs uppercase tracking-wide text-(--ui-text-muted)">
+					<div class="text-xs text-(--ui-text-muted)">
 						Period
 					</div>
 					<div class="mt-1 text-sm tabular-nums">
@@ -60,7 +60,7 @@
 					</div>
 				</div>
 				<div>
-					<div class="text-xs uppercase tracking-wide text-(--ui-text-muted)">
+					<div class="text-xs text-(--ui-text-muted)">
 						Est. total payout
 					</div>
 					<div class="mt-1 text-2xl font-semibold tabular-nums">
@@ -102,7 +102,7 @@
 		runs below are the substance of the page. -->
 		<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
 			<UCard>
-				<div class="text-xs uppercase tracking-wide text-(--ui-text-muted)">
+				<div class="text-xs text-(--ui-text-muted)">
 					Active employees
 				</div>
 				<div class="mt-1 text-2xl font-semibold tabular-nums">
@@ -119,7 +119,7 @@
 			prefilter pattern. -->
 			<NuxtLink to="/payslips" class="block group" @click="prefilterOutstanding">
 				<UCard class="h-full transition group-hover:border-(--ui-primary)">
-					<div class="text-xs uppercase tracking-wide text-(--ui-text-muted)">
+					<div class="text-xs text-(--ui-text-muted)">
 						Outstanding payroll
 					</div>
 					<div class="mt-1 text-2xl font-semibold tabular-nums">
@@ -131,7 +131,7 @@
 				</UCard>
 			</NuxtLink>
 			<UCard>
-				<div class="text-xs uppercase tracking-wide text-(--ui-text-muted)">
+				<div class="text-xs text-(--ui-text-muted)">
 					Paid this year
 				</div>
 				<div class="mt-1 text-2xl font-semibold tabular-nums">

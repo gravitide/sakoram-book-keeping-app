@@ -4,7 +4,7 @@
 			<span :id="labelId" class="text-[11px] font-medium text-(--ui-text-muted)">Accent colour</span>
 			<span class="text-[11px] text-(--ui-text-muted) tabular-nums truncate">{{ selectedLabel }}</span>
 		</div>
-		<!-- One row: the eight presets (the Theme colour set on
+		<!-- One row: the presets (the Theme colour set on
 			/settings/appearance), then a colour wheel for anything else. Each
 			swatch's name is its tooltip and accessible name. -->
 		<div class="flex items-center justify-between" role="group" :aria-labelledby="labelId">

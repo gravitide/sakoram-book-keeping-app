@@ -57,7 +57,7 @@
 						/>
 					</UFormField>
 
-					<div v-if="duplicateExists" class="rounded-md border border-(--ui-warning)/40 bg-(--ui-warning)/10 px-3 py-2 text-xs flex items-start gap-2">
+					<div v-if="duplicateExists" class="rounded-md border border-(--ui-warning)/40 bg-(--tint-warning) px-3 py-2 text-xs flex items-start gap-2">
 						<UIcon name="i-lucide-triangle-alert" class="size-4 text-(--ui-warning) shrink-0 mt-0.5" />
 						<div class="flex-1">
 							<div>

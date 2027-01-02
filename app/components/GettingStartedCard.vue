@@ -55,7 +55,7 @@
 				>
 					<span
 						class="flex size-6 shrink-0 items-center justify-center rounded-full"
-						:class="t.done ? 'bg-(--ui-success)/15 text-(--ui-success)' : 'bg-(--ui-primary)/10 text-(--ui-primary)'"
+						:class="t.done ? 'bg-(--tint-success) text-(--ui-success)' : 'bg-(--ui-primary)/10 text-(--ui-primary)'"
 					>
 						<UIcon :name="t.done ? 'i-lucide-check' : t.icon" class="size-3.5" />
 					</span>

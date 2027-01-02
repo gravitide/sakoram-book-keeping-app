@@ -29,7 +29,7 @@
 					:key="p"
 					type="button"
 					class="px-3 h-7 text-xs font-medium transition"
-					:class="page === p ? 'bg-(--ui-primary) text-white' : 'hover:bg-(--ui-bg-elevated)'"
+					:class="page === p ? 'bg-(--ui-primary) text-(--ui-bg)' : 'hover:bg-(--ui-bg-elevated)'"
 					:aria-pressed="page === p"
 					@click="page = p"
 				>
@@ -385,7 +385,7 @@
 
 					<!-- 3. Page settings: apply to the whole page and every document. -->
 					<div class="px-4 pt-3 pb-1 flex items-center gap-2">
-						<span class="text-[11px] font-semibold uppercase tracking-wider text-(--ui-text-muted)">Page settings</span>
+						<span class="text-xs font-semibold text-(--ui-text-muted)">Page settings</span>
 						<span class="flex-1 h-px bg-(--ui-border)" aria-hidden="true" />
 					</div>
 

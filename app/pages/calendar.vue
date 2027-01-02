@@ -186,9 +186,9 @@
 		const active = kindFilter.value.size === 0 || kindFilter.value.has(k);
 		if (!active) return "bg-(--ui-bg) border-(--ui-border) text-(--ui-text-muted) hover:bg-(--ui-bg-elevated)";
 		switch (c) {
-		case "success": return "bg-(--ui-success)/15 border-(--ui-success)/40 text-(--ui-success) hover:bg-(--ui-success)/25";
-		case "warning": return "bg-(--ui-warning)/15 border-(--ui-warning)/40 text-(--ui-warning) hover:bg-(--ui-warning)/25";
-		case "info": return "bg-(--ui-info)/15 border-(--ui-info)/40 text-(--ui-info) hover:bg-(--ui-info)/25";
+		case "success": return "bg-(--tint-success) border-(--ui-success)/40 text-(--ui-success) hover:brightness-95";
+		case "warning": return "bg-(--tint-warning) border-(--ui-warning)/40 text-(--ui-warning) hover:brightness-95";
+		case "info": return "bg-(--tint-info) border-(--ui-info)/40 text-(--ui-info) hover:brightness-95";
 		case "primary": return "bg-(--ui-primary)/15 border-(--ui-primary)/40 text-(--ui-primary) hover:bg-(--ui-primary)/25";
 		}
 	};

@@ -60,7 +60,7 @@
 							<template #content>
 								<div class="p-4 w-[420px] space-y-4">
 									<div>
-										<div class="text-xs font-medium uppercase tracking-wider text-(--ui-text-muted) mb-1.5 flex items-center gap-1.5">
+										<div class="text-xs font-medium text-(--ui-text-muted) mb-1.5 flex items-center gap-1.5">
 											<UIcon name="i-lucide-calendar" class="size-3.5" />
 											Letter date
 										</div>
@@ -313,7 +313,7 @@
 	const inactiveChip = "bg-transparent border-(--ui-border) text-(--ui-text-muted) hover:bg-(--ui-bg-muted) hover:text-(--ui-text)";
 	const datePresetClasses = (key: DatePresetKey): string =>
 		isDatePresetActive(key)
-			? "bg-(--ui-info)/15 border-(--ui-info)/40 text-(--ui-info)"
+			? "bg-(--tint-info) border-(--ui-info)/40 text-(--ui-info)"
 			: inactiveChip;
 
 	const hasAnyFilter = computed(() =>

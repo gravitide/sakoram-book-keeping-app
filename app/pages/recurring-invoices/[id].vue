@@ -58,7 +58,7 @@
 			<h1 class="text-2xl font-semibold flex items-center gap-3 flex-wrap">
 				<span>{{ template.template_name }}</span>
 				<StatusBadge :status="template.is_paused === 1 ? 'paused' : 'active'" size="md" />
-				<span v-if="isPending" class="app-chrome text-xs text-(--ui-warning) font-medium uppercase tracking-wider">
+				<span v-if="isPending" class="app-chrome text-xs text-(--ui-warning) font-medium">
 					ready to generate
 				</span>
 			</h1>

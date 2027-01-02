@@ -132,7 +132,7 @@
 			<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
 				<UCard class="h-full">
 					<div class="flex items-start justify-between gap-2">
-						<div class="text-xs uppercase tracking-wide text-(--ui-text-muted) leading-tight">
+						<div class="text-xs text-(--ui-text-muted) leading-tight">
 							Gross earnings
 						</div>
 						<UIcon name="i-lucide-wallet" class="size-4 text-(--ui-text-muted)" />
@@ -155,7 +155,7 @@
 
 				<UCard class="h-full">
 					<div class="flex items-start justify-between gap-2">
-						<div class="text-xs uppercase tracking-wide text-(--ui-text-muted) leading-tight">
+						<div class="text-xs text-(--ui-text-muted) leading-tight">
 							Net pay
 						</div>
 						<UIcon name="i-lucide-banknote" class="size-4 text-(--ui-success)" />
@@ -178,7 +178,7 @@
 
 				<UCard class="h-full">
 					<div class="flex items-start justify-between gap-2">
-						<div class="text-xs uppercase tracking-wide text-(--ui-text-muted) leading-tight">
+						<div class="text-xs text-(--ui-text-muted) leading-tight">
 							{{ outstanding === 0 ? "Paid out" : "Outstanding" }}
 						</div>
 						<UIcon
@@ -512,7 +512,7 @@
 
 	function presetClasses(key: DatePresetKey): string {
 		return isPresetActive(key)
-			? "bg-(--ui-info)/15 border-(--ui-info)/40 text-(--ui-info)"
+			? "bg-(--tint-info) border-(--ui-info)/40 text-(--ui-info)"
 			: "border-(--ui-border) text-(--ui-text-muted) hover:border-(--ui-border-accented)";
 	}
 

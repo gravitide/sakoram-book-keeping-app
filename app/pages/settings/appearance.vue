@@ -55,7 +55,7 @@
 						</UFormField>
 
 						<div class="mt-6 p-4 border border-(--ui-border) rounded-md bg-(--ui-bg-muted)">
-							<div class="text-xs text-(--ui-text-muted) uppercase tracking-wide mb-2">
+							<div class="text-xs text-(--ui-text-muted) mb-2">
 								Preview
 							</div>
 							<div :style="{ fontFamily: previewFontStack }" class="space-y-1">
@@ -84,7 +84,7 @@
 								</div>
 							</template>
 
-							<div class="grid grid-cols-4 sm:grid-cols-8 gap-3">
+							<div class="grid grid-cols-5 sm:grid-cols-9 gap-3">
 								<button
 									v-for="c in colors"
 									:key="c.value"
@@ -108,7 +108,7 @@
 								(no dependency, works offline); the hex field is for pasting
 								an exact brand colour, which is the more common case. The
 								input hides inside the swatch label so the click target
-								matches the eight circles above — a bare colour input renders
+								matches the circles above — a bare colour input renders
 								as an OS-styled control that would look nothing like them. -->
 							<div class="mt-4 pt-4 border-t border-(--ui-border) flex items-center gap-3">
 								<label
@@ -204,7 +204,7 @@
 										v-for="z in ZOOM_LEVELS"
 										:key="z"
 										type="button"
-										class="text-[10px] leading-none tabular-nums transition cursor-pointer"
+										class="text-xs leading-none tabular-nums transition cursor-pointer"
 										:class="zoomLevel === z
 											? 'text-(--ui-primary) font-semibold'
 											: 'text-(--ui-text-muted) hover:text-(--ui-text)'"
@@ -318,7 +318,7 @@
 
 	const uiFont = ref<string>(store.settings?.ui_font ?? "Akt");
 	// A plain string, not the ThemeColor union: the field holds either one of
-	// the eight preset names or a literal custom hex.
+	// the preset names or a literal custom hex.
 	const storedColor = store.settings?.theme_color;
 	const themeColor = ref<string>(
 		isValidThemeColor(storedColor) || isHexColor(storedColor) ? String(storedColor) : DEFAULT_THEME_COLOR

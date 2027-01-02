@@ -180,7 +180,7 @@
 							:color="data.voucher_type === 'receipt' ? 'success' : 'warning'"
 							variant="subtle"
 							size="sm"
-							class="min-w-24 justify-center uppercase tracking-wider"
+							class="min-w-24 justify-center"
 						>
 							{{ data.voucher_type === 'receipt' ? 'Receipt' : 'Payment' }}
 						</UBadge>

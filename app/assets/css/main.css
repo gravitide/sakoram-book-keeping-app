@@ -205,19 +205,20 @@
 	--font-heading: "Montserrat", sans-serif;
 	--font-sans: "Akt", "Inter", sans-serif;
 
-	--color-primary: var(--ui-color-primary-500);
-	--color-secondary: var(--ui-color-secondary-500);
-	--color-success: var(--ui-color-success-500);
-	--color-info: var(--ui-color-info-500);
-	--color-warning: var(--ui-color-warning-500);
-	--color-error: var(--ui-color-error-500)
+	/* text-primary / bg-success / … follow the per-theme tokens below, so a
+	 * badge or button gets the same readable shade as text-(--ui-…). */
+	--color-primary: var(--ui-primary);
+	--color-secondary: var(--ui-secondary);
+	--color-success: var(--ui-success);
+	--color-info: var(--ui-info);
+	--color-warning: var(--ui-warning);
+	--color-error: var(--ui-error);
 }
 
 /* Light theme: replace NuxtUI's default cool zinc surfaces with a warm
    paper-feeling palette. The `html:not(.dark)` selector matches the
    light-mode root (when @nuxtjs/color-mode hasn't added the .dark
-   class). Dark mode is left untouched — NuxtUI's zinc-based dark
-   defaults already read well.
+   class). Dark mode keeps NuxtUI's zinc surfaces.
 
    Surface tokens, warmest → coolest:
      --ui-bg          page background ............... warm cream
@@ -225,7 +226,12 @@
      --ui-bg-elevated popovers / dropdowns .......... near-white (keeps shadows readable)
      --ui-bg-accented hover states .................. one shade deeper than muted
      --ui-border      lines, dividers ............... soft warm border
-*/
+
+   Text, accent and status colours use the DARK end of each palette: on
+   cream, NuxtUI's default shade 500 is far below 4.5:1 (yellow 1.6, green
+   1.8). --tint-* are the pale fills behind status text; they start from the
+   BRIGHT end, because a tint of the dark shade looks muddy on cream.
+   app/lib/theme-contrast.test.ts holds all of these to 4.5:1. */
 html:not(.dark) {
 	--ui-bg: #fbf7ee;
 	--ui-bg-muted: #f4efe2;
@@ -234,7 +240,47 @@ html:not(.dark) {
 	--ui-border: #e3dcc9;
 	--ui-border-muted: #ece6d6;
 	--ui-border-accented: #d6cdb6;
+
+	--ui-text-dimmed: #6a6356;
+	--ui-text-muted: #5c5548;
+	--ui-text-toned: #4a4438;
+	--ui-text: #38332a;
+	--ui-text-highlighted: #211d17;
+
+	--ui-primary: var(--ui-color-primary-800);
+	--ui-success: var(--ui-color-success-800);
+	--ui-warning: var(--ui-color-warning-800);
+	--ui-info: var(--ui-color-info-700);
+	--ui-error: color-mix(in oklab, var(--ui-color-error-700), var(--ui-color-error-800));
+
+	--tint-success: color-mix(in oklab, var(--ui-color-success-500) 18%, var(--ui-bg));
+	--tint-warning: color-mix(in oklab, var(--ui-color-warning-400) 28%, var(--ui-bg));
+	--tint-info: color-mix(in oklab, var(--ui-color-info-500) 14%, var(--ui-bg));
+	--tint-error: color-mix(in oklab, var(--ui-color-error-500) 14%, var(--ui-bg));
 }
+
+/* Dark theme: NuxtUI's shade 400 is readable except for the darker hues
+   (red, blue, violet) on their own tint, so those sit halfway to 300. */
+html.dark {
+	--ui-text-dimmed: #9a9aa4;
+	--ui-text-muted: #b4b4bd;
+
+	--ui-primary: color-mix(in oklab, var(--ui-color-primary-400), var(--ui-color-primary-300));
+	--ui-info: color-mix(in oklab, var(--ui-color-info-400), var(--ui-color-info-300));
+	--ui-error: color-mix(in oklab, var(--ui-color-error-400), var(--ui-color-error-300));
+
+	--tint-success: color-mix(in oklab, var(--ui-success) 15%, var(--ui-bg));
+	--tint-warning: color-mix(in oklab, var(--ui-warning) 15%, var(--ui-bg));
+	--tint-info: color-mix(in oklab, var(--ui-info) 15%, var(--ui-bg));
+	--tint-error: color-mix(in oklab, var(--ui-error) 15%, var(--ui-bg));
+}
+
+/* NuxtUI's own subtle / soft badges and alerts use bg-<colour>/10. Buttons
+   are left alone: they have a hover fill this would override. */
+html:not(.dark) .bg-success\/10:not(button, a) { background-color: var(--tint-success); }
+html:not(.dark) .bg-warning\/10:not(button, a) { background-color: var(--tint-warning); }
+html:not(.dark) .bg-info\/10:not(button, a) { background-color: var(--tint-info); }
+html:not(.dark) .bg-error\/10:not(button, a) { background-color: var(--tint-error); }
 
 /* The shell layout (default.vue) uses h-screen + a single scrollable
  * <main>. Stop the document itself from scrolling so we don't show two
@@ -399,15 +445,15 @@ textarea,
 	opacity: 0.35;
 }
 
-/* Match the sticky save bar's accent border on Reka UI's portaled
+/* One quiet border and shadow on Reka UI's portaled
    panels (dropdown menu, select menu, context menu, popover, calendar)
    so floating surfaces share a visual language. The popper wrapper
    contains a single child — the actual panel — which we target. */
 [data-reka-popper-content-wrapper] > * {
-	border: 2px solid color-mix(in oklab, var(--ui-primary) 50%, transparent);
+	border: 1px solid var(--ui-border-accented);
 	box-shadow:
-		0 25px 50px -12px rgb(0 0 0 / 0.5),
-		0 12px 24px -8px rgb(0 0 0 / 0.35);
+		0 12px 24px -8px rgb(0 0 0 / 0.25),
+		0 4px 8px -4px rgb(0 0 0 / 0.15);
 }
 
 /* View-transition tuning for the dashboard's expand/collapse toggle
@@ -444,7 +490,7 @@ textarea,
 	/* Surface tokens — header gets a light 8% text-on-bg lift so it
 	 * anchors against the body's gridlined cells. Stops short of the
 	 * earlier 12% fill (which was visually noisy alongside the
-	 * uppercase / muted typography). The hierarchy is:
+	 * muted typography). The hierarchy is:
 	 *   - even rows: --ui-bg (0%)
 	 *   - odd rows: 4% (striped)
 	 *   - header: 8% (just above stripes)
@@ -467,9 +513,9 @@ textarea,
 	--p-datatable-sort-icon-color: var(--ui-text-muted);
 	--p-datatable-sort-icon-hover-color: var(--ui-primary);
 	/* Sort icons (the stacked up/down arrows next to each sortable
-	 * header) default to ~14px in Aura, which fights the 12px
-	 * uppercase header label visually. Match the label size so the
-	 * pair reads as one compact unit. */
+	 * header) default to ~14px in Aura, which fights the smaller
+	 * header label visually. Keep them just under the label size so
+	 * the pair reads as one compact unit. */
 	--p-datatable-sort-icon-size: 0.75rem;
 
 	--p-datatable-row-background: var(--ui-bg);
@@ -536,20 +582,16 @@ textarea,
 	overflow: hidden;
 }
 
-/* Header text styling — match the pre-migration hand-rolled tables:
- *   - uppercase + slight letter-spacing reads as a caption row, not
- *     just bolder body text
- *   - 0.75rem (12px) is smaller than body's 0.875rem so the column
- *     names recede when scanning data
+/* Header text styling — match the hand-rolled tables:
+ *   - sentence case, a step smaller (13px) than body's 0.875rem, so the
+ *     column names recede when scanning data
  *   - font-weight: 500 (medium) instead of Aura's default bold, so
  *     the body data has the visual weight, not the labels
  *   - muted text colour lets the body read as the primary content
  * The header bg + bottom border still mark it as a distinct zone. */
 .p-datatable .p-datatable-thead > tr > th {
-	font-size: 0.75rem;
+	font-size: 0.8125rem;
 	font-weight: 500;
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
 	color: var(--ui-text-muted);
 }
 .p-datatable .p-datatable-column-title {
@@ -576,6 +618,9 @@ textarea,
 .p-datatable .p-datatable-paginator-bottom .p-paginator {
 	border: 0 !important;
 	background: var(--ui-bg-muted) !important;
+}
+.p-datatable .p-paginator .p-paginator-current {
+	color: var(--ui-text-muted);
 }
 
 /* PrimeVue with `showGridlines` adds a 1px border around the
@@ -659,7 +704,7 @@ textarea,
  * of NuxtUI's USelectMenu dropdown:
  *   - background = `--ui-bg` (NuxtUI uses `bg-default`, not elevated;
  *     `--ui-bg-elevated` reads as washed-out gray in dark mode)
- *   - 2px primary-50% border matching `[data-reka-popper-content-wrapper]`
+ *   - the same 1px border as `[data-reka-popper-content-wrapper]`
  *     above so all floating panels share a visual language
  *   - selected option = a near-neutral fill (the same as hover) so the
  *     primary tint doesn't wash the row; the check icon + text colour
@@ -667,12 +712,12 @@ textarea,
 .p-select-overlay {
 	background: var(--ui-bg) !important;
 	color: var(--ui-text) !important;
-	border: 2px solid color-mix(in oklab, var(--ui-primary) 50%, transparent) !important;
+	border: 1px solid var(--ui-border-accented) !important;
 	border-radius: 0.5rem !important;
 	font-size: 0.875rem !important;
 	box-shadow:
-		0 25px 50px -12px rgb(0 0 0 / 0.5),
-		0 12px 24px -8px rgb(0 0 0 / 0.35) !important;
+		0 12px 24px -8px rgb(0 0 0 / 0.25),
+		0 4px 8px -4px rgb(0 0 0 / 0.15) !important;
 }
 .p-select-overlay .p-select-list {
 	padding: 0.25rem !important;
@@ -726,10 +771,10 @@ textarea,
  * roomier than NuxtUI's dropdowns, so the menu looks oversized next
  * to the rest of the app's chrome. */
 .p-contextmenu {
-	border: 2px solid color-mix(in oklab, var(--ui-primary) 50%, transparent) !important;
+	border: 1px solid var(--ui-border-accented) !important;
 	box-shadow:
-		0 25px 50px -12px rgb(0 0 0 / 0.5),
-		0 12px 24px -8px rgb(0 0 0 / 0.35) !important;
+		0 12px 24px -8px rgb(0 0 0 / 0.25),
+		0 4px 8px -4px rgb(0 0 0 / 0.15) !important;
 	border-radius: 0.5rem;
 	padding: 0.375rem !important;
 	min-width: 12rem;

@@ -1,12 +1,13 @@
 // One hex → the eleven-step OKLCH ramp NuxtUI 4 consumes.
 //
 // NuxtUI reads --ui-color-primary-{50..950} and derives --ui-primary from
-// shade 500 (light) / 400 (dark). A named Tailwind palette supplies all
-// eleven; a custom hex is only one, so we synthesise the rest.
+// shade 800 (light) / between 400 and 300 (dark) — see main.css. A named
+// Tailwind palette supplies all eleven; a custom hex is only one, so we
+// synthesise the rest.
 //
 // We take only the HUE and CHROMA from the input and force a fixed lightness
 // curve lifted from Tailwind v4's own palettes. That is deliberate: it means
-// a near-white or near-black pick still lands at the standard 500 lightness,
+// a near-white or near-black pick still lands at the standard lightness,
 // so filled buttons keep their contrast and there is no way to choose an
 // unreadable theme. Chroma is clamped; zero is a legitimate grey accent.
 //
@@ -158,8 +159,8 @@ export function applyPrimaryColor(
 
 /**
  * Dev-only contract check: after writing the ramp, `--ui-primary` should
- * resolve to one of the values we just wrote (shade 500 in light, 400 in dark).
- * If it doesn't, NuxtUI has stopped deriving its accent from
+ * resolve to the values we just wrote (shade 800 in light, a mix of 400 and 300
+ * in dark). If it doesn't, NuxtUI has stopped deriving its accent from
  * `--ui-color-primary-*` and custom colours are silently dead.
  *
  * Warn rather than fall back to a preset: if this fires we don't know what the
@@ -169,7 +170,7 @@ export function applyPrimaryColor(
 function assertRampApplied(root: HTMLElement, ramp: Record<number, string>): void {
 	if (!import.meta.dev) return;
 	const applied = getComputedStyle(root).getPropertyValue("--ui-primary").trim();
-	if (applied && Object.values(ramp).includes(applied)) return;
+	if (Object.values(ramp).some((v) => applied.includes(v))) return;
 	console.warn(
 		"[color-ramp] Custom accent did not take effect: --ui-primary resolved to "
 		+ `"${applied}", which is not part of the ramp just written. NuxtUI has `

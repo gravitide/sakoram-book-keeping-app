@@ -2,7 +2,7 @@
 	<!-- Help-topic sidebar — shown inside the docs WebviewWindow.
 		Mirrors the visual language of the main app sidebar
 		(layouts/default.vue): same floating-card chrome, same link
-		styles, same uppercase footer wordmark. Topics are grouped
+		styles, same footer wordmark. Topics are grouped
 		by category with the currently-active one highlighted using
 		the same primary tint the main sidebar uses for the active
 		route. -->
@@ -30,7 +30,7 @@
 		</NuxtLink>
 
 		<nav class="flex-1 p-2 space-y-1 overflow-y-auto">
-			<!-- Each category renders as a divider + small uppercase
+			<!-- Each category renders as a divider + small
 				label + topic list. Matches the divider-led grouping
 				on the main sidebar but adds a label here because the
 				help library has too many items to identify by
@@ -41,7 +41,7 @@
 					class="my-2 border-t border-(--ui-border)"
 					aria-hidden="true"
 				/>
-				<div class="flex items-center gap-2 px-3 pt-1 pb-1 text-[11px] uppercase tracking-wider text-(--ui-text-muted) font-semibold">
+				<div class="flex items-center gap-2 px-3 pt-1 pb-1 text-xs text-(--ui-text-muted) font-semibold">
 					<UIcon :name="group.icon" class="size-3" />
 					{{ group.label }}
 				</div>

@@ -10,7 +10,7 @@
 // The bank-account colour marker — a small dot rendered in front of a
 // bank's identity everywhere it appears (settings list, vouchers list,
 // bank pickers, reconcile) so multiple accounts are recognisable at a
-// glance without reading labels. Colour names are the 8 predefined
+// glance without reading labels. Colour names are the predefined
 // THEME_COLORS swatches (business_banks.color, migration 0048);
 // anything unknown falls back to a neutral grey rather than themeHex's
 // red default, so a missing colour never masquerades as the red bank.
