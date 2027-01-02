@@ -369,7 +369,7 @@ across every page:
   and capitals at 8–11px were the hardest text in the app. Don't bring
   `uppercase` back, except on the sidebar's section headings (SALES,
   PURCHASES, …), which the user asked for in v0.178: a word or two
-  each, 11px because capitals read larger, and they set the cards apart.
+  each, 10px because capitals read larger, and they set the cards apart.
   Also keep text at 12px or above (chart axis labels are 11px; the page
   designer's rulers are smaller). The solid-variant
   `compoundVariants` raise NuxtUI's hover fill from 75% to 90% so the

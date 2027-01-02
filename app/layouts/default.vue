@@ -46,7 +46,7 @@
 					<!-- Looks like a field, opens the Ctrl+K dialog. -->
 					<button
 						type="button"
-						class="w-[calc(100%-0.75rem)] mx-1.5 mt-0.5 mb-1.5 flex items-center gap-2 h-8 px-3 rounded-md border border-(--ui-border) bg-(--ui-bg-muted) text-sm text-(--ui-text-muted) hover:text-(--ui-text) hover:border-(--ui-border-accented) cursor-pointer"
+						class="w-[calc(100%-0.75rem)] mx-1.5 mt-0.5 mb-1.5 flex items-center gap-2 h-8 px-3 rounded-md border border-(--ui-border) bg-(--ui-bg-muted) text-[0.8125rem] text-(--ui-text-muted) hover:text-(--ui-text) hover:border-(--ui-border-accented) cursor-pointer"
 						aria-keyshortcuts="Control+K Meta+K"
 						@click="searchOpen = true"
 					>
@@ -553,10 +553,10 @@
 
 	// --- Sidebar -------------------------------------------------------------
 	const CARD = "rounded-xl border border-(--ui-border) bg-(--ui-bg) shadow-md shadow-black/10";
-	// 30px tall; see the height check in nav.test.ts before changing it.
-	const ROW = "flex items-center gap-2 px-2.5 py-1.25 rounded-lg text-sm";
-	// Capitals read larger than they measure, so headings are 11px, not 12px.
-	const HEADING = "text-[0.6875rem]/5! font-semibold! uppercase tracking-wide";
+	// 13px, one under page text, on a 20px line: 30px tall. See the height check in nav.test.ts before changing it.
+	const ROW = "flex items-center gap-2 px-2.5 py-1.25 rounded-lg text-[0.8125rem]/5";
+	// Capitals read larger than they measure, so headings are 10px (the user's pick).
+	const HEADING = "text-[0.625rem]/5! font-semibold! uppercase tracking-wide";
 	const ROW_IDLE = "text-(--ui-text-muted) hover:bg-(--ui-bg-elevated) hover:text-(--ui-text)";
 
 	const navEl = ref<HTMLElement | null>(null);
