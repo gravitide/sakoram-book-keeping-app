@@ -10,10 +10,10 @@ describe("the sidebar", () => {
 		expect(labels("purchases")).toContain("Vendors");
 	});
 
-	it("fits the default window with Sales and Purchases open", () => {
+	it("fits the default window as it starts, with room for a small group", () => {
 		// 30px rows, 8px gaps, 8px of card padding and border, in the 620px that
 		// the 1280x800 window leaves between the search box and the logo.
-		const open = ["sales", "purchases"];
+		const open = [...NAV.filter((b) => b.startsOpen).map((b) => b.key), "banking"];
 		const rows = NAV.flatMap((b) => [
 			...(b.collapsible ? ["heading"] : []),
 			...(!b.collapsible || open.includes(b.key) ? b.items : [])
@@ -21,13 +21,15 @@ describe("the sidebar", () => {
 		expect(rows * 30 + ISLANDS.length * 8 + (ISLANDS.length - 1) * 8).toBeLessThanOrEqual(620);
 	});
 
-	it("gives each part of the business its own card, and the rest share one", () => {
-		expect(ISLANDS.map((blocks) => blocks.map((b) => b.key))).toEqual([
-			["home"],
-			["sales"],
-			["purchases"],
-			["banking"],
-			["letters", "payroll", "reports", "settings"]
+	it("gives every named part its own card, and the leftovers share the last", () => {
+		expect(ISLANDS.map((blocks) => blocks.map((b) => b.key).join("+"))).toEqual([
+			"home",
+			"sales",
+			"purchases",
+			"banking",
+			"payroll",
+			"reports",
+			"letters+settings"
 		]);
 	});
 

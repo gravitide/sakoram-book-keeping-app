@@ -4,8 +4,8 @@
 // The sidebar is a column of cards ("islands"), one per part of the business,
 // and every named part opens and closes. Documents sit next to the people they
 // belong to (Clients with sales, Vendors with purchases). Only Sales starts
-// open. Sales and Purchases together still fit the default window without
-// scrolling; nav.test.ts checks that, so a new row may need room made for it.
+// open, and as it starts the sidebar fits the default window without scrolling;
+// nav.test.ts checks that, so a new row may need room made for it.
 //
 // Pure, store-free, relative imports only (vitest).
 
@@ -86,17 +86,9 @@ export const NAV: NavBlock[] = [
 		]
 	},
 	{
-		key: "letters",
-		items: [
-			{ to: "/letters", label: "Letters", icon: "i-lucide-mail", keywords: "correspondence" }
-		]
-	},
-	{
 		key: "payroll",
 		label: "Payroll",
-		icon: "i-lucide-wallet",
 		collapsible: true,
-		sameCard: true,
 		items: [
 			{ to: "/payroll/dashboard", label: "Dashboard", searchLabel: "Payroll dashboard", icon: "i-lucide-layout-dashboard" },
 			{ to: "/employees", label: "Employees", icon: "i-lucide-users-round", keywords: "staff" },
@@ -119,9 +111,7 @@ export const NAV: NavBlock[] = [
 	{
 		key: "reports",
 		label: "Reports",
-		icon: "i-lucide-chart-pie",
 		collapsible: true,
-		sameCard: true,
 		items: [
 			{ to: "/reports/profit-loss", label: "Profit & Loss", icon: "i-lucide-trending-up", keywords: "p&l pnl income" },
 			{ to: "/reports/vat", label: "VAT", searchLabel: "VAT report", icon: "i-lucide-percent", keywords: "tax" },
@@ -131,6 +121,12 @@ export const NAV: NavBlock[] = [
 			{ to: "/reports/sales-by-client", label: "Sales by client", icon: "i-lucide-users-round", keywords: "customers" },
 			{ to: "/reports/expenses-by-vendor", label: "Expenses by vendor", icon: "i-lucide-store", keywords: "suppliers" },
 			{ to: "/reports/payroll-register", label: "Payroll register", icon: "i-lucide-clipboard-list", keywords: "salary" }
+		]
+	},
+	{
+		key: "letters",
+		items: [
+			{ to: "/letters", label: "Letters", icon: "i-lucide-mail", keywords: "correspondence" }
 		]
 	},
 	{

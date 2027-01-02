@@ -89,7 +89,8 @@
 									<template v-for="(item, i) in block.items" :key="item.to">
 										<div
 											v-if="item.group && item.group !== block.items[i - 1]?.group"
-											class="px-3 pt-2 pb-0.5 text-xs font-semibold uppercase tracking-wide text-(--ui-text-muted) select-none"
+											class="px-2.5 pt-2 pb-0.5 text-(--ui-text-muted) select-none"
+											:class="HEADING"
 										>
 											{{ item.group }}
 										</div>
@@ -554,7 +555,8 @@
 	const CARD = "rounded-xl border border-(--ui-border) bg-(--ui-bg) shadow-md shadow-black/10";
 	// 30px tall; see the height check in nav.test.ts before changing it.
 	const ROW = "flex items-center gap-2 px-2.5 py-1.25 rounded-lg text-sm";
-	const HEADING = "text-xs/5! font-semibold! uppercase tracking-wide";
+	// Capitals read larger than they measure, so headings are 11px, not 12px.
+	const HEADING = "text-[0.6875rem]/5! font-semibold! uppercase tracking-wide";
 	const ROW_IDLE = "text-(--ui-text-muted) hover:bg-(--ui-bg-elevated) hover:text-(--ui-text)";
 
 	const navEl = ref<HTMLElement | null>(null);

@@ -355,10 +355,10 @@ Dashboard · Calendar
 Sales     ▾             Quotes · Invoices · Recurring invoices · Credit notes · Clients
 Purchases ▸             Bills · Recurring bills · Vendors · Bill categories
 Banking   ▸             Vouchers · Reconcile
-Letters
 Payroll   ▸             Dashboard · Employees · Payslips · Settings (/settings/payroll)
 Reports   ▸             Profit & Loss · VAT · Aged receivables / payables · Cash flow
                         · Sales by client · Expenses by vendor · Payroll register
+Letters
 Settings  ▸  This business   Business details · Quotes & invoices · PDF · Letters
                              · Security · Maintenance
              The app         Appearance · Businesses · Backup · Developer
@@ -367,10 +367,10 @@ Settings  ▸  This business   Business details · Quotes & invoices · PDF · L
 
 - **Each part of the business is its own card** ("islands", since v0.179):
   business + search, then `ISLANDS` from `nav.ts`. Blocks marked `sameCard`
-  join the card above, so Letters, Payroll, Reports and Settings share one.
-- **Only Sales starts open** (`startsOpen`). It fits the default 1280×800 window
-  without scrolling with Purchases open too: `nav.test.ts` checks the height.
-  Opening more than that scrolls. Rows are 30px.
+  join the card above: Letters and Settings share the last one.
+- **Only Sales starts open** (`startsOpen`). The default 1280×800 window has
+  room for that plus Banking without scrolling (`nav.test.ts` checks the
+  height); opening a bigger group scrolls. Rows are 30px, headings 11px.
 - **A group without an icon is drawn as a heading** (SALES) with its links level
   with it; one with an icon is drawn as a row with its links indented.
 - **Settings holds two kinds of settings** under small headings: "This
