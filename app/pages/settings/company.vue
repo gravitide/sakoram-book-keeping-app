@@ -291,45 +291,7 @@
 				</SettingsCard>
 			</div>
 
-			<!-- Sticky save bar — lives inside the form so it shares the
-				scrollable <main> ancestor; position:sticky pins it to the
-				bottom of the viewport without taking it out of normal flow
-				(avoids the second scrollbar that position:fixed introduced
-				here). -->
-			<div
-				class="sticky bottom-0 -mx-2 mt-6 transition-all duration-200"
-				:class="dirty
-					? 'opacity-100 translate-y-0 pointer-events-auto'
-					: 'opacity-0 translate-y-3 pointer-events-none'"
-			>
-				<div class="rounded-xl backdrop-blur-md bg-(--ui-bg)/90 border border-(--ui-border) shadow-lg px-4 py-3 flex items-center justify-between gap-4">
-					<div class="flex items-center gap-2 text-sm">
-						<span class="relative flex size-2">
-							<span class="absolute inline-flex h-full w-full rounded-full bg-(--ui-warning) opacity-75 animate-ping" />
-							<span class="relative inline-flex size-2 rounded-full bg-(--ui-warning)" />
-						</span>
-						<span class="text-(--ui-text)">Unsaved changes</span>
-					</div>
-					<div class="flex items-center gap-2">
-						<UButton
-							variant="ghost"
-							color="neutral"
-							:disabled="store.saving || !dirty"
-							@click="onDiscard"
-						>
-							Discard
-						</UButton>
-						<UButton
-							:loading="store.saving"
-							:disabled="!dirty"
-							icon="i-lucide-save"
-							type="submit"
-						>
-							Save changes
-						</UButton>
-					</div>
-				</div>
-			</div>
+			<SettingsSaveBar submit :dirty="dirty" :saving="store.saving" @discard="onDiscard" />
 		</UForm>
 
 		<!-- Bank account create / edit modal. -->

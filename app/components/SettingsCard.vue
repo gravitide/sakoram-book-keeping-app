@@ -1,7 +1,7 @@
 <template>
 	<!-- The rows stack when the CARD gets narrow (container query, see
 		SettingsRow), so a high zoom counts as well as a small window. -->
-	<UCard :ui="{ body: 'p-0! @container divide-y divide-(--ui-border)' }">
+	<UCard class="scroll-mt-6" :ui="{ body: 'p-0! @container divide-y divide-(--ui-border)' }">
 		<template #header>
 			<h2 class="font-medium">
 				{{ title }}

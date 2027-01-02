@@ -51,7 +51,7 @@ sakoram_app/
 │  │     ├─ pdf.vue                   ← a launcher: the saved design's live page-1 render, a summary, **Open page designer** (+ its help ?). Everything about the page is edited in the designer window
 │  │     ├─ appearance.vue            ← two cards: **This computer** (theme tiles, zoom; both apply at once) and **This business** (theme color, UI font; saved with the save bar)
 │  │     ├─ payroll.vue               ← cycle template (period_start_day / period_end_day / pay_day)
-│  │     ├─ letters.vue               ← manage letter_categories (name-only lookup) + an **Open page designer** button. A letter's "pre-printed paper" choice prints none of the design (keeps its safe area)
+│  │     ├─ letters.vue               ← manage letter_categories (name-only lookup, ⋮ menu per row) + an **Open page designer** button. A letter's "pre-printed paper" choice prints none of the design (keeps its safe area)
 │  │     ├─ businesses.vue            ← tenant CRUD + Export/Import (local .zip)
 │  │     ├─ backup.vue                ← Google Drive backup — hosts DriveBackupCard (moved off the Businesses page in v0.163.0 so it is findable); shows a "not available in this build" note when there are no Google credentials
 │  │     └─ developer.vue             ← per-machine developer options (localStorage via useUiState, no save bar). Currently: the breakpoint-badge switch. Everything defaults OFF in every build.
@@ -91,7 +91,8 @@ sakoram_app/
 │  │  ├─ PhoneUploadModal.vue         ← QR + LAN-server flow to attach a photo from a phone
 │  │  ├─ AttachmentsCard.vue          ← shared attachments card (local + phone upload) for all document detail pages
 │  │  ├─ SteppedSlider.vue            ← slider over a fixed list of values (Appearance zoom). Knob, dots and labels share one position function in `lib/stepped-slider.ts`; sends its value on release, not while dragging
-│  │  ├─ SettingsCard.vue / SettingsRow.vue ← the settings-page layout: a card of rows, each with its name + hint on the left and the control on the right. Used by Appearance and Business details; use them for any settings page you touch
+│  │  ├─ SettingsCard.vue / SettingsRow.vue ← the settings-page layout: a card of rows, each with its name + hint on the left and the control on the right. Used by Appearance, Business details, Quotes & invoices, Letters and Security; use them for any settings page you touch
+│  │  ├─ SettingsSaveBar.vue          ← their sticky "Unsaved changes" bar. `submit` inside a UForm, else listen to `save`
 │  │  ├─ StatusBadge.vue              ← color-coded status badges (no `primary` — theme-stable semantic colours only). min-w-24 + uppercase + tracking-wider so every badge sits at uniform width.
 │  │  ├─ StatChip.vue                 ← joined-pill stat readout (filled label + outlined value). Used for the filtered-totals row above every list table.
 │  │  ├─ LinkedBillField.vue          ← USelectMenu of open bills with status badge + remaining balance — used by the new-voucher form

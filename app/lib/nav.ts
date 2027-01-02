@@ -164,8 +164,9 @@ export const NAV: NavBlock[] = [
 				icon: "i-lucide-files",
 				group: THIS_BUSINESS,
 				sections: [
-					{ hash: "#footer-notes", label: "Notes", icon: "i-lucide-file-text" },
-					{ hash: "#defaults", label: "Defaults", icon: "i-lucide-sliders-horizontal" }
+					{ hash: "#prepared-by", label: "Prepared by", icon: "i-lucide-pen-line" },
+					{ hash: "#invoice-note", label: "Invoice note", icon: "i-lucide-receipt-text" },
+					{ hash: "#quote-note", label: "Quote note", icon: "i-lucide-file-text" }
 				]
 			},
 			{
@@ -194,7 +195,7 @@ export const NAV: NavBlock[] = [
 				keywords: "password encryption lock",
 				group: THIS_BUSINESS,
 				sections: [
-					{ hash: "#encryption", label: "Database", icon: "i-lucide-database" },
+					{ hash: "#encryption", label: "Database encryption", icon: "i-lucide-database" },
 					{ hash: "#pdf-protection", label: "PDF protection", icon: "i-lucide-file-text" }
 				]
 			},

@@ -1,101 +1,95 @@
 <template>
 	<div class="select-none">
-		<header class="mb-6 max-w-2xl mx-auto">
+		<header class="mb-6 max-w-4xl mx-auto">
 			<h1 class="text-2xl font-semibold">
 				Letters
 			</h1>
 			<p class="text-sm text-(--ui-text-muted)">
-				Manage the categories you tag letters with, and find where the page
-				design your letters print on is set.
+				How you sort your letters, and the page they print on.
+				<NuxtLink to="/settings/company#signatures" class="text-(--ui-primary) hover:underline">
+					Business details
+				</NuxtLink>
+				has your signatures.
 			</p>
 		</header>
 
-		<div class="space-y-6 max-w-2xl mx-auto">
-			<!-- Categories -->
-			<UCard id="categories" class="scroll-mt-6">
-				<template #header>
-					<div class="font-medium">
-						Categories
-					</div>
-					<div class="text-xs text-(--ui-text-muted) mt-1">
-						Tags for organising and filtering letters (e.g. "Service letter",
-						"Internship confirmation"). Archiving hides a category from the
-						picker without touching letters already tagged with it.
-					</div>
-				</template>
-
-				<div class="space-y-4">
-					<div class="flex items-center gap-2">
-						<UInput
-							v-model="newName"
-							placeholder="New category name…"
-							class="flex-1"
-							@keydown.enter.prevent="addCategory"
-						/>
-						<UButton icon="i-lucide-plus" :disabled="!newName.trim() || busy" @click="addCategory">
-							Add
-						</UButton>
-					</div>
-
-					<div v-if="catStore.categories.length === 0" class="text-sm text-(--ui-text-muted) py-4 text-center">
-						No categories yet. Add one above.
-					</div>
-					<ul v-else class="divide-y divide-(--ui-border) border border-(--ui-border) rounded-md">
+		<div class="max-w-4xl mx-auto">
+			<SettingsCard title="Categories and page" subtitle="Changes here are saved right away.">
+				<SettingsRow
+					id="categories"
+					title="Categories"
+					hint="Tags for finding letters, such as Service letter. An archived one is no longer offered, but letters that have it keep it."
+				>
+					<ul v-if="catStore.categories.length" class="mb-3 rounded-md border border-(--ui-border) divide-y divide-(--ui-border)">
 						<li
 							v-for="c in catStore.categories"
 							:key="c.id"
-							class="flex items-center gap-2 px-3 py-2"
-							:class="c.is_archived === 1 ? 'opacity-55' : ''"
+							class="flex min-h-11 items-center gap-2 py-1 pl-4 pr-2"
 						>
 							<template v-if="editingId === c.id">
-								<UInput v-model="editName" class="flex-1" autofocus @keydown.enter.prevent="saveRename(c.id)" />
-								<UButton size="xs" icon="i-lucide-check" :disabled="busy" @click="saveRename(c.id)">
+								<UInput
+									v-model="editName"
+									class="flex-1 -ml-2.5"
+									autofocus
+									:aria-label="`New name for ${c.name}`"
+									@keydown.enter.prevent="saveRename(c.id)"
+									@keydown.esc.stop="editingId = null"
+								/>
+								<UButton size="sm" icon="i-lucide-check" :disabled="busy || !editName.trim()" @click="saveRename(c.id)">
 									Save
 								</UButton>
-								<UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-x" @click="editingId = null">
+								<UButton size="sm" color="neutral" variant="ghost" @click="editingId = null">
 									Cancel
 								</UButton>
 							</template>
 							<template v-else>
-								<span class="flex-1 text-sm truncate">{{ c.name }}</span>
-								<UBadge v-if="c.is_archived === 1" size="xs" color="neutral" variant="subtle">
+								<span class="min-w-0 flex-1 truncate text-sm" :class="c.is_archived === 1 ? 'text-(--ui-text-muted)' : 'font-medium'">{{ c.name }}</span>
+								<UBadge v-if="c.is_archived === 1" size="sm" color="neutral" variant="subtle">
 									Archived
 								</UBadge>
-								<UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-pencil" aria-label="Rename" @click="startRename(c)" />
-								<UButton
-									size="xs"
-									color="neutral"
-									variant="ghost"
-									:icon="c.is_archived === 1 ? 'i-lucide-archive-restore' : 'i-lucide-archive'"
-									:aria-label="c.is_archived === 1 ? 'Restore' : 'Archive'"
-									:disabled="busy"
-									@click="toggleArchive(c)"
-								/>
-								<UButton size="xs" color="error" variant="ghost" icon="i-lucide-trash-2" aria-label="Delete" :disabled="busy" @click="removeCategory(c)" />
+								<!-- onCloseAutoFocus: closing the menu hands focus back to the ⋮
+									button, which would take it from the rename field. -->
+								<UDropdownMenu :items="categoryMenuItems(c)" :content="{ onCloseAutoFocus: keepRenameFocus }">
+									<UButton
+										size="sm"
+										variant="ghost"
+										color="neutral"
+										icon="i-lucide-ellipsis-vertical"
+										:aria-label="`Actions for ${c.name}`"
+									/>
+								</UDropdownMenu>
 							</template>
 						</li>
 					</ul>
-				</div>
-			</UCard>
-
-			<!-- A pointer: letters print on the business's page design, like every
-				other document; a pre-printed letter leaves the design off. -->
-			<UCard id="page-design" class="scroll-mt-6">
-				<template #header>
-					<div class="font-medium">
-						Page design
+					<p v-else class="mb-3 text-sm text-(--ui-text-muted)">
+						No categories yet.
+					</p>
+					<div class="flex items-center gap-2">
+						<UInput
+							v-model="newName"
+							placeholder="New category name…"
+							aria-label="New category name"
+							class="flex-1"
+							@keydown.enter.prevent="addCategory"
+						/>
+						<UButton icon="i-lucide-plus" variant="soft" :disabled="!newName.trim() || busy" @click="addCategory">
+							Add
+						</UButton>
 					</div>
-					<div class="text-xs text-(--ui-text-muted) mt-1">
-						Letters print on your page design, like every other document.
-						Letters on pre-printed paper leave out everything in your design
-						and keep its safe area.
-					</div>
-				</template>
+				</SettingsRow>
 
-				<UButton icon="i-lucide-pencil-ruler" variant="soft" @click="designer.open()">
-					Open page designer
-				</UButton>
-			</UCard>
+				<!-- A pointer: letters print on the business's page design, like every
+					other document; a pre-printed letter leaves the design off. -->
+				<SettingsRow
+					id="page-design"
+					title="Page design"
+					hint="Letters use the same design as your other PDFs. On pre-printed paper they print only the letter, inside the design's safe area."
+				>
+					<UButton size="sm" icon="i-lucide-pencil-ruler" variant="soft" @click="designer.open()">
+						Open page designer
+					</UButton>
+				</SettingsRow>
+			</SettingsCard>
 		</div>
 	</div>
 </template>
@@ -140,6 +134,9 @@
 		editingId.value = c.id;
 		editName.value = c.name;
 	};
+	const keepRenameFocus = (e: Event) => {
+		if (editingId.value !== null) e.preventDefault();
+	};
 
 	const saveRename = async (id: number) => {
 		const name = editName.value.trim();
@@ -177,4 +174,26 @@
 			busy.value = false;
 		}
 	};
+
+	// Per-row menu, in the shape of the bank account and signature menus.
+	const categoryMenuItems = (c: LetterCategoryRow) => [
+		[
+			{ label: "Rename", icon: "i-lucide-pencil", onSelect: () => startRename(c) },
+			{
+				label: c.is_archived === 1 ? "Restore" : "Archive",
+				icon: c.is_archived === 1 ? "i-lucide-archive-restore" : "i-lucide-archive",
+				disabled: busy.value,
+				onSelect: () => toggleArchive(c)
+			}
+		],
+		[
+			{
+				label: "Delete",
+				icon: "i-lucide-trash-2",
+				disabled: busy.value,
+				class: "text-(--ui-error) hover:bg-(--ui-error)/10 [&>span>span:first-child]:text-(--ui-error)",
+				onSelect: () => removeCategory(c)
+			}
+		]
+	];
 </script>
