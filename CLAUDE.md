@@ -428,7 +428,9 @@ PDF / Typst / page design landmines are in `docs/agents/pdf-rendering.md`.
   Copy 1 reads the credit notes STORE, so a page that calls `balanceCentsFor` /
   `derivedStatus` on invoices must also `ensureLoaded()` credit notes (and
   vouchers). The dashboard, `/vouchers/[id]` and `/quotes/[id]` didn't until
-  v0.177.0, and counted credited invoices as owed.
+  v0.177.0, and counted credited invoices as owed. `/invoices/[id]` had an
+  eighth copy (`total − paid`) until v0.178.0 that kept offering "Record
+  payment" on a credited invoice. Never subtract on a page; ask the store.
   **`bun run verify:sql` is the guard** for the SQL copies: it runs the real
   query strings (dashboard, calendar, and the lifecycle-guard counts, each read
   out of its source file so it can't drift from what's asserted) against a real
@@ -441,6 +443,11 @@ PDF / Typst / page design landmines are in `docs/agents/pdf-rendering.md`.
   the note into an UNAPPLIED client credit that nets off unrelated invoices;
   cancelling it would leave the note reversing income + VAT that was never
   recognised. Cancel or un-issue the credit note first.
+- **Never throw `createError({ fatal: true })` from a page's setup.** Swapping
+  in `error.vue` while the page is still loading crashes Vue's unmount and
+  leaves a blank window. A plain 404 is right: `missing-record.client.ts`
+  catches it and goes to the list. Without that plugin the PREVIOUS document
+  stayed on screen under the new address, Delete button included.
 - **Letter references use `advanceDocumentCounter` / `allocateNextFreeReference`,
   never `allocateSpecificDocumentNumber`.** Letters are non-unique by design, and
   the uniqueness pre-check caused a permanent stall: a letter hand-numbered

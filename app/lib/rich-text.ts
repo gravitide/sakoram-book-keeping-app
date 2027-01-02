@@ -33,3 +33,20 @@ export const richTextToBlocks = (value: string | null | undefined): LetterBlock[
 	}
 	return plainTextToBlocks(value);
 };
+
+// Whether a notes / terms / sign-off value would show nothing. A cleared
+// editor still stores a document of empty paragraphs, so an empty string is
+// not enough to test for. Used to leave empty sections off issued documents.
+const hasContent = (node: { type?: string, text?: string, content?: unknown[] }): boolean =>
+	node.type === "table"
+	|| !!node.text?.trim()
+	|| (node.content ?? []).some((child) => hasContent(child as Parameters<typeof hasContent>[0]));
+
+export const isRichTextBlank = (value: string | null | undefined): boolean => {
+	if (!value?.trim()) return true;
+	try {
+		const parsed = JSON.parse(value) as { type?: string };
+		if (parsed && typeof parsed === "object" && parsed.type === "doc") return !hasContent(parsed);
+	} catch { /* plain text from before the field was rich text */ }
+	return false;
+};

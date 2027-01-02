@@ -1,7 +1,35 @@
 <template>
 	<div class="space-y-6">
+		<template v-if="disabled">
+			<section v-for="group in readOnlyGroups" :key="group.title">
+				<h3 class="font-semibold mb-1">
+					{{ group.title }}
+				</h3>
+				<p v-if="group.lines.length === 0" class="text-sm text-(--ui-text-muted) py-2">
+					None.
+				</p>
+				<dl v-else class="text-sm divide-y divide-(--ui-border) select-text">
+					<div v-for="(line, i) in group.lines" :key="i" class="flex justify-between gap-4 py-2">
+						<dt>
+							{{ line.label || "—" }}
+							<span v-if="statutoryEnabled && line.kind === 'earning' && line.epf_liable !== 1" class="text-xs text-(--ui-text-muted)">
+								· not counted for EPF
+							</span>
+						</dt>
+						<dd class="tabular-nums whitespace-nowrap">
+							{{ formatMoney(line.amount_cents) }}
+						</dd>
+					</div>
+				</dl>
+				<div class="flex justify-between gap-4 border-t border-(--ui-border) pt-2 text-sm font-semibold tabular-nums">
+					<span>Total {{ group.title.toLowerCase() }}</span>
+					<span>{{ formatMoney(group.total) }}</span>
+				</div>
+			</section>
+		</template>
+
 		<!-- Earnings -->
-		<section>
+		<section v-if="!disabled">
 			<header class="flex items-start justify-between gap-3 mb-3">
 				<div class="min-w-0">
 					<h3 class="font-semibold text-(--ui-success)">
@@ -18,7 +46,6 @@
 					color="neutral"
 					icon="i-lucide-plus"
 					class="shrink-0 whitespace-nowrap"
-					:disabled="disabled"
 					@click="addLine('earning')"
 				>
 					Add earning
@@ -36,19 +63,17 @@
 					<UInput
 						v-model="line.label"
 						placeholder="e.g. Basic, Travel allowance, Overtime"
-						:disabled="disabled"
 						@input="onChange"
 					/>
 					<UCheckbox
 						:model-value="line.epf_liable === 1"
-						:disabled="disabled || !statutoryEnabled"
+						:disabled="!statutoryEnabled"
 						label="EPF"
 						title="Include this earning in the EPF/ETF base"
 						@update:model-value="(v) => setEpfLiable(line, v)"
 					/>
 					<MoneyInput
 						v-model="line.amount_cents"
-						:disabled="disabled"
 						@update:model-value="onChange"
 					/>
 					<UButton
@@ -56,7 +81,6 @@
 						variant="ghost"
 						color="neutral"
 						size="xs"
-						:disabled="disabled"
 						aria-label="Remove line"
 						@click="removeAt(earningIndices[idx]!)"
 					/>
@@ -69,7 +93,7 @@
 		</section>
 
 		<!-- Deductions -->
-		<section>
+		<section v-if="!disabled">
 			<header class="flex items-start justify-between gap-3 mb-3">
 				<div class="min-w-0">
 					<h3 class="font-semibold text-(--ui-error)">
@@ -86,7 +110,6 @@
 					color="neutral"
 					icon="i-lucide-plus"
 					class="shrink-0 whitespace-nowrap"
-					:disabled="disabled"
 					@click="addLine('deduction')"
 				>
 					Add deduction
@@ -104,12 +127,12 @@
 					<UInput
 						v-model="line.label"
 						placeholder="e.g. EPF (8%), PAYE, Salary advance"
-						:disabled="disabled || line.auto_source === 'epf_employee' || line.auto_source === 'paye'"
+						:disabled="line.auto_source === 'epf_employee' || line.auto_source === 'paye'"
 						@input="onChange"
 					/>
 					<MoneyInput
 						v-model="line.amount_cents"
-						:disabled="disabled || line.auto_source === 'epf_employee' || line.auto_source === 'paye'"
+						:disabled="line.auto_source === 'epf_employee' || line.auto_source === 'paye'"
 						@update:model-value="onChange"
 					/>
 					<UButton
@@ -128,7 +151,6 @@
 						variant="ghost"
 						color="neutral"
 						size="xs"
-						:disabled="disabled"
 						aria-label="Remove line"
 						@click="removeAt(deductionIndices[idx]!)"
 					/>
@@ -344,5 +366,9 @@
 	const deductionsTotal = computed(() =>
 		deductionLines.value.reduce((s, l) => s + (l.amount_cents || 0), 0)
 	);
+	const readOnlyGroups = computed(() => [
+		{ title: "Earnings", lines: earningLines.value, total: earningsTotal.value },
+		{ title: "Deductions", lines: deductionLines.value, total: deductionsTotal.value }
+	]);
 	const net = computed(() => Math.max(0, earningsTotal.value - deductionsTotal.value));
 </script>

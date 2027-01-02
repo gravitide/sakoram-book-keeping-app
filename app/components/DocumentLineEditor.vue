@@ -1,5 +1,6 @@
 <template>
-	<div class="space-y-3">
+	<DocumentLinesView v-if="disabled" :lines="lines" :mode="mode" />
+	<div v-else class="space-y-3">
 		<div v-if="lines.length === 0" class="text-sm text-(--ui-text-muted) py-6 text-center border border-dashed border-(--ui-border) rounded-md">
 			No items yet. Add a row to start.
 		</div>
@@ -22,9 +23,8 @@
 			>
 				<!-- Left rail — drag handle, full row height. -->
 				<div
-					class="flex items-center justify-center w-9 shrink-0 border-r border-(--ui-border) text-(--ui-text-dimmed) transition-colors"
-					:class="disabled ? 'opacity-30' : 'cursor-grab active:cursor-grabbing hover:text-(--ui-text) hover:bg-(--ui-bg-elevated)'"
-					:draggable="!disabled"
+					class="flex items-center justify-center w-9 shrink-0 border-r border-(--ui-border) text-(--ui-text-dimmed) transition-colors cursor-grab active:cursor-grabbing hover:text-(--ui-text) hover:bg-(--ui-bg-elevated)"
+					draggable="true"
 					role="button"
 					aria-label="Drag to reorder"
 					@dragstart="onDragStart(idx, $event)"
@@ -37,7 +37,6 @@
 					<UInput
 						:model-value="line.item_label"
 						placeholder="Item or service"
-						:disabled="disabled"
 						class="w-full"
 						@update:model-value="updateField(idx, 'item_label', String($event))"
 					/>
@@ -46,7 +45,6 @@
 						placeholder="Details (optional). Use line breaks for sub-points."
 						:rows="2"
 						autoresize
-						:disabled="disabled"
 						class="w-full"
 						@update:model-value="updateField(idx, 'description', String($event))"
 					/>
@@ -63,7 +61,6 @@
 					<UInput
 						:model-value="line.item_label"
 						placeholder="Item name"
-						:disabled="disabled"
 						class="w-full"
 						@update:model-value="updateField(idx, 'item_label', String($event))"
 					/>
@@ -72,7 +69,6 @@
 						placeholder="Description (optional)"
 						:rows="2"
 						autoresize
-						:disabled="disabled"
 						class="w-full"
 						@update:model-value="updateField(idx, 'description', String($event))"
 					/>
@@ -90,7 +86,6 @@
 								:min="0"
 								:format-options="{ maximumFractionDigits: 3 }"
 								class="w-full"
-								:disabled="disabled"
 								@update:model-value="onQty(idx, $event)"
 							/>
 						</div>
@@ -100,7 +95,6 @@
 								:model-value="line.unit ?? ''"
 								placeholder="pcs"
 								class="w-full"
-								:disabled="disabled"
 								@update:model-value="updateField(idx, 'unit', String($event) || null)"
 							/>
 						</div>
@@ -108,7 +102,6 @@
 							<span class="block text-xs font-medium text-(--ui-text-muted) mb-1">Unit price</span>
 							<MoneyInput
 								:model-value="line.unit_price_cents"
-								:disabled="disabled"
 								@update:model-value="updateField(idx, 'unit_price_cents', $event)"
 							/>
 						</div>
@@ -120,7 +113,6 @@
 								:min="0"
 								:max="100"
 								class="w-full"
-								:disabled="disabled"
 								@update:model-value="onRate(idx, $event)"
 							/>
 						</div>
@@ -143,8 +135,7 @@
 					(matches the grip rail's full-height affordance). -->
 				<button
 					type="button"
-					class="flex items-center justify-center w-9 shrink-0 border-l border-(--ui-border) text-(--ui-text-dimmed) transition-colors disabled:opacity-30 disabled:cursor-not-allowed enabled:cursor-pointer enabled:hover:text-(--ui-error) enabled:hover:bg-(--ui-error)/10"
-					:disabled="disabled"
+					class="flex items-center justify-center w-9 shrink-0 border-l border-(--ui-border) text-(--ui-text-dimmed) transition-colors cursor-pointer hover:text-(--ui-error) hover:bg-(--ui-error)/10"
 					aria-label="Delete row"
 					@click="removeRow(idx)"
 				>
@@ -154,7 +145,7 @@
 		</template>
 
 		<div class="flex flex-wrap items-center justify-between gap-3">
-			<UButton variant="outline" icon="i-lucide-plus" size="sm" :disabled="disabled" @click="addRow">
+			<UButton variant="outline" icon="i-lucide-plus" size="sm" @click="addRow">
 				Add row
 			</UButton>
 
@@ -217,6 +208,7 @@
 	interface Props {
 		modelValue: LineDraft[]
 		mode: "bundle" | "itemized"
+		/** The document can't be edited: show the lines as text instead. */
 		disabled?: boolean
 	}
 	const props = withDefaults(defineProps<Props>(), { disabled: false });
@@ -264,7 +256,6 @@
 	};
 
 	const onDragStart = (idx: number, e: DragEvent) => {
-		if (props.disabled) return;
 		dragIndex.value = idx;
 		if (e.dataTransfer) {
 			e.dataTransfer.effectAllowed = "move";

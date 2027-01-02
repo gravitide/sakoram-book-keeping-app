@@ -37,7 +37,7 @@
 					<StatusBadge :status="status" />
 				</div>
 				<div class="text-xs text-(--ui-text-muted) mt-1">
-					Issued {{ issueDate }}
+					Issued {{ formatDate(issueDate) }}
 				</div>
 			</div>
 			<div class="text-right">
@@ -53,6 +53,7 @@
 </template>
 
 <script setup lang="ts">
+	import { formatDate } from "~/lib/format-date";
 	import { formatLKR } from "~/lib/money";
 
 	// Display-only values — the host page resolves them from the linked

@@ -84,20 +84,19 @@
 		</div>
 
 		<div class="space-y-6">
-			<!-- "Read this first" summary: identity on the left, the money that
-				matters (Total / Paid / Balance) as big tiles on the right. All
-				values come from existing computeds — see InvoiceSummaryHero. -->
-			<InvoiceSummaryHero
+			<!-- "Read this first" summary: what it is on the left, the money that
+				matters on the right. Values come from existing computeds. -->
+			<DocumentHeader
 				:number="invoice.number"
 				:status="status"
-				:client-name="clientSnapshot?.name"
-				:issue-date="formIssueDate"
-				:due-date="formDueDate"
-				:total-cents="computedTotals.total"
-				:paid-cents="paidCents"
-				:balance-cents="balanceCents"
-				:overpaid-cents="overpaymentCents"
-				:editable="editable"
+				:party="clientSnapshot?.name"
+				:subtitle="formProjectTitle || null"
+				:facts="[
+					{ text: `Issued ${formatDate(formIssueDate)}` },
+					{ text: `Due ${formatDate(formDueDate)}`, alert: status === 'overdue' }
+				]"
+				:tiles="moneyTiles"
+				:lock-note="editable ? null : 'Read-only'"
 			/>
 			<!-- Conversion relationship: this invoice was created from a quote.
 				Full-width banner above the Reference / Bill-to grid; the source
@@ -198,13 +197,16 @@
 								Bank details
 							</div>
 						</template>
-						<UFormField label="Bank account">
+						<div v-if="!editable" class="text-sm flex items-center gap-2 select-text">
+							<BankColorDot :color="bankPickerOptions.find((o) => o.value === formBankId)?.color" />
+							{{ bankLabel }}
+						</div>
+						<UFormField v-else label="Bank account">
 							<USelect
 								v-model="formBankId"
 								:items="bankPickerOptions"
 								value-key="value"
 								class="w-full"
-								:disabled="!editable"
 							>
 								<!-- Colour dot per account (grey = no bank) so the
 									picker reads at a glance — see BankColorDot. -->
@@ -230,14 +232,19 @@
 					</template>
 					<!-- Number on its own row, then PDF header (half width),
 						project title full width, and the two dates side by side. -->
-					<div class="space-y-3 max-w-3xl">
+					<dl v-if="!editable" class="grid grid-cols-2 gap-x-6 gap-y-4 max-w-3xl">
+						<DocumentField label="Project title" :value="formProjectTitle" class="col-span-2" />
+						<DocumentField label="Issue date" :value="formatDate(formIssueDate)" />
+						<DocumentField label="Due date" :value="formatDate(formDueDate)" />
+						<DocumentField label="PDF header" :value="formTitleOverride || 'INVOICE'" />
+					</dl>
+					<div v-else class="space-y-3 max-w-3xl">
 						<UFormField label="Number">
 							<div class="flex items-center gap-3">
 								<UInputNumber
 									v-model="editNum.sequence.value"
 									:min="1"
 									:step="1"
-									:disabled="!editable"
 									class="w-40"
 								/>
 								<span v-if="editNum.numberTaken.value" class="text-sm text-(--ui-error)">
@@ -252,19 +259,18 @@
 						<UFormField label="PDF header" class="w-1/2">
 							<UInput
 								v-model="formTitleOverride"
-								:disabled="!editable"
 								placeholder="INVOICE"
 							/>
 						</UFormField>
 						<UFormField label="Project title">
-							<UInput v-model="formProjectTitle" :disabled="!editable" placeholder="Subtitle on the PDF (optional)" />
+							<UInput v-model="formProjectTitle" placeholder="Subtitle on the PDF (optional)" />
 						</UFormField>
 						<div class="grid grid-cols-2 gap-3">
 							<UFormField label="Issue date">
-								<DateField v-model="formIssueDate" :disabled="!editable" />
+								<DateField v-model="formIssueDate" />
 							</UFormField>
 							<UFormField label="Due date">
-								<DateField v-model="formDueDate" :min-value="formIssueDate || undefined" :disabled="!editable" />
+								<DateField v-model="formDueDate" :min-value="formIssueDate || undefined" />
 							</UFormField>
 						</div>
 					</div>
@@ -387,20 +393,20 @@
 			<!-- Notes & sign-off — the printed prose. Full width now that the
 				totals result moved into the summary hero and the amount entry into
 				the Items card footer. -->
-			<UCard>
+			<UCard v-if="editable || hasNotesOrSignOff">
 				<template #header>
 					<div class="app-chrome font-medium">
 						Notes &amp; sign-off
 					</div>
 				</template>
 				<div class="grid grid-cols-1 gap-4">
-					<UFormField label="Notes" hint="Rich text shown below the items table on the PDF.">
+					<UFormField v-if="editable || !isRichTextBlank(formNotes)" label="Notes" :hint="editable ? 'Rich text shown below the items table on the PDF.' : undefined">
 						<RichTextEditor v-model="formNotes" :editable="editable" :min-height="140" tables />
 					</UFormField>
-					<UFormField label="Terms" hint="Optional — kept for your reference; not printed on the PDF.">
+					<UFormField v-if="editable || !isRichTextBlank(formTerms)" label="Terms" :hint="editable ? 'Optional — kept for your reference; not printed on the PDF.' : undefined">
 						<RichTextEditor v-model="formTerms" :editable="editable" :min-height="100" />
 					</UFormField>
-					<UFormField label="Prepared by" hint="Rich-text sign-off, right-aligned at the bottom of the PDF.">
+					<UFormField v-if="editable || !isRichTextBlank(formPreparedBy)" label="Prepared by" :hint="editable ? 'Rich-text sign-off, right-aligned at the bottom of the PDF.' : undefined">
 						<div class="space-y-2">
 							<div v-if="editable" class="flex justify-end">
 								<SignaturePicker v-model="formPreparedBy" />
@@ -416,7 +422,7 @@
 				"balance" numbers above are sums of these rows. Click a row
 				to open the voucher; click the header button to create a
 				new receipt voucher pre-filled against this invoice. -->
-			<UCard v-if="!isDraft">
+			<UCard v-if="payments.length > 0 || canRecordPayments">
 				<template #header>
 					<div class="app-chrome flex items-center justify-between">
 						<div>
@@ -472,10 +478,12 @@
 							@click="router.push(`/vouchers/${v.id}`)"
 						>
 							<td class="py-2 pl-3 pr-2 font-medium tabular-nums">
-								{{ v.number }}
+								<NuxtLink :to="`/vouchers/${v.id}`" class="hover:text-(--ui-primary) hover:underline" @click.stop>
+									{{ v.number }}
+								</NuxtLink>
 							</td>
 							<td class="py-2 px-2 text-(--ui-text-muted) tabular-nums">
-								{{ v.voucher_date }}
+								{{ formatDate(v.voucher_date) }}
 							</td>
 							<td class="py-2 px-2 text-(--ui-text-muted)">
 								{{ methodLabel(v.payment_method) }}
@@ -533,10 +541,12 @@
 							@click="router.push(`/credit-notes/${cn.id}`)"
 						>
 							<td class="py-2 pl-3 pr-2 font-medium tabular-nums whitespace-nowrap">
-								{{ cn.number }}
+								<NuxtLink :to="`/credit-notes/${cn.id}`" class="hover:text-(--ui-primary) hover:underline" @click.stop>
+									{{ cn.number }}
+								</NuxtLink>
 							</td>
 							<td class="py-2 px-2 text-(--ui-text-muted) tabular-nums whitespace-nowrap">
-								{{ cn.issue_date }}
+								{{ formatDate(cn.issue_date) }}
 							</td>
 							<td class="py-2 px-2">
 								<StatusBadge :status="cn.status" />
@@ -682,8 +692,11 @@
 	import type { InvoiceLineRow, InvoicePersistedStatus, InvoiceRow, InvoiceStatus } from "~/stores/invoices";
 	import type { ClientSnapshot, PricingMode, QuoteRow } from "~/stores/quotes";
 	import { useActiveCurrency } from "~/composables/useActiveCurrency";
+	import { formatDate } from "~/lib/format-date";
 	import { buildInvoicePdfPayload } from "~/lib/invoice-pdf";
 	import { bundleTaxCents, computeLineTotals, formatLKR, splitInclusiveTotal, sumCents } from "~/lib/money";
+	import { isRichTextBlank } from "~/lib/rich-text";
+	import { settlementTiles } from "~/lib/settlement-tiles";
 	import { useBusinessBanksStore } from "~/stores/business_banks";
 	import { useClientsStore } from "~/stores/clients";
 	import { useCreditNotesStore } from "~/stores/credit_notes";
@@ -795,6 +808,12 @@
 		}
 		return items;
 	});
+	// For the read-only view. An account archived since has left the picker.
+	const bankLabel = computed(() =>
+		formBankId.value === null
+			? "None"
+			: bankPickerOptions.value.find((o) => o.value === formBankId.value)?.label ?? "An archived account"
+	);
 
 	const pricingMode = computed<PricingMode>(() => invoice.value?.pricing_mode ?? "bundle");
 	// Persisted bit (draft|sent|cancelled) drives editability and the
@@ -824,10 +843,9 @@
 
 	const totalCents = computed(() => invoice.value?.total_cents ?? 0);
 	const paidCents = computed(() => (invoice.value ? invoicesStore.paidCentsFor(invoice.value.id) : 0));
-	const balanceCents = computed(() => Math.max(0, totalCents.value - paidCents.value));
-	// Overpaid surface — sum of receipts > invoice total. derivedStatus
-	// still reads "paid" (capped); this is purely informational.
-	const overpaymentCents = computed(() => Math.max(0, paidCents.value - totalCents.value));
+	// The store's figure, so credit notes count: a credited invoice owes
+	// nothing even though no money arrived.
+	const balanceCents = computed(() => (invoice.value ? invoicesStore.balanceCentsFor(invoice.value) : 0));
 
 	const canRecordPayments = computed(() =>
 		persistedStatus.value === "sent" && balanceCents.value > 0
@@ -849,6 +867,10 @@
 	);
 	const creditedCents = computed(() =>
 		invoice.value ? invoicesStore.creditedCentsFor(invoice.value.id) : 0
+	);
+
+	const hasNotesOrSignOff = computed(() =>
+		[formNotes.value, formTerms.value, formPreparedBy.value].some((v) => !isRichTextBlank(v))
 	);
 
 	const methodLabel = (m: string | null): string => {
@@ -1003,6 +1025,14 @@
 		const taxCents = bundleTaxCents(sub, Math.round(vatRatePct.value * 100));
 		return { subtotal: sub, tax: taxCents, total: sub + taxCents };
 	});
+
+	const moneyTiles = computed(() => settlementTiles({
+		totalCents: computedTotals.value.total,
+		paidCents: paidCents.value,
+		creditedCents: creditedCents.value,
+		balanceCents: balanceCents.value,
+		overdue: status.value === "overdue"
+	}));
 
 	const togglePricingMode = (mode: PricingMode) => {
 		if (!invoice.value || invoice.value.pricing_mode === mode || !editable.value) return;

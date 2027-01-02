@@ -80,7 +80,10 @@ sakoram_app/
 │  │  ├─ DateField.vue                ← UInputDate + UCalendar wrapper; ISO-string v-model + min/max with is-date-unavailable strikethrough. Renders shrink-to-content by default — pass class="w-full" when it sits in a row next to full-width inputs (heights already match; width is the only mismatch)
 │  │  ├─ DateRangeField.vue           ← same idea, range mode (v-model:from / v-model:to)
 │  │  ├─ DayOfMonthField.vue          ← 1–31 integer input + "Last day of month" toggle (used on payroll settings)
-│  │  ├─ DocumentLineEditor.vue       ← bundle/itemized line-item editor for quotes/invoices/bills
+│  │  ├─ DocumentHeader.vue           ← the band at the top of every document page but vouchers: number, status, party, dates, money tiles, lock note
+│  │  ├─ DocumentField.vue            ← one label + value, for a document that can't be edited
+│  │  ├─ DocumentLineEditor.vue       ← bundle/itemized line-item editor for quotes/invoices/bills; `disabled` shows DocumentLinesView instead
+│  │  ├─ DocumentLinesView.vue        ← the same lines as read-only text / a table
 │  │  ├─ PayslipLineEditor.vue        ← two-section earnings/deductions editor with live subtotals + net
 │  │  ├─ MoneyInput.vue               ← integer-cents v-model
 │  │  ├─ PasswordInput.vue            ← UInput wrapper with a show/hide eye toggle; v-model + @enter. Used by every password field (unlock, Security, onboarding, backup import).
@@ -129,6 +132,7 @@ sakoram_app/
 │  ├─ lib/
 │  │  ├─ db.ts                        ← getDb() (lazy, reads active tenant URL), select/execute
 │  │  ├─ demo-seed.ts                 ← createDemoBusiness() — a SHOWCASE business, not a stress test (since v0.164.0): 8 clients / 6 vendors, one quote + invoice + bill per status, a credit note (one invoice lands `credited`), recurring templates with one of each already due, 2 bank accounts, 4 employees × 3 months of payslips, 2 signatures + 3 letters, a bank-statement import with matched + unmatched rows, 4 attachments — all within the last ~6 months. Its page design is the Full-page background template with a bundled sample letterhead in its slot (`app/assets/stationery/demo-letterhead.svg`, outlined shapes only, written as the slot's item file via `save_business_asset`; safe area + accent in `app/lib/demo-design.ts`, render-checked as `invoice-demo-letterhead*`). Seeds in seconds through the stores (no direct SQL); SeedProgress callback still feeds the overlay's stage label. Add a new feature → add one row of it here.
+│  │  ├─ settlement-tiles.ts          ← the header's money tiles (Total / Paid / Credited / Balance / Overpaid by)
 │  │  ├─ money.ts                     ← toCents, formatMoney/formatLKR, computeLineTotals (integer math). Plus the runtime currency registry: built-in CURRENCIES map + registerCurrency() / isBuiltinCurrency() helpers so user-defined currencies (slotted in by the settings store on load from company_settings.currency_symbol_override) work everywhere formatMoney does.
 │  │  ├─ numbering.ts                 ← allocateDocumentNumber (single-statement atomic)
 │  │  ├─ pdf.ts                       ← preview/commit/legacy export helpers; PdfCommand union
@@ -160,7 +164,9 @@ sakoram_app/
 │  │  └─ theme.ts                     ← THEME_COLORS palette (name → hex)
 │  ├─ middleware/
 │  │  └─ tenant.global.ts             ← redirect to /welcome if no active tenant; the designer window never leaves /designer, and closes itself instead of showing welcome / unlock
+│  ├─ error.vue                      ← shown instead of the app for an unknown address or an uncaught fault; draws its own TitleBar
 │  ├─ plugins/
+│  │  ├─ missing-record.client.ts     ← a detail page that 404s goes to its list with a toast
 │  │  ├─ window-title.client.ts       ← syncs the MAIN window's title with the active tenant
 │  │  ├─ page-design-sync.client.ts   ← main window: reloads settings when the designer emits `page-design:saved`; tracks `page-designer:open`
 │  │  ├─ lock-on-close.client.ts      ← locks encrypted businesses on close; asks the open designer first (`page-designer:close-request`)

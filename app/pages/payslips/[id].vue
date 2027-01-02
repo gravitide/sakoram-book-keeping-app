@@ -16,7 +16,7 @@
 				narrow windows; both paths share the same handlers. -->
 			<div class="hidden md:flex gap-2 items-center shrink-0">
 				<UButton
-					v-if="row?.status === 'issued'"
+					v-if="canRecordPayment"
 					size="sm"
 					color="primary"
 					icon="i-lucide-banknote"
@@ -102,22 +102,20 @@
 			</div>
 		</div>
 
-		<!-- Header: number + status + employee + period -->
-		<header class="mb-6">
-			<h1 class="text-2xl font-semibold flex items-center gap-3 flex-wrap">
-				<span class="tabular-nums">{{ row?.number }}</span>
-				<StatusBadge v-if="row" :status="derived" size="md" />
-			</h1>
-			<p class="text-sm text-(--ui-text-muted) mt-1">
-				<span class="font-medium text-(--ui-text)">{{ employee?.full_name }}</span>
-				<span v-if="employee?.designation">
-					· {{ employee.designation }}
-				</span>
-				<span class="ml-1">
-					· {{ row?.period_start }} → {{ row?.period_end }}
-				</span>
-			</p>
-		</header>
+		<DocumentHeader
+			v-if="row"
+			class="mb-6"
+			:number="row.number"
+			:status="derived"
+			:party="employee?.full_name"
+			:subtitle="employee?.designation"
+			:facts="[
+				{ text: formatDateRange(row.period_start, row.period_end) },
+				{ text: `Pay date ${formatDate(row.pay_date)}` }
+			]"
+			:tiles="moneyTiles"
+			:lock-note="locked ? 'Only notes can be changed' : null"
+		/>
 
 		<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 			<!-- Lines + period -->
@@ -128,7 +126,7 @@
 							<h2 class="font-semibold">
 								Period
 							</h2>
-							<span class="text-xs text-(--ui-text-muted)">Editable until issued</span>
+							<span v-if="!locked" class="text-xs text-(--ui-text-muted)">Editable until issued</span>
 						</div>
 					</template>
 					<!-- Grouped, not evenly distributed: period start + end are ONE
@@ -143,19 +141,23 @@
 						the fields don't stretch into the even three-way split this
 						replaces. Safe because tauri.conf pins minWidth to 1024, so the
 						column never drops near the ~165px a field actually needs. -->
-					<div class="flex flex-wrap items-start gap-x-8 gap-y-4">
+					<dl v-if="locked" class="grid grid-cols-3 gap-x-6 gap-y-4 max-w-3xl">
+						<DocumentField label="Period start" :value="formatDate(form.period_start)" />
+						<DocumentField label="Period end" :value="formatDate(form.period_end)" />
+						<DocumentField label="Pay date" :value="formatDate(form.pay_date)" />
+					</dl>
+					<div v-else class="flex flex-wrap items-start gap-x-8 gap-y-4">
 						<div class="flex flex-wrap items-start gap-4">
 							<UFormField label="Period start" class="w-fit shrink-0">
-								<DateField v-model="form.period_start" :disabled="locked" />
+								<DateField v-model="form.period_start" />
 							</UFormField>
 							<UFormField label="Period end" class="w-fit shrink-0">
-								<DateField v-model="form.period_end" :disabled="locked" :min-value="form.period_start ?? undefined" />
+								<DateField v-model="form.period_end" :min-value="form.period_start ?? undefined" />
 							</UFormField>
 						</div>
 						<UFormField label="Pay date" class="w-fit shrink-0">
 							<DateField
 								v-model="form.pay_date"
-								:disabled="locked"
 								:min-value="form.period_start ?? undefined"
 								:max-value="form.period_end ?? undefined"
 							/>
@@ -174,7 +176,10 @@
 							<h2 class="font-semibold">
 								Earnings & deductions
 							</h2>
-							<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+							<span v-if="locked" class="text-xs text-(--ui-text-muted)">
+								{{ appliedStatutory }}
+							</span>
+							<div v-else class="flex flex-wrap items-center gap-x-4 gap-y-2">
 								<label class="flex items-center gap-2 text-xs text-(--ui-text-muted) shrink-0">
 									Apply EPF / ETF
 									<USwitch v-model="statutoryEnabled" />
@@ -184,7 +189,7 @@
 									<USwitch v-model="payeEnabled" />
 								</label>
 								<span class="text-xs text-(--ui-text-muted)">
-									{{ locked ? `Locked — payslip is ${row?.status}` : "Edit until you mark it issued" }}
+									Editable until issued
 								</span>
 							</div>
 						</div>
@@ -281,7 +286,7 @@
 						</div>
 					</dl>
 					<p class="text-xs text-(--ui-text-muted) mt-3 pt-3 border-t border-(--ui-border)">
-						Snapshot frozen at create time. Editing the employee record after issuing this payslip does not rewrite history.
+						As they were when this payslip was created. Later changes to the employee record don't alter it.
 					</p>
 				</UCard>
 
@@ -320,28 +325,12 @@
 								<span class="font-medium tabular-nums">{{ formatMoney(v.amount_cents) }}</span>
 							</div>
 							<div class="text-xs text-(--ui-text-muted) mt-0.5 tabular-nums">
-								{{ v.voucher_date }}<template v-if="paymentMethodLabel(v.payment_method)">
+								{{ formatDate(v.voucher_date) }}<template v-if="paymentMethodLabel(v.payment_method)">
 									· {{ paymentMethodLabel(v.payment_method) }}
 								</template>
 							</div>
 						</li>
 					</ul>
-					<div v-if="row" class="mt-3 pt-3 border-t border-(--ui-border) text-sm tabular-nums">
-						<div class="flex justify-between">
-							<span class="text-(--ui-text-muted)">Net pay</span>
-							<span>{{ formatMoney(row.net_cents) }}</span>
-						</div>
-						<div class="flex justify-between">
-							<span class="text-(--ui-text-muted)">Paid</span>
-							<span class="text-(--ui-success)">{{ formatMoney(paidCents) }}</span>
-						</div>
-						<div class="flex justify-between font-semibold">
-							<span>Balance</span>
-							<span :class="balanceCents === 0 ? 'text-(--ui-success)' : ''">
-								{{ formatMoney(balanceCents) }}
-							</span>
-						</div>
-					</div>
 				</UCard>
 			</div>
 		</div>
@@ -424,8 +413,10 @@
 	import type { EmployeeSnapshot, PayslipLineDraft, PayslipLineRow, PayslipRow } from "~/stores/payslips";
 	import { useActiveCurrency } from "~/composables/useActiveCurrency";
 	import { usePdfPreview } from "~/composables/usePdfPreview";
+	import { formatDate, formatDateRange } from "~/lib/format-date";
 	import { formatMoney } from "~/lib/money";
 	import { buildPayslipPdfPayload } from "~/lib/payslip-pdf";
+	import { settlementTiles } from "~/lib/settlement-tiles";
 	import { computePaye, computeStatutory } from "~/lib/statutory";
 	import { usePayslipsStore } from "~/stores/payslips";
 	import { useSettingsStore } from "~/stores/settings";
@@ -582,6 +573,26 @@
 	const paidCents = computed(() => row.value ? store.paidCentsFor(row.value.id) : 0);
 	const balanceCents = computed(() => row.value ? store.balanceCentsFor(row.value) : 0);
 	const payments = computed(() => row.value ? store.linkedPayments(row.value.id) : []);
+	const canRecordPayment = computed(() => row.value?.status === "issued" && balanceCents.value > 0);
+
+	// A draft's net follows the lines as they are typed; once issued it is the
+	// figure frozen on the row, which is what was paid against.
+	const netCents = computed(() => {
+		if (locked.value) return row.value?.net_cents ?? 0;
+		const sum = (kind: "earning" | "deduction") =>
+			form.lines.filter((l) => l.kind === kind).reduce((s, l) => s + (l.amount_cents || 0), 0);
+		return Math.max(0, sum("earning") - sum("deduction"));
+	});
+	const moneyTiles = computed(() => settlementTiles({
+		totalLabel: "Net pay",
+		totalCents: netCents.value,
+		paidCents: paidCents.value,
+		balanceCents: balanceCents.value
+	}));
+	const appliedStatutory = computed(() => {
+		const applied = [statutoryEnabled.value && "EPF / ETF", payeEnabled.value && "PAYE"].filter(Boolean);
+		return applied.length > 0 ? `${applied.join(" and ")} applied` : "No EPF / ETF or PAYE";
+	});
 
 	// Cancel is offered only when the store would actually allow it.
 	// The store FSM refuses cancel on an issued payslip with linked
@@ -834,7 +845,7 @@
 	}
 	const actionMenuItems = computed(() => {
 		const primary: ActionItem[] = [];
-		if (row.value?.status === "issued") {
+		if (canRecordPayment.value) {
 			primary.push({
 				label: "Record payment",
 				icon: "i-lucide-banknote",
