@@ -20,10 +20,15 @@
 			@submit="onSubmit"
 		>
 			<SettingsCard title="New quotes and invoices" subtitle="What each one starts with. You can change it on the document.">
-				<SettingsRow id="prepared-by" title="Prepared by" hint="The name on the sign-off line of the PDF.">
-					<UFormField name="default_prepared_by">
-						<UInput v-model="form.default_prepared_by" placeholder="e.g. Your name" aria-label="Prepared by" />
-					</UFormField>
+				<SettingsRow id="prepared-by" title="Prepared by" hint="The sign-off at the bottom of the PDF: a name, a job title, or a saved signature.">
+					<!-- The same pair as on the quote / invoice page: the value is copied
+						there as is, so it has to be edited as rich text here too. -->
+					<div class="space-y-2">
+						<div class="flex justify-end">
+							<SignaturePicker v-model="preparedBy" />
+						</div>
+						<RichTextEditor v-model="preparedBy" :min-height="110" />
+					</div>
 				</SettingsRow>
 
 				<SettingsRow id="invoice-note" title="Invoice note" hint="Printed near the foot of the PDF, such as how to pay.">
@@ -46,6 +51,7 @@
 
 <script setup lang="ts">
 	import type { SettingsUpdate } from "~/stores/settings";
+	import { isRichTextBlank } from "~/lib/rich-text";
 	import { useSettingsStore } from "~/stores/settings";
 
 	definePageMeta({ title: "Quotes & invoices" });
@@ -62,6 +68,14 @@
 		invoice_footer_notes: "",
 		quote_footer_notes: "",
 		default_prepared_by: ""
+	});
+
+	// TipTap JSON, or a plain name saved before this field was rich text.
+	const preparedBy = computed({
+		get: () => form.default_prepared_by ?? "",
+		set: (v: string) => {
+			form.default_prepared_by = v;
+		}
 	});
 
 	const hydrate = () => {
@@ -88,7 +102,7 @@
 			await store.save({
 				invoice_footer_notes: form.invoice_footer_notes,
 				quote_footer_notes: form.quote_footer_notes,
-				default_prepared_by: form.default_prepared_by?.trim() || null
+				default_prepared_by: isRichTextBlank(form.default_prepared_by) ? null : form.default_prepared_by
 			});
 			refreshBaseline();
 			toast.add({ title: "Saved", color: "success", icon: "i-lucide-check" });
