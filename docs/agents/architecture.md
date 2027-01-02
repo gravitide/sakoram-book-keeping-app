@@ -47,7 +47,7 @@ sakoram_app/
 │  │  ├─ help/                        ← in-app help library. /help index lists all topics grouped by category; /help/[slug] is the full-page reading view. Plain-English bookkeeping explainers tuned for SL businesses (LKR examples, IRD references, fiscal year April–March).
 │  │  └─ settings/
 │  │     ├─ index.vue                 ← redirect to /settings/company
-│  │     ├─ company.vue               ← business info, address, bank, signatures, defaults, logo
+│  │     ├─ company.vue               ← three cards: **Your business** (name, logo, contact, address), **Payment and sign-off** (bank accounts, signatures; each change writes at once), **Money and defaults** (currency, VAT + terms, fiscal year)
 │  │     ├─ pdf.vue                   ← a launcher: the saved design's live page-1 render, a summary, **Open page designer** (+ its help ?). Everything about the page is edited in the designer window
 │  │     ├─ appearance.vue            ← two cards: **This computer** (theme tiles, zoom; both apply at once) and **This business** (theme color, UI font; saved with the save bar)
 │  │     ├─ payroll.vue               ← cycle template (period_start_day / period_end_day / pay_day)
@@ -76,7 +76,7 @@ sakoram_app/
 │  │  ├─ NewInvoiceModal.vue          ← "New invoice" form-in-a-modal — replaces /invoices/new
 │  │  ├─ NewBillModal.vue             ← "New bill" form-in-a-modal (vendor picker) — replaces /bills/new
 │  │  ├─ NewPayslipModal.vue          ← "New payslip" form-in-a-modal (employee + 3 dates + dup-period guard) — replaces /payslips/new
-│  │  ├─ SectionCard.vue              ← header-with-icon card; used on company / client / vendor / employee edit pages. Optional `#title-extra` slot sits beside the title (the Drive backup card puts its HelpButton there)
+│  │  ├─ SectionCard.vue              ← header-with-icon card; used on client / vendor / employee edit pages and the other settings pages. Optional `#title-extra` slot sits beside the title (the Drive backup card puts its HelpButton there)
 │  │  ├─ DateField.vue                ← UInputDate + UCalendar wrapper; ISO-string v-model + min/max with is-date-unavailable strikethrough. Renders shrink-to-content by default — pass class="w-full" when it sits in a row next to full-width inputs (heights already match; width is the only mismatch)
 │  │  ├─ DateRangeField.vue           ← same idea, range mode (v-model:from / v-model:to)
 │  │  ├─ DayOfMonthField.vue          ← 1–31 integer input + "Last day of month" toggle (used on payroll settings)
@@ -91,6 +91,7 @@ sakoram_app/
 │  │  ├─ PhoneUploadModal.vue         ← QR + LAN-server flow to attach a photo from a phone
 │  │  ├─ AttachmentsCard.vue          ← shared attachments card (local + phone upload) for all document detail pages
 │  │  ├─ SteppedSlider.vue            ← slider over a fixed list of values (Appearance zoom). Knob, dots and labels share one position function in `lib/stepped-slider.ts`; sends its value on release, not while dragging
+│  │  ├─ SettingsCard.vue / SettingsRow.vue ← the settings-page layout: a card of rows, each with its name + hint on the left and the control on the right. Used by Appearance and Business details; use them for any settings page you touch
 │  │  ├─ StatusBadge.vue              ← color-coded status badges (no `primary` — theme-stable semantic colours only). min-w-24 + uppercase + tracking-wider so every badge sits at uniform width.
 │  │  ├─ StatChip.vue                 ← joined-pill stat readout (filled label + outlined value). Used for the filtered-totals row above every list table.
 │  │  ├─ LinkedBillField.vue          ← USelectMenu of open bills with status badge + remaining balance — used by the new-voucher form

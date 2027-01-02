@@ -3,229 +3,181 @@
 		<!-- select-none on the page root: static labels and copy aren't
 			selectable; form fields stay selectable via the input rule
 			in main.css. -->
-		<!-- Identity hero -------------------------------------------------- -->
-		<section class="mb-10">
-			<div class="flex flex-col md:flex-row md:items-center gap-6">
-				<!-- Logo upload / drop zone -->
-				<!-- The tile goes fixed white once a logo is set: this mark renders
-					on a white plate in the sidebar, welcome screen and Businesses
-					list, so the preview has to show the same substrate. The empty
-					state keeps the muted theme background — a white square holding
-					a grey icon reads as a broken image in dark mode. -->
-				<div
-					class="group relative size-32 shrink-0 rounded-2xl border-2 border-dashed flex items-center justify-center overflow-hidden transition cursor-pointer" :class="[
-						dragOver
-							? 'border-(--ui-primary) bg-(--ui-primary)/5 scale-[1.02]'
-							: store.logoSrc
-								? 'border-(--ui-border-accented) bg-white hover:border-(--ui-primary)/60'
-								: 'border-(--ui-border-accented) bg-(--ui-bg-muted) hover:border-(--ui-primary)/60'
-					]"
-					role="button"
-					tabindex="0"
-					aria-label="Upload logo"
-					@click="pickLogo"
-					@keydown.enter.prevent="pickLogo"
-					@keydown.space.prevent="pickLogo"
-					@dragover.prevent="dragOver = true"
-					@dragenter.prevent="dragOver = true"
-					@dragleave.prevent="dragOver = false"
-					@drop.prevent="onDrop"
-				>
-					<input
-						ref="fileInput"
-						type="file"
-						accept="image/png,image/jpeg,image/webp,image/svg+xml"
-						class="hidden"
-						@change="onFileChange"
-					>
-					<img
-						v-if="store.logoSrc"
-						:src="store.logoSrc"
-						alt="Logo"
-						class="max-w-full max-h-full object-contain p-2"
-					>
-					<div v-else class="flex flex-col items-center gap-1 text-(--ui-text-muted)">
-						<UIcon name="i-lucide-image-up" class="size-8" />
-						<div class="text-xs">
-							Drop logo
-						</div>
-					</div>
-					<!-- Replace overlay (only when a logo is set) -->
-					<div
-						v-if="store.logoSrc"
-						class="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition flex flex-col items-center justify-center gap-1 opacity-0 group-hover:opacity-100"
-					>
-						<UIcon name="i-lucide-upload" class="size-5 text-white" />
-						<span class="text-xs text-white">
-							Replace
-						</span>
-					</div>
-				</div>
+		<!-- Three cards, split like Appearance: each subtitle says when a change
+			takes effect. The logo, bank accounts and signatures write at once;
+			everything typed into a field waits for the save bar. -->
+		<header class="mb-6 max-w-4xl mx-auto">
+			<h1 class="text-2xl font-semibold">
+				Business details
+			</h1>
+			<p class="text-sm text-(--ui-text-muted)">
+				Who you are, how clients pay you, and what new documents start with.
+			</p>
+		</header>
 
-				<!-- Identity summary -->
-				<div class="flex-1 min-w-0">
-					<h1 class="text-3xl font-semibold leading-tight truncate">
-						{{ form.business_name || 'Untitled business' }}
-					</h1>
-					<dl class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-(--ui-text-muted)">
-						<div v-if="form.tax_id" class="flex items-center gap-1.5">
-							<UIcon name="i-lucide-receipt" class="size-3.5" />
-							<span>Tax ID {{ form.tax_id }}</span>
-						</div>
-						<div v-if="form.email" class="flex items-center gap-1.5">
-							<UIcon name="i-lucide-mail" class="size-3.5" />
-							<span>{{ form.email }}</span>
-						</div>
-						<div v-if="form.phone" class="flex items-center gap-1.5">
-							<UIcon name="i-lucide-phone" class="size-3.5" />
-							<span class="tabular-nums">{{ form.phone }}</span>
-						</div>
-						<div v-if="!form.business_name && !form.tax_id && !form.email && !form.phone">
-							Fill in the company details below — they appear on every PDF you generate.
-						</div>
-					</dl>
-					<div class="mt-4 flex flex-wrap items-center gap-2">
-						<!-- SVG has no crop: it passes through as vector, so there's
-							no raster source to re-crop. -->
-						<UButton
-							v-if="store.settings?.logo_path && !isSvgLogo"
-							icon="i-lucide-crop"
-							size="xs"
-							variant="soft"
-							@click="openLogoRecrop"
-						>
-							Re-crop
-						</UButton>
-						<UButton
-							v-if="store.settings?.logo_path"
-							icon="i-lucide-trash-2"
-							size="xs"
-							variant="ghost"
-							color="neutral"
-							@click="removeLogo"
-						>
-							Remove logo
-						</UButton>
-						<UButton
-							v-else
-							icon="i-lucide-upload"
-							size="xs"
-							variant="soft"
-							@click="pickLogo"
-						>
-							Upload logo
-						</UButton>
-					</div>
-				</div>
-			</div>
-		</section>
-
-		<!-- Form -------------------------------------------------------------- -->
 		<UForm
 			:schema="schema"
 			:state="form"
+			class="max-w-4xl mx-auto"
 			@submit="onSubmit"
 		>
-			<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-				<div id="company" class="scroll-mt-6">
-					<SectionCard
-						icon="i-lucide-building-2"
-						title="Company"
-						subtitle="The legal entity behind quotes and invoices."
-					>
-						<UFormField label="Business name" name="business_name" required>
-							<UInput v-model="form.business_name" placeholder="Acme (Pvt) Ltd" />
-						</UFormField>
-						<UFormField label="Tax / VAT registration ID" name="tax_id">
-							<UInput v-model="form.tax_id" />
-						</UFormField>
-						<UFormField label="Email" name="email">
-							<UInput
-								v-model="form.email"
-								type="email"
-								leading-icon="i-lucide-mail"
-								placeholder="hello@acme.lk"
-							/>
-						</UFormField>
-						<UFormField label="Phone" name="phone">
-							<UInput
-								v-model="form.phone"
-								leading-icon="i-lucide-phone"
-								placeholder="+94 ..."
-							/>
-						</UFormField>
-						<UFormField label="Website" name="website">
-							<UInput
-								v-model="form.website"
-								leading-icon="i-lucide-globe"
-								placeholder="https://"
-							/>
-						</UFormField>
-					</SectionCard>
-				</div>
+			<div class="space-y-6">
+				<SettingsCard title="Your business" subtitle="Used on quotes, invoices and your other PDFs.">
+					<SettingsRow id="company" title="Name and tax number" hint="Your registered name, as it should appear on invoices.">
+						<div class="grid gap-4 @2xl:grid-cols-2">
+							<UFormField label="Business name" name="business_name" required>
+								<UInput v-model="form.business_name" placeholder="Acme (Pvt) Ltd" />
+							</UFormField>
+							<UFormField label="Tax / VAT registration ID" name="tax_id">
+								<UInput v-model="form.tax_id" />
+							</UFormField>
+						</div>
+					</SettingsRow>
 
-				<div id="address" class="scroll-mt-6">
-					<SectionCard
-						icon="i-lucide-map-pin"
-						title="Address"
-						subtitle="Printed on every issued document."
-					>
-						<UFormField label="Address line 1" name="address_line1">
-							<UInput v-model="form.address_line1" />
-						</UFormField>
-						<UFormField label="Address line 2" name="address_line2">
-							<UInput v-model="form.address_line2" />
-						</UFormField>
-						<div class="grid grid-cols-3 gap-3">
-							<UFormField label="City" name="city" class="col-span-2">
+					<SettingsRow id="logo" title="Logo" hint="A square picture: PNG, JPG, WebP or SVG. Saved as soon as you choose it.">
+						<div class="flex items-center gap-5">
+							<!-- Upload / drop zone. The tile goes fixed white once a logo
+								is set: this mark renders on a white plate in the sidebar,
+								welcome screen and Businesses list, so the preview has to
+								show the same substrate. The empty state keeps the muted
+								theme background — a white square holding a grey icon reads
+								as a broken image in dark mode. -->
+							<div
+								class="group relative size-24 shrink-0 rounded-xl border-2 border-dashed flex items-center justify-center overflow-hidden transition cursor-pointer" :class="[
+									dragOver
+										? 'border-(--ui-primary) bg-(--ui-primary)/5 scale-[1.02]'
+										: store.logoSrc
+											? 'border-(--ui-border-accented) bg-white hover:border-(--ui-primary)/60'
+											: 'border-(--ui-border-accented) bg-(--ui-bg-muted) hover:border-(--ui-primary)/60'
+								]"
+								role="button"
+								tabindex="0"
+								:aria-label="store.logoSrc ? 'Replace logo' : 'Upload logo'"
+								@click="pickLogo"
+								@keydown.enter.prevent="pickLogo"
+								@keydown.space.prevent="pickLogo"
+								@dragover.prevent="dragOver = true"
+								@dragenter.prevent="dragOver = true"
+								@dragleave.prevent="dragOver = false"
+								@drop.prevent="onDrop"
+							>
+								<input
+									ref="fileInput"
+									type="file"
+									accept="image/png,image/jpeg,image/webp,image/svg+xml"
+									class="hidden"
+									@change="onFileChange"
+								>
+								<img
+									v-if="store.logoSrc"
+									:src="store.logoSrc"
+									alt="Logo"
+									class="max-w-full max-h-full object-contain p-2"
+								>
+								<UIcon v-else name="i-lucide-image-up" class="size-7 text-(--ui-text-muted)" />
+							</div>
+							<div>
+								<div class="flex flex-wrap items-center gap-2">
+									<UButton icon="i-lucide-upload" size="sm" variant="soft" @click="pickLogo">
+										{{ store.settings?.logo_path ? "Replace" : "Upload logo" }}
+									</UButton>
+									<!-- SVG has no crop: it passes through as vector, so there's
+										no raster source to re-crop. -->
+									<UButton
+										v-if="store.settings?.logo_path && !isSvgLogo"
+										icon="i-lucide-crop"
+										size="sm"
+										variant="ghost"
+										color="neutral"
+										@click="openLogoRecrop"
+									>
+										Crop again
+									</UButton>
+									<UButton
+										v-if="store.settings?.logo_path"
+										icon="i-lucide-trash-2"
+										size="sm"
+										variant="ghost"
+										color="neutral"
+										@click="removeLogo"
+									>
+										Remove
+									</UButton>
+								</div>
+								<p class="mt-2 text-xs text-(--ui-text-muted)">
+									Or drop a picture on the square.
+								</p>
+							</div>
+						</div>
+					</SettingsRow>
+
+					<SettingsRow id="contact" title="Contact" hint="How clients reach you.">
+						<div class="grid gap-4 @2xl:grid-cols-2">
+							<UFormField label="Email" name="email">
+								<UInput
+									v-model="form.email"
+									type="email"
+									leading-icon="i-lucide-mail"
+									placeholder="hello@acme.lk"
+								/>
+							</UFormField>
+							<UFormField label="Phone" name="phone">
+								<UInput
+									v-model="form.phone"
+									leading-icon="i-lucide-phone"
+									placeholder="+94 ..."
+								/>
+							</UFormField>
+							<UFormField label="Website" name="website" class="@2xl:col-span-2">
+								<UInput
+									v-model="form.website"
+									leading-icon="i-lucide-globe"
+									placeholder="https://"
+								/>
+							</UFormField>
+						</div>
+					</SettingsRow>
+
+					<SettingsRow id="address" title="Address" hint="Empty lines are left out of your PDFs.">
+						<div class="grid gap-4 @2xl:grid-cols-6">
+							<UFormField label="Address line 1" name="address_line1" class="@2xl:col-span-6">
+								<UInput v-model="form.address_line1" />
+							</UFormField>
+							<UFormField label="Address line 2" name="address_line2" class="@2xl:col-span-6">
+								<UInput v-model="form.address_line2" />
+							</UFormField>
+							<UFormField label="City" name="city" class="@2xl:col-span-2">
 								<UInput v-model="form.city" />
 							</UFormField>
-							<UFormField label="Postal" name="postal_code">
+							<UFormField label="Postal code" name="postal_code" class="@2xl:col-span-2">
 								<UInput v-model="form.postal_code" />
 							</UFormField>
+							<UFormField label="Country" name="country" class="@2xl:col-span-2">
+								<UInput v-model="form.country" />
+							</UFormField>
 						</div>
-						<UFormField label="Country" name="country">
-							<UInput v-model="form.country" />
-						</UFormField>
-					</SectionCard>
-				</div>
+					</SettingsRow>
+				</SettingsCard>
 
-				<!-- Bank accounts: managed list, one marked default. Auto-applied
-					to new quotes / invoices (with per-document override on the
-					detail page). Card sits inside the form for layout rhythm
-					but its own actions don't trigger the main form submit —
-					each row's action is its own immediate write. -->
-				<div id="bank-accounts" class="scroll-mt-6">
-					<SectionCard
-						icon="i-lucide-landmark"
-						title="Bank accounts"
-						subtitle="Shown on invoice PDFs so clients know where to pay. One is the default for new quotes / invoices."
-					>
-						<div v-if="banksStore.activeBanks.length === 0" class="text-sm text-muted py-4 text-center">
-							No bank accounts yet. Add one to show payment instructions on your quotes and invoices.
-						</div>
-						<ul v-else class="divide-y divide-default -mt-2">
-							<li
-								v-for="bank in banksStore.activeBanks"
-								:key="bank.id"
-								class="py-3 flex items-center gap-3"
-							>
+				<!-- Managed lists. They sit inside the form for layout only: each
+					row's action is its own immediate write. -->
+				<SettingsCard title="Payment and sign-off" subtitle="Changes here are saved right away.">
+					<!-- One bank is the default, applied to new quotes / invoices with a
+						per-document override on the detail page. -->
+					<SettingsRow id="bank-accounts" title="Bank accounts" hint="Printed on invoices so clients know where to pay. New quotes and invoices use the default.">
+						<ul v-if="banksStore.activeBanks.length" :class="LIST">
+							<li v-for="bank in banksStore.activeBanks" :key="bank.id" :class="LIST_ROW">
 								<div class="flex-1 min-w-0">
-									<div class="flex items-center gap-2 flex-wrap">
+									<div class="flex items-center gap-2 flex-wrap text-sm">
 										<!-- Colour tag — the same dot marks this account on the
 											vouchers list, bank pickers, and reconcile. -->
 										<BankColorDot :color="bank.color" />
 										<span class="font-medium truncate">{{ bank.label }}</span>
-										<UBadge
-											v-if="bank.is_default === 1"
-											color="primary"
-											variant="subtle"
-											size="sm"
-										>
+										<UBadge v-if="bank.is_default === 1" color="primary" variant="subtle" size="sm">
 											Default
 										</UBadge>
 									</div>
-									<div class="text-xs text-muted truncate mt-0.5">
+									<div class="text-xs text-(--ui-text-muted) truncate mt-0.5">
 										<span>{{ bank.bank_name || "—" }}</span>
 										<span v-if="bank.bank_account_number" class="tabular-nums"> · {{ bank.bank_account_number }}</span>
 										<span v-if="bank.bank_branch"> · {{ bank.bank_branch }}</span>
@@ -237,57 +189,32 @@
 										variant="ghost"
 										color="neutral"
 										icon="i-lucide-ellipsis-vertical"
-										aria-label="Bank actions"
+										:aria-label="`Actions for ${bank.label}`"
 									/>
 								</UDropdownMenu>
 							</li>
 						</ul>
-						<UButton
-							block
-							size="sm"
-							variant="soft"
-							icon="i-lucide-plus"
-							class="mt-3"
-							@click="openNewBank"
-						>
+						<p v-else class="mb-3 text-sm text-(--ui-text-muted)">
+							No bank accounts yet.
+						</p>
+						<UButton size="sm" variant="soft" icon="i-lucide-plus" @click="openNewBank">
 							Add bank account
 						</UButton>
-					</SectionCard>
-				</div>
+					</SettingsRow>
 
-				<!-- Signatures: reusable rich-text sign-offs shared across letters
-					and the "Prepared by" block on quotes / invoices. Managed here
-					because they're no longer letters-specific. Like bank accounts,
-					the row actions write immediately — they don't ride the main
-					form submit. -->
-				<div id="signatures" class="scroll-mt-6">
-					<SectionCard
-						icon="i-lucide-pen-line"
-						title="Signatures"
-						subtitle="Reusable sign-offs shared across letters and the 'Prepared by' on quotes / invoices. The default pre-fills every new letter."
-					>
-						<div v-if="sigStore.signatures.length === 0" class="text-sm text-muted py-4 text-center">
-							No signatures yet. Add one to reuse across letters, quotes, and invoices.
-						</div>
-						<ul v-else class="divide-y divide-default -mt-2">
-							<li
-								v-for="s in sigStore.signatures"
-								:key="s.id"
-								class="py-3 flex items-center gap-3"
-							>
+					<!-- Reusable rich-text sign-offs shared across letters and the
+						"Prepared by" block on quotes / invoices. -->
+					<SettingsRow id="signatures" title="Signatures" hint="Sign-offs for letters, and for Prepared by on quotes and invoices. New letters start with the default.">
+						<ul v-if="sigStore.signatures.length" :class="LIST">
+							<li v-for="s in sigStore.signatures" :key="s.id" :class="LIST_ROW">
 								<div class="min-w-0 flex-1">
-									<div class="flex items-center gap-2 flex-wrap">
+									<div class="flex items-center gap-2 flex-wrap text-sm">
 										<span class="font-medium truncate">{{ s.name }}</span>
-										<UBadge
-											v-if="s.is_default === 1"
-											color="primary"
-											variant="subtle"
-											size="sm"
-										>
+										<UBadge v-if="s.is_default === 1" color="primary" variant="subtle" size="sm">
 											Default
 										</UBadge>
 									</div>
-									<div class="text-xs text-muted truncate mt-0.5">
+									<div class="text-xs text-(--ui-text-muted) truncate mt-0.5">
 										{{ signaturePreview(s.body_json) || "Empty" }}
 									</div>
 								</div>
@@ -297,41 +224,32 @@
 										variant="ghost"
 										color="neutral"
 										icon="i-lucide-ellipsis-vertical"
-										aria-label="Signature actions"
+										:aria-label="`Actions for ${s.name}`"
 									/>
 								</UDropdownMenu>
 							</li>
 						</ul>
-						<UButton
-							block
-							size="sm"
-							variant="soft"
-							icon="i-lucide-plus"
-							class="mt-3"
-							@click="openSignature(null)"
-						>
+						<p v-else class="mb-3 text-sm text-(--ui-text-muted)">
+							No signatures yet.
+						</p>
+						<UButton size="sm" variant="soft" icon="i-lucide-plus" @click="openSignature(null)">
 							Add signature
 						</UButton>
-					</SectionCard>
-				</div>
+					</SettingsRow>
+				</SettingsCard>
 
-				<div id="defaults" class="scroll-mt-6">
-					<SectionCard
-						icon="i-lucide-sliders-horizontal"
-						title="Operational defaults"
-						subtitle="Pre-fill values when creating new documents."
-					>
-						<UFormField
-							label="Currency"
-							name="currency_code"
-							help="Used everywhere money is displayed and on every PDF."
-						>
+				<SettingsCard title="Money and defaults" subtitle="Documents you have already made keep their own rate and dates.">
+					<SettingsRow id="currency" title="Currency" hint="Used for every amount in the app and on PDFs. Changing it doesn't convert amounts you have already entered.">
+						<UFormField name="currency_code">
 							<CurrencyPicker
 								v-model:code="form.currency_code"
 								v-model:symbol-override="form.currency_symbol_override"
 							/>
 						</UFormField>
-						<div class="grid grid-cols-2 gap-3">
+					</SettingsRow>
+
+					<SettingsRow id="defaults" title="New documents" hint="What a new quote or invoice starts with. You can change it on each one.">
+						<div class="grid gap-4 @2xl:grid-cols-3">
 							<UFormField label="VAT rate (%)" name="default_vat_rate">
 								<UInputNumber
 									v-model="vatRatePct"
@@ -341,15 +259,7 @@
 									class="w-full"
 								/>
 							</UFormField>
-							<UFormField label="Fiscal year starts" name="fiscal_year_start_month">
-								<USelect
-									v-model="form.fiscal_year_start_month"
-									:items="months"
-									value-key="value"
-									class="w-full"
-								/>
-							</UFormField>
-							<UFormField label="Quote validity (days)" name="default_quote_validity_days">
+							<UFormField label="Quote valid for (days)" name="default_quote_validity_days">
 								<UInputNumber
 									v-model="form.default_quote_validity_days"
 									:min="0"
@@ -357,7 +267,7 @@
 									class="w-full"
 								/>
 							</UFormField>
-							<UFormField label="Payment terms (days)" name="default_payment_terms_days">
+							<UFormField label="Payment due in (days)" name="default_payment_terms_days">
 								<UInputNumber
 									v-model="form.default_payment_terms_days"
 									:min="0"
@@ -366,8 +276,19 @@
 								/>
 							</UFormField>
 						</div>
-					</SectionCard>
-				</div>
+					</SettingsRow>
+
+					<SettingsRow id="fiscal-year" title="Fiscal year" hint="Sets the Fiscal year choice in date filters and reports, and the year on payslips.">
+						<UFormField label="Starts in" name="fiscal_year_start_month" class="@2xl:max-w-1/3">
+							<USelect
+								v-model="form.fiscal_year_start_month"
+								:items="months"
+								value-key="value"
+								class="w-full"
+							/>
+						</UFormField>
+					</SettingsRow>
+				</SettingsCard>
 			</div>
 
 			<!-- Sticky save bar — lives inside the form so it shares the
@@ -549,6 +470,9 @@
 		{ label: "November", value: 11 },
 		{ label: "December", value: 12 }
 	];
+
+	const LIST = "mb-3 rounded-md border border-(--ui-border) divide-y divide-(--ui-border)";
+	const LIST_ROW = "flex items-center gap-3 py-2.5 pl-4 pr-2";
 
 	const hydrate = () => {
 		const s = store.settings;

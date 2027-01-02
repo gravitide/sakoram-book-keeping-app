@@ -5,9 +5,7 @@
 			in main.css. -->
 		<!-- Two cards, split by where a setting is kept, because that decides
 			how it behaves: "This computer" applies at once, "This business" is
-			saved with the business and needs the save bar. One row per setting;
-			a row stacks when the CARD gets narrow (container query), so a high
-			zoom counts as well as a small window. -->
+			saved with the business and needs the save bar. -->
 
 		<header class="mb-6 max-w-4xl mx-auto">
 			<h1 class="text-2xl font-semibold">
@@ -20,25 +18,8 @@
 
 		<div class="max-w-4xl mx-auto">
 			<div class="space-y-6">
-				<UCard :ui="CARD_UI">
-					<template #header>
-						<h2 class="font-medium">
-							This computer
-						</h2>
-						<p class="text-xs text-(--ui-text-muted) mt-1">
-							Applies right away, for every business you open here.
-						</p>
-					</template>
-
-					<section id="theme" :class="ROW">
-						<div>
-							<h3 class="text-sm font-medium">
-								Theme
-							</h3>
-							<p class="text-xs text-(--ui-text-muted) mt-1">
-								System follows your computer's own light or dark setting.
-							</p>
-						</div>
+				<SettingsCard title="This computer" subtitle="Applies right away, for every business you open here.">
+					<SettingsRow id="theme" title="Theme" hint="System follows your computer's own light or dark setting.">
 						<div class="flex flex-wrap gap-3">
 							<button
 								v-for="t in THEME_OPTIONS"
@@ -78,161 +59,119 @@
 								</span>
 							</button>
 						</div>
-					</section>
+					</SettingsRow>
 
-					<section id="zoom" :class="ROW">
-						<div>
-							<h3 class="text-sm font-medium">
-								Zoom
-							</h3>
-							<p class="text-xs text-(--ui-text-muted) mt-1">
-								Makes text, icons and spacing bigger or smaller. Changes
-								when you let go. The title bar and PDFs stay the same size.
-							</p>
-						</div>
-						<div class="min-w-0">
-							<SteppedSlider
-								:model-value="zoomLevel"
-								:steps="ZOOM_LEVELS"
-								unit="%"
-								label="Zoom"
-								@update:model-value="setZoomLevel($event as ZoomLevel)"
-							/>
-							<!-- Keeps its place when hidden, so nothing below moves. -->
-							<UButton
-								variant="link"
-								color="neutral"
-								size="xs"
-								icon="i-lucide-rotate-ccw"
-								class="mt-2 px-0"
-								:class="zoomLevel === DEFAULT_ZOOM ? 'invisible' : ''"
-								@click="setZoomLevel(DEFAULT_ZOOM)"
+					<SettingsRow id="zoom" title="Zoom" hint="Makes text, icons and spacing bigger or smaller. Changes when you let go. The title bar and PDFs stay the same size.">
+						<SteppedSlider
+							:model-value="zoomLevel"
+							:steps="ZOOM_LEVELS"
+							unit="%"
+							label="Zoom"
+							@update:model-value="setZoomLevel($event as ZoomLevel)"
+						/>
+						<!-- Keeps its place when hidden, so nothing below moves. -->
+						<UButton
+							variant="link"
+							color="neutral"
+							size="xs"
+							icon="i-lucide-rotate-ccw"
+							class="mt-2 px-0"
+							:class="zoomLevel === DEFAULT_ZOOM ? 'invisible' : ''"
+							@click="setZoomLevel(DEFAULT_ZOOM)"
+						>
+							Back to {{ DEFAULT_ZOOM }}%
+						</UButton>
+					</SettingsRow>
+				</SettingsCard>
+
+				<SettingsCard title="This business" :subtitle="`Saved with ${store.businessName}, so each business can look different.`">
+					<SettingsRow id="theme-color" title="Theme color" hint="Buttons, links and highlights. PDFs use it too, unless you choose a separate color under Settings → PDF.">
+						<div class="flex flex-wrap gap-x-3 gap-y-3">
+							<button
+								v-for="c in colors"
+								:key="c.value"
+								type="button"
+								class="group flex w-12 flex-col items-center gap-1.5 rounded-md cursor-pointer"
+								:aria-pressed="themeColor === c.value"
+								@click="themeColor = c.value"
 							>
-								Back to {{ DEFAULT_ZOOM }}%
-							</UButton>
+								<span
+									class="size-9 rounded-full border-2 transition"
+									:class="themeColor === c.value ? 'border-(--ui-text) scale-110' : 'border-(--ui-border) group-hover:border-(--ui-text-muted)'"
+									:style="{ backgroundColor: c.hex }"
+								/>
+								<span class="text-xs" :class="themeColor === c.value ? 'text-(--ui-text) font-medium' : 'text-(--ui-text-muted)'">
+									{{ c.label }}
+								</span>
+							</button>
 						</div>
-					</section>
-				</UCard>
 
-				<UCard :ui="CARD_UI">
-					<template #header>
-						<h2 class="font-medium">
-							This business
-						</h2>
-						<p class="text-xs text-(--ui-text-muted) mt-1">
-							Saved with {{ store.businessName }}, so each business can look different.
-						</p>
-					</template>
-
-					<section id="theme-color" :class="ROW">
-						<div>
-							<h3 class="text-sm font-medium">
-								Theme color
-							</h3>
-							<p class="text-xs text-(--ui-text-muted) mt-1">
-								Buttons, links and highlights. PDFs use it too, unless you
-								choose a separate color under Settings → PDF.
-							</p>
-						</div>
-						<div class="min-w-0">
-							<div class="flex flex-wrap gap-x-3 gap-y-3">
-								<button
-									v-for="c in colors"
-									:key="c.value"
-									type="button"
-									class="group flex w-12 flex-col items-center gap-1.5 rounded-md cursor-pointer"
-									:aria-pressed="themeColor === c.value"
-									@click="themeColor = c.value"
-								>
-									<span
-										class="size-9 rounded-full border-2 transition"
-										:class="themeColor === c.value ? 'border-(--ui-text) scale-110' : 'border-(--ui-border) group-hover:border-(--ui-text-muted)'"
-										:style="{ backgroundColor: c.hex }"
-									/>
-									<span class="text-xs" :class="themeColor === c.value ? 'text-(--ui-text) font-medium' : 'text-(--ui-text-muted)'">
-										{{ c.label }}
-									</span>
-								</button>
-							</div>
-
-							<!-- Custom accent. The native colour input opens the OS picker
+						<!-- Custom accent. The native colour input opens the OS picker
 								(no dependency, works offline); the hex field is for pasting
 								an exact brand colour, which is the more common case. The
 								input hides inside the swatch label so the click target
 								matches the circles above — a bare colour input renders
 								as an OS-styled control that would look nothing like them. -->
-							<div class="mt-5 flex items-center gap-3 pl-1.5">
-								<label
-									class="size-9 rounded-full border-2 shrink-0 cursor-pointer transition relative overflow-hidden focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--ui-primary)"
-									:class="isCustomColor ? 'border-(--ui-text) scale-110' : 'border-(--ui-border) hover:border-(--ui-text-muted)'"
-									:style="{ backgroundColor: currentHex }"
-									title="Pick a custom color"
-								>
-									<input
-										v-model="customColorWell"
-										type="color"
-										aria-label="Pick a custom color"
-										class="absolute inset-0 opacity-0 cursor-pointer"
-									>
-								</label>
-								<div class="text-sm" :class="isCustomColor ? 'text-(--ui-text) font-medium' : 'text-(--ui-text-muted)'">
-									Your own color
-								</div>
-								<UInput
-									:model-value="customHexDraft"
-									placeholder="#1d4ed8"
-									aria-label="Your own color, as a hex code"
-									class="w-32"
-									@update:model-value="onHexInput(String($event))"
-								/>
-							</div>
-						</div>
-					</section>
-
-					<section id="ui-font" :class="ROW">
-						<div>
-							<h3 class="text-sm font-medium">
-								UI font
-							</h3>
-							<p class="text-xs text-(--ui-text-muted) mt-1">
-								Bundled fonts always work. System fonts, and any other name
-								you type, only work if they're installed on this computer.
-							</p>
-						</div>
-						<div class="min-w-0">
-							<USelectMenu
-								v-model="uiFont"
-								:items="fontOptions"
-								value-key="value"
-								label-key="label"
-								icon="i-lucide-type"
-								class="w-full"
-								aria-label="UI font"
-								create-item
-								:search-input="{ placeholder: 'Search or type a font name…' }"
-								@create="uiFont = String($event)"
+						<div class="mt-5 flex items-center gap-3 pl-1.5">
+							<label
+								class="size-9 rounded-full border-2 shrink-0 cursor-pointer transition relative overflow-hidden focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--ui-primary)"
+								:class="isCustomColor ? 'border-(--ui-text) scale-110' : 'border-(--ui-border) hover:border-(--ui-text-muted)'"
+								:style="{ backgroundColor: currentHex }"
+								title="Pick a custom color"
 							>
-								<template #item-label="{ item }">
-									<span :style="{ fontFamily: `'${item.value}', ${item.mono ? 'monospace' : 'sans-serif'}` }">
-										{{ item.label }}
-									</span>
-								</template>
-							</USelectMenu>
+								<input
+									v-model="customColorWell"
+									type="color"
+									aria-label="Pick a custom color"
+									class="absolute inset-0 opacity-0 cursor-pointer"
+								>
+							</label>
+							<div class="text-sm" :class="isCustomColor ? 'text-(--ui-text) font-medium' : 'text-(--ui-text-muted)'">
+								Your own color
+							</div>
+							<UInput
+								:model-value="customHexDraft"
+								placeholder="#1d4ed8"
+								aria-label="Your own color, as a hex code"
+								class="w-32"
+								@update:model-value="onHexInput(String($event))"
+							/>
+						</div>
+					</SettingsRow>
 
-							<div :style="{ fontFamily: previewFontStack }" class="mt-3 rounded-md border border-(--ui-border) bg-(--ui-bg-muted) p-4">
-								<div class="text-xs text-(--ui-text-muted)">
-									Invoice INV-0042
-								</div>
-								<div class="mt-1 text-2xl font-semibold tabular-nums">
-									{{ formatMoney(123456789) }}
-								</div>
-								<div class="mt-1 text-sm">
-									The quick brown fox jumps over the lazy dog. 0123456789
-								</div>
+					<SettingsRow id="ui-font" title="UI font" hint="Bundled fonts always work. System fonts, and any other name you type, only work if they're installed on this computer.">
+						<USelectMenu
+							v-model="uiFont"
+							:items="fontOptions"
+							value-key="value"
+							label-key="label"
+							icon="i-lucide-type"
+							class="w-full"
+							aria-label="UI font"
+							create-item
+							:search-input="{ placeholder: 'Search or type a font name…' }"
+							@create="uiFont = String($event)"
+						>
+							<template #item-label="{ item }">
+								<span :style="{ fontFamily: `'${item.value}', ${item.mono ? 'monospace' : 'sans-serif'}` }">
+									{{ item.label }}
+								</span>
+							</template>
+						</USelectMenu>
+
+						<div :style="{ fontFamily: previewFontStack }" class="mt-3 rounded-md border border-(--ui-border) bg-(--ui-bg-muted) p-4">
+							<div class="text-xs text-(--ui-text-muted)">
+								Invoice INV-0042
+							</div>
+							<div class="mt-1 text-2xl font-semibold tabular-nums">
+								{{ formatMoney(123456789) }}
+							</div>
+							<div class="mt-1 text-sm">
+								The quick brown fox jumps over the lazy dog. 0123456789
 							</div>
 						</div>
-					</section>
-				</UCard>
+					</SettingsRow>
+				</SettingsCard>
 			</div>
 
 			<!-- Sticky save bar — same pattern as the other detail / settings
@@ -309,9 +248,6 @@
 		light: { page: "#f4efe2", card: "#fffefa", text: "#5c5548" },
 		dark: { page: "#27272a", card: "#18181b", text: "#b4b4bd" }
 	};
-
-	const CARD_UI = { body: "p-0! @container divide-y divide-(--ui-border)" };
-	const ROW = "scroll-mt-6 grid gap-x-8 gap-y-4 p-6 @2xl:grid-cols-[13rem_1fr]";
 
 	await store.ensureLoaded();
 
