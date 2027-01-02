@@ -3,7 +3,7 @@ name = "sakoram_billing"
 # Pin the app binary so `cargo run` (which `tauri dev` invokes) stays
 # unambiguous if a helper binary is ever added under src/bin/.
 default-run = "sakoram_billing"
-version = "0.174.0"
+version = "0.174.1"
 description = "Sakoram — desktop bookkeeper for quotes, invoices, bills and vouchers"
 authors = [ "Gravitide <hello@gravitide.com>" ]
 repository = "https://github.com/gravitide/sakoram-book-keeping-app"
@@ -18,8 +18,12 @@ crate-type = [
 	"rlib"
 ]
 
+# 2.7 is the floor: older tauri-build assumes OUT_DIR is exactly three levels
+# below the target folder. Cargo 1.101 nests it one deeper, so the Typst sidecar
+# landed in target/debug/build/ and every PDF failed with "spawn failed".
+# The tilde keeps tauri on the same minor as @tauri-apps/api + cli.
 [build-dependencies.tauri-build]
-version = "2.5.3"
+version = "~2.7"
 features = []
 
 [dependencies]
@@ -106,7 +110,7 @@ version = "2.4"
 features = [ "sqlite" ]
 
 [dependencies.tauri]
-version = "2.10"
+version = "~2.12"
 features = [
 	"protocol-asset",
 	"unstable"
