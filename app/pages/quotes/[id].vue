@@ -95,18 +95,19 @@
 		</div>
 
 		<div class="space-y-6">
-			<!-- "Read this first" summary: identity + the quote total, surfaced
-				at the top. Values come from existing computeds — see
-				QuoteSummaryHero. -->
-			<QuoteSummaryHero
+			<!-- "Read this first" summary. A quote has no payments, so the money
+				side is just its total. -->
+			<DocumentHeader
 				:number="quote.number"
 				:status="status"
-				:client-name="clientSnapshot?.name"
-				:project-title="formProjectTitle || null"
-				:issue-date="formIssueDate"
-				:valid-until="formValidUntil"
-				:total-cents="computedTotals.total"
-				:editable="editable"
+				:party="clientSnapshot?.name"
+				:subtitle="formProjectTitle || null"
+				:facts="[
+					{ text: `Issued ${formatDate(formIssueDate)}` },
+					{ text: `Valid until ${formatDate(formValidUntil)}`, alert: status === 'expired' }
+				]"
+				:tiles="[{ label: 'Total', cents: computedTotals.total, tone: 'default' }]"
+				:lock-note="editable ? null : 'Read-only'"
 			/>
 			<!-- Conversion relationship: this quote was turned into an invoice.
 				Full-width banner above the Reference / Quote-to grid; the linked
@@ -207,9 +208,16 @@
 								Bank details
 							</div>
 						</template>
-						<div class="space-y-3">
+						<div v-if="!editable" class="text-sm flex items-center gap-2 select-text">
+							<template v-if="formIncludeBank">
+								<BankColorDot :color="bankPickerOptions.find((o) => o.value === formBankId)?.color" />
+								{{ bankLabel }}
+							</template>
+							<span v-else class="text-(--ui-text-muted)">Not printed on this quote.</span>
+						</div>
+						<div v-else class="space-y-3">
 							<div class="flex items-center gap-2">
-								<USwitch v-model="formIncludeBank" :disabled="!editable" />
+								<USwitch v-model="formIncludeBank" />
 								<span class="text-sm text-(--ui-text-muted)">Print payment / bank details on this quote</span>
 							</div>
 							<UFormField v-if="formIncludeBank" label="Bank account">
@@ -218,7 +226,6 @@
 									:items="bankPickerOptions"
 									value-key="value"
 									class="w-full"
-									:disabled="!editable"
 								>
 									<!-- Colour dot per account (grey = no bank) so the
 										picker reads at a glance — see BankColorDot. -->
@@ -245,14 +252,19 @@
 					</template>
 					<!-- Number on its own row, then PDF header (half width),
 						project title full width, and the two dates side by side. -->
-					<div class="space-y-3 max-w-3xl">
+					<dl v-if="!editable" class="grid grid-cols-2 gap-x-6 gap-y-4 max-w-3xl">
+						<DocumentField label="Project title" :value="formProjectTitle" class="col-span-2" />
+						<DocumentField label="Issue date" :value="formatDate(formIssueDate)" />
+						<DocumentField label="Valid until" :value="formatDate(formValidUntil)" />
+						<DocumentField label="PDF header" :value="formTitleOverride || 'QUOTATION'" />
+					</dl>
+					<div v-else class="space-y-3 max-w-3xl">
 						<UFormField label="Number">
 							<div class="flex items-center gap-3">
 								<UInputNumber
 									v-model="editNum.sequence.value"
 									:min="1"
 									:step="1"
-									:disabled="!editable"
 									class="w-40"
 								/>
 								<span v-if="editNum.numberTaken.value" class="text-sm text-(--ui-error)">
@@ -267,19 +279,18 @@
 						<UFormField label="PDF header" class="w-1/2">
 							<UInput
 								v-model="formTitleOverride"
-								:disabled="!editable"
 								placeholder="QUOTATION"
 							/>
 						</UFormField>
 						<UFormField label="Project title">
-							<UInput v-model="formProjectTitle" :disabled="!editable" placeholder="Subtitle on the PDF (optional)" />
+							<UInput v-model="formProjectTitle" placeholder="Subtitle on the PDF (optional)" />
 						</UFormField>
 						<div class="grid grid-cols-2 gap-3">
 							<UFormField label="Issue date">
-								<DateField v-model="formIssueDate" :disabled="!editable" />
+								<DateField v-model="formIssueDate" />
 							</UFormField>
 							<UFormField label="Valid until">
-								<DateField v-model="formValidUntil" :min-value="formIssueDate || undefined" :disabled="!editable" />
+								<DateField v-model="formValidUntil" :min-value="formIssueDate || undefined" />
 							</UFormField>
 						</div>
 					</div>
@@ -311,7 +322,7 @@
 							</button>
 						</div>
 					</div>
-					<p class="text-xs text-(--ui-text-muted) mt-1">
+					<p v-if="editable" class="text-xs text-(--ui-text-muted) mt-1">
 						<span v-if="pricingMode === 'bundle'">Scope rows on the left + a single grand total below.</span>
 						<span v-else>Each row carries its own quantity, price, and VAT.</span>
 					</p>
@@ -405,20 +416,20 @@
 
 			<!-- Notes & sign-off — full width, mirroring the invoice page
 				(the totals moved into the summary hero + the Items footer). -->
-			<UCard>
+			<UCard v-if="editable || hasNotesOrSignOff">
 				<template #header>
 					<div class="font-medium">
 						Notes &amp; sign-off
 					</div>
 				</template>
 				<div class="grid grid-cols-1 gap-4">
-					<UFormField label="Notes" hint="Rich text shown below the items table on the PDF.">
+					<UFormField v-if="editable || !isRichTextBlank(formNotes)" label="Notes" :hint="editable ? 'Rich text shown below the items table on the PDF.' : undefined">
 						<RichTextEditor v-model="formNotes" :editable="editable" :min-height="140" tables />
 					</UFormField>
-					<UFormField label="Terms" hint="Optional — kept for your reference; not printed on the PDF.">
+					<UFormField v-if="editable || !isRichTextBlank(formTerms)" label="Terms" :hint="editable ? 'Optional — kept for your reference; not printed on the PDF.' : undefined">
 						<RichTextEditor v-model="formTerms" :editable="editable" :min-height="100" />
 					</UFormField>
-					<UFormField label="Prepared by" hint="Rich-text sign-off, right-aligned at the bottom of the PDF.">
+					<UFormField v-if="editable || !isRichTextBlank(formPreparedBy)" label="Prepared by" :hint="editable ? 'Rich-text sign-off, right-aligned at the bottom of the PDF.' : undefined">
 						<div class="space-y-2">
 							<div v-if="editable" class="flex justify-end">
 								<SignaturePicker v-model="formPreparedBy" />
@@ -698,8 +709,10 @@
 	import type { ClientSnapshot, PricingMode, QuoteLineRow, QuoteRow, QuoteStatus } from "~/stores/quotes";
 	import { useActiveCurrency } from "~/composables/useActiveCurrency";
 	import { select } from "~/lib/db";
+	import { formatDate } from "~/lib/format-date";
 	import { bundleTaxCents, computeLineTotals, formatLKR, splitInclusiveTotal, sumCents } from "~/lib/money";
 	import { buildQuotePdfPayload } from "~/lib/quote-pdf";
+	import { isRichTextBlank } from "~/lib/rich-text";
 	import { useBusinessBanksStore } from "~/stores/business_banks";
 	import { useClientsStore } from "~/stores/clients";
 	import { useCreditNotesStore } from "~/stores/credit_notes";
@@ -813,6 +826,12 @@
 		}
 		return items;
 	});
+	// For the read-only view. An account archived since has left the picker.
+	const bankLabel = computed(() =>
+		formBankId.value === null
+			? "None"
+			: bankPickerOptions.value.find((o) => o.value === formBankId.value)?.label ?? "An archived account"
+	);
 
 	const pricingMode = computed<PricingMode>(() => quote.value?.pricing_mode ?? "bundle");
 	const status = computed<QuoteStatus>(() => quote.value?.status ?? "draft");
@@ -955,6 +974,10 @@
 		const taxCents = bundleTaxCents(sub, Math.round(vatRatePct.value * 100));
 		return { subtotal: sub, tax: taxCents, total: sub + taxCents };
 	});
+
+	const hasNotesOrSignOff = computed(() =>
+		[formNotes.value, formTerms.value, formPreparedBy.value].some((v) => !isRichTextBlank(v))
+	);
 
 	const togglePricingMode = (mode: PricingMode) => {
 		if (!quote.value || quote.value.pricing_mode === mode || !editable.value) return;

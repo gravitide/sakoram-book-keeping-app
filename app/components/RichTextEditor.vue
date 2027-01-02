@@ -1,5 +1,8 @@
 <template>
-	<div class="border border-(--ui-border) rounded-md overflow-hidden bg-(--ui-bg)" :style="{ '--rte-min-height': `${minHeight}px` }">
+	<div
+		:class="editable ? 'border border-(--ui-border) rounded-md overflow-hidden bg-(--ui-bg)' : ''"
+		:style="{ '--rte-min-height': editable ? `${minHeight}px` : '0' }"
+	>
 		<div v-if="editor && editable" class="flex items-center gap-0.5 border-b border-(--ui-border) bg-(--ui-bg-muted) p-1 flex-wrap">
 			<!-- Block type / heading. Hidden in minimal mode: a page-footer
 				strip has no business containing an H1. -->
@@ -122,8 +125,8 @@
 		<div class="relative">
 			<EditorContent
 				:editor="editor"
-				class="letter-body p-3 max-h-[50vh] overflow-y-auto text-sm"
-				:class="{ 'opacity-70 select-text cursor-text': !editable }"
+				class="letter-body text-sm"
+				:class="editable ? 'p-3 max-h-[50vh] overflow-y-auto' : 'pr-9 select-text cursor-text'"
 			/>
 			<!-- Copy-for-reuse on locked documents: issued quotes / invoices
 				freeze notes & terms, but that text is routinely reused on
@@ -137,7 +140,7 @@
 				size="xs"
 				variant="ghost"
 				color="neutral"
-				class="absolute top-1.5 right-1.5"
+				class="absolute top-0 right-0"
 				:title="copied ? 'Copied' : 'Copy text'"
 				aria-label="Copy text"
 				@click="copyContent"

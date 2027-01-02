@@ -62,7 +62,35 @@
 			</div>
 		</header>
 
-		<UCard>
+		<!-- The saved record, as text. Edit swaps in the form below. -->
+		<UCard v-if="!editing">
+			<dl class="grid grid-cols-2 gap-x-6 gap-y-4">
+				<DocumentField label="Date" :value="formatDate(voucherDate)" />
+				<DocumentField label="Amount" :value="formatLKR(amountCents)" class="tabular-nums" />
+				<DocumentField :label="isReceipt ? 'Received from' : 'Paid to'" :value="partyName" class="col-span-2" />
+				<DocumentField label="Method" :value="methodOptions.find((o) => o.value === method)?.label" />
+				<DocumentField label="Reference" :value="reference" />
+				<DocumentField v-if="method !== 'cash'" label="Bank account" class="col-span-2">
+					<span class="inline-flex items-center gap-2">
+						<BankColorDot :color="bankPickerOptions.find((o) => o.value === bankId)?.color" />
+						{{ bankLabel }}
+					</span>
+				</DocumentField>
+				<DocumentField label="Description" class="col-span-2">
+					<span class="whitespace-pre-line">{{ description || "—" }}</span>
+				</DocumentField>
+				<DocumentField :label="linkedDocument?.label ?? 'Linked to'" class="col-span-2">
+					<NuxtLink v-if="linkedDocument" :to="linkedDocument.to" class="text-(--ui-primary) hover:underline tabular-nums">
+						{{ linkedDocument.number }}
+					</NuxtLink>
+					<template v-else>
+						Nothing
+					</template>
+				</DocumentField>
+			</dl>
+		</UCard>
+
+		<UCard v-else>
 			<div class="space-y-4">
 				<UFormField label="Type" hint="Cannot be changed — delete and re-create if it was the wrong type.">
 					<div class="flex items-start gap-3 rounded-lg border p-3" :class="typeMeta.tile">
@@ -78,23 +106,23 @@
 
 				<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 					<UFormField label="Date" required>
-						<DateField v-model="voucherDate" :disabled="!editing" />
+						<DateField v-model="voucherDate" />
 					</UFormField>
 					<UFormField label="Amount" required>
-						<MoneyInput v-model="amountCents" :disabled="!editing" />
+						<MoneyInput v-model="amountCents" />
 					</UFormField>
 				</div>
 
 				<UFormField :label="isReceipt ? 'Received from' : 'Paid to'" required>
-					<UInput v-model="partyName" :disabled="!editing" />
+					<UInput v-model="partyName" />
 				</UFormField>
 
 				<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 					<UFormField label="Method">
-						<USelect v-model="method" :items="methodOptions" value-key="value" class="w-full" :disabled="!editing" />
+						<USelect v-model="method" :items="methodOptions" value-key="value" class="w-full" />
 					</UFormField>
 					<UFormField label="Reference">
-						<UInput v-model="reference" :disabled="!editing" />
+						<UInput v-model="reference" />
 					</UFormField>
 				</div>
 
@@ -108,7 +136,6 @@
 						:items="bankPickerOptions"
 						value-key="value"
 						class="w-full"
-						:disabled="!editing"
 					>
 						<!-- Colour dot per account (grey = none) — see BankColorDot. -->
 						<template #leading>
@@ -121,18 +148,18 @@
 				</UFormField>
 
 				<UFormField label="Description">
-					<UTextarea v-model="description" :rows="3" :disabled="!editing" />
+					<UTextarea v-model="description" :rows="3" />
 				</UFormField>
 
 				<UFormField v-if="isReceipt" label="Linked invoice">
-					<LinkedInvoiceField v-model="relatedInvoiceId" :disabled="!editing" />
+					<LinkedInvoiceField v-model="relatedInvoiceId" />
 				</UFormField>
 				<template v-else>
 					<UFormField label="Linked bill">
-						<LinkedBillField v-model="relatedBillId" :disabled="!editing" />
+						<LinkedBillField v-model="relatedBillId" />
 					</UFormField>
 					<UFormField label="Linked payslip">
-						<LinkedPayslipField v-model="relatedPayslipId" :disabled="!editing" />
+						<LinkedPayslipField v-model="relatedPayslipId" />
 					</UFormField>
 				</template>
 
@@ -257,6 +284,7 @@
 
 	import type { VoucherMethod, VoucherRow } from "~/stores/vouchers";
 	import { useActiveCurrency } from "~/composables/useActiveCurrency";
+	import { formatDate } from "~/lib/format-date";
 	import { formatLKR } from "~/lib/money";
 	import { buildVoucherPdfPayload, resolveVoucherRelatedLabel } from "~/lib/voucher-pdf";
 	import { useBillsStore } from "~/stores/bills";
@@ -434,6 +462,19 @@
 	);
 	const linkedPayslip = computed(() =>
 		relatedPayslipId.value ? payslipsStore.payslips.find((p) => p.id === relatedPayslipId.value) : null
+	);
+
+	const linkedDocument = computed(() => {
+		if (linkedInvoice.value) return { label: "Linked invoice", number: linkedInvoice.value.number, to: `/invoices/${linkedInvoice.value.id}` };
+		if (linkedBill.value) return { label: "Linked bill", number: linkedBill.value.number, to: `/bills/${linkedBill.value.id}` };
+		if (linkedPayslip.value) return { label: "Linked payslip", number: linkedPayslip.value.number, to: `/payslips/${linkedPayslip.value.id}` };
+		return null;
+	});
+	// An account archived since has left the picker.
+	const bankLabel = computed(() =>
+		bankId.value === null
+			? "None"
+			: bankPickerOptions.value.find((o) => o.value === bankId.value)?.label ?? "An archived account"
 	);
 
 	const enterEdit = () => {

@@ -13,9 +13,8 @@
 				Appearance
 			</h1>
 			<p class="text-sm text-(--ui-text-muted)">
-				Pick the UI font and the accent color used across the app
-				and on rendered documents. PDF-specific fonts live under
-				Settings → PDF.
+				Theme, zoom, font and accent color for the app. PDFs use the
+				same accent; their fonts are set under Settings → PDF.
 			</p>
 		</header>
 

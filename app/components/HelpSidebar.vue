@@ -41,7 +41,7 @@
 					class="my-2 border-t border-(--ui-border)"
 					aria-hidden="true"
 				/>
-				<div class="flex items-center gap-2 px-3 pt-1 pb-1 text-xs text-(--ui-text-muted) font-semibold">
+				<div class="flex items-center gap-2 px-3 pt-1 pb-1 text-xs text-(--ui-text-muted) font-semibold uppercase tracking-wide">
 					<UIcon :name="group.icon" class="size-3" />
 					{{ group.label }}
 				</div>

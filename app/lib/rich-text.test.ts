@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { richTextToBlocks } from "./rich-text";
+import { isRichTextBlank, richTextToBlocks } from "./rich-text";
 
 const doc = (content: unknown[]) => JSON.stringify({ type: "doc", content });
 
@@ -38,5 +38,31 @@ describe("richTextToBlocks", () => {
 		expect(richTextToBlocks("{not really json")).toEqual([
 			{ kind: "paragraph", runs: [{ text: "{not really json" }] }
 		]);
+	});
+});
+
+describe("isRichTextBlank", () => {
+	const doc = (...content: object[]) => JSON.stringify({ type: "doc", content });
+	const p = (text?: string) => ({ type: "paragraph", ...(text === undefined ? {} : { content: [{ type: "text", text }] }) });
+
+	it("treats a missing or empty value as blank", () => {
+		for (const v of [null, undefined, "", "   \n"]) expect(isRichTextBlank(v)).toBe(true);
+	});
+
+	it("treats a document of empty paragraphs as blank", () => {
+		expect(isRichTextBlank(doc(p(), p("  ")))).toBe(true);
+	});
+
+	it("finds text at any depth", () => {
+		expect(isRichTextBlank(doc({ type: "bulletList", content: [{ type: "listItem", content: [p("Call first")] }] }))).toBe(false);
+	});
+
+	it("keeps a table, even one with empty cells", () => {
+		expect(isRichTextBlank(doc({ type: "table", content: [] }))).toBe(false);
+	});
+
+	it("reads older plain-text values", () => {
+		expect(isRichTextBlank("Net 30 days")).toBe(false);
+		expect(isRichTextBlank("30")).toBe(false);
 	});
 });

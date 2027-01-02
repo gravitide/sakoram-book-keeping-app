@@ -31,7 +31,7 @@
 					Edit
 				</UButton>
 				<UButton
-					v-if="balanceCents > 0 && !isCancelled"
+					v-if="canRecordPayments"
 					size="sm"
 					color="primary"
 					icon="i-lucide-circle-dollar-sign"
@@ -83,21 +83,20 @@
 			</div>
 		</div>
 
-		<header class="mb-6">
-			<h1 class="text-2xl font-semibold flex items-center gap-3 flex-wrap">
-				<span class="tabular-nums">{{ bill.number }}</span>
-				<StatusBadge :status="status" size="md" />
-				<span v-if="!editable" class="app-chrome text-xs text-(--ui-text-muted) font-normal">
-					read-only
-				</span>
-			</h1>
-			<p class="app-chrome text-sm text-(--ui-text-muted) mt-1">
-				From {{ vendorSnapshot?.name || "(no vendor)" }}
-				<span v-if="formVendorInvoiceNumber"> · #{{ formVendorInvoiceNumber }}</span>
-			</p>
-		</header>
-
 		<div class="space-y-6">
+			<DocumentHeader
+				:number="bill.number"
+				:status="status"
+				:party="`From ${vendorSnapshot?.name || '(no vendor)'}`"
+				:subtitle="formVendorInvoiceNumber ? `Their invoice ${formVendorInvoiceNumber}` : null"
+				:facts="[
+					{ text: `Issued ${formatDate(formIssueDate)}` },
+					{ text: `Due ${formatDate(formDueDate)}`, alert: status === 'overdue' }
+				]"
+				:tiles="moneyTiles"
+				:lock-note="editable ? null : 'Read-only'"
+			/>
+
 			<!-- Two cards side-by-side at lg+: Reference (form fields) on
 				the left wider, Bill-from snapshot on the right narrower.
 				At md they stack with Bill from on TOP — the snapshot
@@ -184,21 +183,27 @@
 					</template>
 					<!-- 2-col inner grid; max-w-3xl keeps inputs from
 						stretching when the card is wide. -->
-					<div class="grid grid-cols-2 gap-3 max-w-3xl">
+					<dl v-if="!editable" class="grid grid-cols-2 gap-x-6 gap-y-4 max-w-3xl">
+						<DocumentField label="Category" :value="categoryName" />
+						<DocumentField label="Vendor invoice #" :value="formVendorInvoiceNumber" />
+						<DocumentField label="Issue date" :value="formatDate(formIssueDate)" />
+						<DocumentField label="Due date" :value="formatDate(formDueDate)" />
+						<DocumentField label="PDF header" :value="formTitleOverride || 'BILL'" />
+					</dl>
+					<div v-else class="grid grid-cols-2 gap-3 max-w-3xl">
 						<UFormField label="PDF header">
 							<UInput
 								v-model="formTitleOverride"
-								:disabled="!editable"
 								placeholder="BILL"
 							/>
 						</UFormField>
 						<UFormField label="Vendor invoice #">
-							<UInput v-model="formVendorInvoiceNumber" :disabled="!editable" placeholder="The number on THEIR invoice" />
+							<UInput v-model="formVendorInvoiceNumber" placeholder="The number on THEIR invoice" />
 						</UFormField>
 						<UFormField label="Category">
-							<CategoryPicker v-model="formCategoryId" :disabled="!editable" />
+							<CategoryPicker v-model="formCategoryId" />
 							<template #help>
-								Manage the list under Contacts → Bill categories.
+								Manage the list under Purchases → Bill categories.
 							</template>
 						</UFormField>
 						<!-- Empty cell: keeps Issue+Due paired on the next
@@ -206,10 +211,10 @@
 							Category. -->
 						<div />
 						<UFormField label="Issue date">
-							<DateField v-model="formIssueDate" :disabled="!editable" />
+							<DateField v-model="formIssueDate" />
 						</UFormField>
 						<UFormField label="Due date">
-							<DateField v-model="formDueDate" :min-value="formIssueDate || undefined" :disabled="!editable" />
+							<DateField v-model="formDueDate" :min-value="formIssueDate || undefined" />
 						</UFormField>
 					</div>
 				</UCard>
@@ -240,7 +245,7 @@
 							</button>
 						</div>
 					</div>
-					<p class="text-xs text-(--ui-text-muted) mt-1">
+					<p v-if="editable" class="text-xs text-(--ui-text-muted) mt-1">
 						<span v-if="pricingMode === 'bundle'">Just record the total below — most bills work this way.</span>
 						<span v-else>Break down the vendor's line items.</span>
 					</p>
@@ -257,7 +262,7 @@
 				<!-- Bundle entry sits in a compact right-aligned column so the
 					single amount field doesn't stretch the full card width and
 					lines up above the computed totals below. -->
-				<div v-if="pricingMode === 'bundle'" class="ml-auto w-full max-w-sm space-y-3">
+				<div v-if="pricingMode === 'bundle' && editable" class="ml-auto w-full max-w-sm space-y-3">
 					<div class="flex items-center justify-between gap-2">
 						<span class="text-xs text-(--ui-text-muted) select-none">Amount entered is</span>
 						<div class="flex gap-1">
@@ -265,7 +270,6 @@
 								size="xs"
 								:variant="vatMode === 'exclusive' ? 'solid' : 'ghost'"
 								:color="vatMode === 'exclusive' ? 'primary' : 'neutral'"
-								:disabled="!editable"
 								@click="vatMode = 'exclusive'"
 							>
 								Before VAT
@@ -274,7 +278,6 @@
 								size="xs"
 								:variant="vatMode === 'inclusive' ? 'solid' : 'ghost'"
 								:color="vatMode === 'inclusive' ? 'primary' : 'neutral'"
-								:disabled="!editable"
 								@click="vatMode = 'inclusive'"
 							>
 								VAT-inclusive
@@ -284,14 +287,12 @@
 					<UFormField v-if="vatMode === 'exclusive'" label="Bill subtotal" help="Total exclusive of VAT.">
 						<MoneyInput
 							v-model="bundleSubtotalCents"
-							:disabled="!editable"
 							class="w-full"
 						/>
 					</UFormField>
 					<UFormField v-else label="Grand total (incl. VAT)" :help="inclusiveNote ?? 'We split out the subtotal and VAT below.'">
 						<MoneyInput
 							v-model="grandTotalCents"
-							:disabled="!editable"
 							class="w-full"
 						/>
 					</UFormField>
@@ -299,7 +300,6 @@
 						<UCheckbox
 							:model-value="vatEnabled"
 							label="Charge VAT"
-							:disabled="!editable"
 							@update:model-value="(v) => setVatEnabled(v === true)"
 						/>
 					</div>
@@ -314,14 +314,13 @@
 								:step="0.01"
 								:min="0"
 								:max="100"
-								:disabled="!editable"
 								class="w-1/2"
 							/>
 						</div>
 					</UFormField>
 				</div>
 
-				<div class="border-t border-(--ui-border) pt-4 mt-4 flex justify-end">
+				<div class="flex justify-end" :class="{ 'border-t border-(--ui-border) pt-4 mt-4': editable || pricingMode === 'itemized' }">
 					<div class="text-sm tabular-nums text-right space-y-0.5">
 						<div class="text-(--ui-text-muted)">
 							Subtotal: <span class="text-(--ui-text)">{{ formatLKR(computedTotals.subtotal) }}</span>
@@ -332,19 +331,6 @@
 						<div class="font-semibold text-base">
 							Total: {{ formatLKR(computedTotals.total) }}
 						</div>
-						<div v-if="paidCents > 0" class="text-(--ui-text-muted) pt-1 border-t border-(--ui-border) mt-1">
-							Paid: <span class="text-(--ui-success)">{{ formatLKR(paidCents) }}</span>
-						</div>
-						<div v-if="paidCents > 0 && !overpaid" class="font-semibold" :class="balanceCents === 0 ? 'text-(--ui-success)' : 'text-(--ui-text)'">
-							Balance: {{ formatLKR(balanceCents) }}
-						</div>
-						<!-- Overpaid pill: linked vouchers sum to more than
-							the bill total. Soft warning — the user might
-							have legitimate reasons (refund, deliberate
-							over-payment) but it should still be visible. -->
-						<div v-if="overpaid" class="font-semibold text-(--ui-warning) pt-0.5">
-							Overpaid by {{ formatLKR(overpaymentCents) }}
-						</div>
 					</div>
 				</div>
 			</UCard>
@@ -354,7 +340,7 @@
 				numbers above are sums of these rows. Click a row to open
 				the voucher; click the header button to create a new
 				payment voucher pre-filled against this bill. -->
-			<UCard>
+			<UCard v-if="payments.length > 0 || canRecordPayments">
 				<template #header>
 					<div class="app-chrome flex items-center justify-between">
 						<div>
@@ -367,7 +353,7 @@
 							</div>
 						</div>
 						<UButton
-							v-if="balanceCents > 0 && !isCancelled"
+							v-if="canRecordPayments"
 							size="xs"
 							variant="soft"
 							icon="i-lucide-plus"
@@ -410,10 +396,12 @@
 							@click="router.push(`/vouchers/${v.id}`)"
 						>
 							<td class="py-2 pl-3 pr-2 font-medium tabular-nums">
-								{{ v.number }}
+								<NuxtLink :to="`/vouchers/${v.id}`" class="hover:text-(--ui-primary) hover:underline" @click.stop>
+									{{ v.number }}
+								</NuxtLink>
 							</td>
 							<td class="py-2 px-2 text-(--ui-text-muted) tabular-nums">
-								{{ v.voucher_date }}
+								{{ formatDate(v.voucher_date) }}
 							</td>
 							<td class="py-2 px-2 text-(--ui-text-muted)">
 								{{ methodLabel(v.payment_method) }}
@@ -429,7 +417,7 @@
 				</table>
 			</UCard>
 
-			<UCard>
+			<UCard v-if="editable || !isRichTextBlank(formNotes)">
 				<template #header>
 					<div class="app-chrome font-medium">
 						Notes
@@ -547,7 +535,10 @@
 	import type { PricingMode } from "~/stores/quotes";
 	import { useActiveCurrency } from "~/composables/useActiveCurrency";
 	import { buildBillPdfPayload } from "~/lib/bill-pdf";
+	import { formatDate } from "~/lib/format-date";
 	import { bundleTaxCents, computeLineTotals, formatLKR, splitInclusiveTotal, sumCents } from "~/lib/money";
+	import { isRichTextBlank } from "~/lib/rich-text";
+	import { settlementTiles } from "~/lib/settlement-tiles";
 	import { buildCategorySnapshot, useBillCategoriesStore } from "~/stores/bill_categories";
 	import { useBillsStore } from "~/stores/bills";
 	import { useSettingsStore } from "~/stores/settings";
@@ -675,11 +666,10 @@
 	const totalCents = computed(() => bill.value?.total_cents ?? 0);
 	const paidCents = computed(() => (bill.value ? store.paidCentsFor(bill.value.id) : 0));
 	const balanceCents = computed(() => Math.max(0, totalCents.value - paidCents.value));
-	// Overpayment surface: when sum-of-payment-vouchers > total, show
-	// the overrun in the totals card. derivedStatus() still reads
-	// 'paid' (capped) — this is purely informational.
-	const overpaymentCents = computed(() => Math.max(0, paidCents.value - totalCents.value));
-	const overpaid = computed(() => overpaymentCents.value > 0);
+	const canRecordPayments = computed(() => balanceCents.value > 0 && !isCancelled.value);
+	const categoryName = computed(() =>
+		categoriesStore.categories.find((c) => c.id === formCategoryId.value)?.name ?? null
+	);
 
 	// Payment vouchers linked to this bill, most-recent first. Reactive
 	// against the vouchers store, so creating/editing/deleting a
@@ -787,6 +777,12 @@
 		const tax = bundleTaxCents(sub, Math.round(vatRatePct.value * 100));
 		return { subtotal: sub, tax, total: sub + tax };
 	});
+	const moneyTiles = computed(() => settlementTiles({
+		totalCents: computedTotals.value.total,
+		paidCents: paidCents.value,
+		balanceCents: balanceCents.value,
+		overdue: status.value === "overdue"
+	}));
 
 	const togglePricingMode = (mode: PricingMode) => {
 		if (!bill.value || bill.value.pricing_mode === mode || !editable.value) return;

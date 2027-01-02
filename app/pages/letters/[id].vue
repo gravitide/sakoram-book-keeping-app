@@ -11,7 +11,7 @@
 						{{ form.subject || "Untitled letter" }}
 					</h1>
 					<p class="text-sm text-(--ui-text-muted)">
-						{{ form.number || "No reference" }} · {{ form.letter_date }}
+						{{ form.number || "No reference" }} · {{ formatDate(form.letter_date) }}
 					</p>
 				</div>
 				<div class="flex items-center gap-2">
@@ -137,6 +137,7 @@
 // Letter detail — always-editable form + rich-text body + sticky save bar.
 // Dirty-tracking compares the working `form` against the last-loaded snapshot.
 	import type { LetterRow } from "~/stores/letters";
+	import { formatDate } from "~/lib/format-date";
 	import { buildLetterPdfPayload } from "~/lib/letter-pdf";
 	import { useLettersStore } from "~/stores/letters";
 	import { useSettingsStore } from "~/stores/settings";

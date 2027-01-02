@@ -367,8 +367,11 @@ across every page:
   14px, sm / xs 12px). Buttons, badges, chips, table headers and
   section labels were all-caps until v0.174; mixed case reads faster,
   and capitals at 8–11px were the hardest text in the app. Don't bring
-  `uppercase` back, and keep text at 12px or above (chart axis labels
-  are 11px; the page designer's rulers are smaller). The solid-variant
+  `uppercase` back, except on the sidebar's section headings (SALES,
+  PURCHASES, …), which the user asked for in v0.178: one short word each,
+  12px, and the capitals set them apart from the links. Also keep text
+  at 12px or above (chart axis labels are 11px; the page designer's
+  rulers are smaller). The solid-variant
   `compoundVariants` raise NuxtUI's hover fill from 75% to 90% so the
   label stays above 4.5:1.
 - `ui.card.slots.root: "shadow-md shadow-black/10"` — every UCard
@@ -471,6 +474,25 @@ pattern: inline header buttons from lg+ that swap to a `⋯` dropdown
 below. Quote and invoice headers carry an `actionMenuItems` computed
 that flattens primary actions + transition actions + a destructive
 Delete into the dropdown.
+
+### A document that can't be edited is text, not a disabled form
+
+Issued invoices, quotes, credit notes and payslips, paid bills, and
+vouchers outside edit mode used to show their form with every control
+greyed out: pale text in empty boxes, plus "Add row" and delete buttons
+that did nothing. They now show the values as text.
+
+- Each card has two branches: `<dl v-if="!editable">` of `DocumentField`s,
+  then the form in `v-else`. Nothing in the form needs `:disabled`.
+- `DocumentLineEditor` and `PayslipLineEditor` switch on their `disabled`
+  prop, and `RichTextEditor` drops its frame when not `editable`.
+- Empty sections are left out (`isRichTextBlank`), and a Payments card
+  with no payments shows only while one can be recorded.
+- `DocumentHeader`'s `lock-note` says what is locked. Payslips and credit
+  notes keep their notes editable, so theirs says "Only notes can be
+  changed".
+
+**Adding a field to one of these pages means adding it to both branches.**
 
 ### Why the light theme uses a paper palette (not pure white)
 

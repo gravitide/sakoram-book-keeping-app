@@ -48,23 +48,25 @@
 			</div>
 		</div>
 
-		<header class="mb-6">
-			<h1 class="text-2xl font-semibold flex items-center gap-3 flex-wrap">
-				<span class="tabular-nums">{{ creditNote.number }}</span>
-				<StatusBadge :status="creditNote.status" size="md" />
-				<span v-if="!editable" class="app-chrome text-xs text-(--ui-text-muted) font-normal">
-					read-only after issue
-				</span>
-			</h1>
+		<DocumentHeader
+			class="mb-6"
+			:number="creditNote.number"
+			:status="creditNote.status"
+			:party="clientSnapshot?.name"
+			:subtitle="formProjectTitle || null"
+			:facts="[{ text: `Issued ${formatDate(formIssueDate)}` }]"
+			:tiles="[{ label: 'Credit total', cents: computedTotals.total, tone: 'default' }]"
+			:lock-note="editable ? null : 'Only notes can be changed'"
+		>
 			<NuxtLink
-				v-if="creditNote.source_invoice_id"
-				:to="`/invoices/${creditNote.source_invoice_id}`"
-				class="text-xs text-(--ui-primary) hover:underline mt-1 inline-flex items-center gap-1"
+				v-if="sourceInvoice"
+				:to="`/invoices/${sourceInvoice.id}`"
+				class="text-sm text-(--ui-primary) hover:underline mt-1 inline-flex items-center gap-1"
 			>
-				<UIcon name="i-lucide-link" class="size-3" />
-				Credits invoice
+				<UIcon name="i-lucide-link" class="size-3.5" />
+				Credits {{ sourceInvoice.number }}
 			</NuxtLink>
-		</header>
+		</DocumentHeader>
 
 		<div class="space-y-6 pb-24">
 			<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -122,19 +124,24 @@
 							Reference
 						</div>
 					</template>
-					<div class="grid grid-cols-2 gap-3 max-w-3xl">
+					<dl v-if="!editable" class="grid grid-cols-2 gap-x-6 gap-y-4 max-w-3xl">
+						<DocumentField label="Project title" :value="formProjectTitle" class="col-span-2" />
+						<DocumentField label="Issue date" :value="formatDate(formIssueDate)" />
+						<DocumentField label="Source invoice" :value="sourceInvoice?.number ?? 'None'" />
+						<DocumentField label="PDF header" :value="formTitleOverride || 'CREDIT NOTE'" />
+					</dl>
+					<div v-else class="grid grid-cols-2 gap-3 max-w-3xl">
 						<UFormField label="PDF header">
 							<UInput
 								v-model="formTitleOverride"
-								:disabled="!editable"
 								placeholder="CREDIT NOTE"
 							/>
 						</UFormField>
 						<UFormField label="Project title">
-							<UInput v-model="formProjectTitle" :disabled="!editable" placeholder="Subtitle on the PDF (optional)" />
+							<UInput v-model="formProjectTitle" placeholder="Subtitle on the PDF (optional)" />
 						</UFormField>
 						<UFormField label="Issue date">
-							<DateField v-model="formIssueDate" :disabled="!editable" />
+							<DateField v-model="formIssueDate" />
 						</UFormField>
 						<UFormField label="Source invoice">
 							<USelect
@@ -142,7 +149,6 @@
 								:items="invoiceOptions"
 								value-key="value"
 								class="w-full"
-								:disabled="!editable"
 							/>
 							<template #help>
 								<span v-if="hasInvoicesForClient">
@@ -336,6 +342,7 @@
 	import type { CreditNoteLineRow, CreditNoteRow, CreditNoteStatus } from "~/stores/credit_notes";
 	import type { ClientSnapshot, PricingMode } from "~/stores/quotes";
 	import { CREDIT_NOTE_TRANSITIONS } from "~/lib/document-guards";
+	import { formatDate } from "~/lib/format-date";
 	import { bundleTaxCents, computeLineTotals, formatLKR, splitInclusiveTotal, sumCents } from "~/lib/money";
 	import { useClientsStore } from "~/stores/clients";
 	import { useCreditNotesStore } from "~/stores/credit_notes";
@@ -439,6 +446,10 @@
 	});
 
 	const hasInvoicesForClient = computed(() => invoicesForClient.value.length > 0);
+
+	const sourceInvoice = computed(() =>
+		invoicesStore.invoices.find((i) => i.id === creditNote.value?.source_invoice_id) ?? null
+	);
 
 	const invoiceOptions = computed(() => {
 		const items: { label: string, value: number | null }[] = [
