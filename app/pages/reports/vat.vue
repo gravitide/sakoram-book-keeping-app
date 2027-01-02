@@ -356,7 +356,7 @@
 					<Column field="issue_date" header="Date" sortable>
 						<template #body="{ data }">
 							<div class="text-(--ui-text-muted) tabular-nums whitespace-nowrap">
-								{{ data.issue_date }}
+								{{ formatDate(data.issue_date) }}
 							</div>
 						</template>
 					</Column>
@@ -405,7 +405,7 @@
 					<Column field="issue_date" header="Date" sortable>
 						<template #body="{ data }">
 							<div class="text-(--ui-text-muted) tabular-nums whitespace-nowrap">
-								{{ data.issue_date }}
+								{{ formatDate(data.issue_date) }}
 							</div>
 						</template>
 					</Column>
@@ -451,7 +451,7 @@
 					<Column field="issue_date" header="Date" sortable>
 						<template #body="{ data }">
 							<div class="text-(--ui-text-muted) tabular-nums whitespace-nowrap">
-								{{ data.issue_date }}
+								{{ formatDate(data.issue_date) }}
 							</div>
 						</template>
 					</Column>
@@ -510,6 +510,7 @@
 // bills only). Drafts and cancelled documents never count toward VAT.
 
 	import { useActiveCurrency } from "~/composables/useActiveCurrency";
+	import { formatDate } from "~/lib/format-date";
 	import { formatLKR } from "~/lib/money";
 	import { buildVatPdfPayload } from "~/lib/report-pdf";
 	import { useBillsStore } from "~/stores/bills";

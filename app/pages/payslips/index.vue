@@ -2,7 +2,7 @@
 	<div class="select-none">
 		<!-- select-none on the page root: this list is for navigating to
 			payslips, not copying cell text out of the table. -->
-		<header class="mb-6 flex items-end justify-between gap-4 flex-wrap">
+		<header class="mb-4 flex items-end justify-between gap-4 flex-wrap">
 			<div>
 				<h1 class="text-2xl font-semibold flex items-center gap-3">
 					Payslips
@@ -40,7 +40,7 @@
 			usePageLoading + ListPageSkeleton for the timing rationale. -->
 		<ListPageSkeleton v-if="isLoading" :chip-count="3" :column-count="6" />
 
-		<UCard v-else>
+		<UCard v-else class="list-card">
 			<template #header>
 				<!-- Filter strip — chips + month shortcut + Advanced popover
 					for custom date ranges. Month picker stays first-class
@@ -121,8 +121,9 @@
 							v-for="s in PAYSLIP_STATUSES"
 							:key="s"
 							type="button"
-							class="text-xs px-2.5 py-1 rounded-full border transition select-none cursor-pointer"
+							class="text-xs px-2 py-1 rounded-full border transition select-none cursor-pointer"
 							:class="statusChipClasses(s)"
+							:aria-pressed="store.statusFilters.includes(s)"
 							@click="store.toggleStatusFilter(s)"
 						>
 							{{ STATUS_LABEL[s] }}
@@ -130,29 +131,6 @@
 					</div>
 				</div>
 			</template>
-
-			<!-- Table action bar + filtered-rows summary; Auto-fit on
-				the left, net-pay total on the right. Mirrors the
-				pattern on the other list pages. -->
-			<div
-				v-if="!isLoading && table.total.value > 0"
-				class="flex justify-between items-center gap-3 flex-wrap text-sm text-(--ui-text-muted) tabular-nums mb-3"
-			>
-				<UButton
-					size="xs"
-					variant="soft"
-					color="neutral"
-					icon="i-lucide-table-columns-split"
-					title="Auto-size columns to their content"
-					@click="autoFitColumns"
-				>
-					Auto-fit columns
-				</UButton>
-				<div class="flex items-center gap-3 ml-auto">
-					<span class="text-xs text-(--ui-text-muted)">Showing {{ table.rows.value.length }} of {{ table.total.value }}</span>
-					<StatChip label="Total" :value="formatMoney(table.sumCents.value)" />
-				</div>
-			</div>
 
 			<div v-if="table.loading.value && table.rows.value.length === 0" class="py-12 text-center text-sm text-(--ui-text-muted)">
 				Loading payslips…
@@ -172,7 +150,7 @@
 				`selectedRows`; we surface a count + Clear + Generate PDFs. -->
 			<div
 				v-if="selectedRows.length > 0 && !isLoading"
-				class="mb-3 flex items-center justify-between gap-3 px-3 py-2 rounded-md border border-(--ui-primary)/30 bg-(--ui-primary)/10 text-sm"
+				class="m-3 flex items-center justify-between gap-3 px-3 py-2 rounded-md border border-(--ui-primary)/30 bg-(--ui-primary)/10 text-sm"
 			>
 				<div>
 					<span class="font-medium">{{ selectedRows.length }} selected</span>
@@ -200,10 +178,10 @@
 
 			<ResizableDataTable
 				v-if="table.total.value > 0"
-				ref="tableRef"
 				v-model:selection="selectedRows"
 				:rows="table.rows.value"
 				:total="table.total.value"
+				:first="table.first.value"
 				state-key="payslips-table"
 				:row-actions="itemsFor"
 				default-sort-field="period_start"
@@ -219,9 +197,9 @@
 						</div>
 					</template>
 				</Column>
-				<Column field="employee_name" header="Employee" sortable>
+				<Column field="employee_name" class="col-fill" header="Employee" sortable>
 					<template #body="{ data }">
-						<div class="truncate">
+						<div :title="data.employee_name || undefined" class="truncate">
 							{{ data.employee_name || "(unknown)" }}
 						</div>
 					</template>
@@ -229,14 +207,14 @@
 				<Column field="period_start" header="Period" sortable>
 					<template #body="{ data }">
 						<div class="truncate text-(--ui-text-muted) tabular-nums">
-							{{ data.period_start }} → {{ data.period_end }}
+							{{ formatDateRange(data.period_start, data.period_end) }}
 						</div>
 					</template>
 				</Column>
 				<Column field="pay_date" header="Pay date" sortable>
 					<template #body="{ data }">
 						<div class="truncate text-(--ui-text-muted) tabular-nums">
-							{{ data.pay_date }}
+							{{ formatDate(data.pay_date) }}
 						</div>
 					</template>
 				</Column>
@@ -257,6 +235,9 @@
 						</div>
 					</template>
 				</Column>
+				<template #summary>
+					<StatChip label="Total" :value="formatMoney(table.sumCents.value)" :title="totalHint" />
+				</template>
 			</ResizableDataTable>
 		</UCard>
 
@@ -352,7 +333,8 @@
 	import { useActiveCurrency } from "~/composables/useActiveCurrency";
 	import { usePdfPreview } from "~/composables/usePdfPreview";
 	import { payslipDerivedFrom } from "~/lib/derived-status";
-	import { andClauses, eqClause, inClause, likeClause, makeSortResolver } from "~/lib/list-query";
+	import { formatDate, formatDateRange } from "~/lib/format-date";
+	import { andClauses, eqClause, inClause, likeClause, liveTotalExpr, makeSortResolver } from "~/lib/list-query";
 	import { formatMoney } from "~/lib/money";
 	import { buildPayslipPdfPayload } from "~/lib/payslip-pdf";
 	import { resolveProtectPassword } from "~/lib/pdf";
@@ -385,7 +367,7 @@
 				store.periodTo ? { sql: "period_end <= ?", params: [store.periodTo] } : { sql: "", params: [] },
 				likeClause(store.search, ["number", "employee_name"])
 			]),
-			sumExpr: "SUM(net_cents)"
+			sumExpr: liveTotalExpr("net_cents", "_status", store.statusFilters)
 		}),
 		resolveSortColumn: makeSortResolver({
 			number: "number",
@@ -484,9 +466,6 @@
 		openNewPayslip(queryInt(query.employee));
 	}, { consume: ["employee"] });
 
-	const tableRef = ref<{ autoFit: () => void } | null>(null);
-	const autoFitColumns = () => tableRef.value?.autoFit();
-
 	// PrimeVue's selection model holds row references; the bulk-PDF logic
 	// below derives IDs as needed. With `data-key="id"` (set by
 	// ResizableDataTable's default), PrimeVue tracks selection by id so
@@ -552,6 +531,8 @@
 			store.periodTo = bounds.end;
 		}
 	});
+
+	const totalHint = computed(() => store.statusFilters.length > 0 ? undefined : "Cancelled ones aren't counted");
 
 	const anyFilterActive = computed(() =>
 		store.search.trim() !== ""

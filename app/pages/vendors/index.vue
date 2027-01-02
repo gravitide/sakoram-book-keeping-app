@@ -2,7 +2,7 @@
 	<div class="select-none">
 		<!-- select-none on the page root: this list is for navigating to
 			vendors, not copying cell text out of the table. -->
-		<header class="mb-6 flex items-end justify-between gap-4 flex-wrap">
+		<header class="mb-4 flex items-end justify-between gap-4 flex-wrap">
 			<div>
 				<h1 class="text-2xl font-semibold">
 					Vendors
@@ -16,7 +16,7 @@
 			</UButton>
 		</header>
 
-		<UCard>
+		<UCard class="list-card">
 			<template #header>
 				<div class="flex items-center justify-between gap-4 flex-wrap">
 					<UInput
@@ -27,16 +27,6 @@
 					/>
 					<div class="flex items-center gap-3">
 						<UCheckbox v-model="store.showArchived" label="Show archived" />
-						<UButton
-							size="md"
-							variant="soft"
-							color="neutral"
-							icon="i-lucide-table-columns-split"
-							title="Auto-size columns to their content"
-							@click="autoFitColumns"
-						>
-							Auto-fit columns
-						</UButton>
 					</div>
 				</div>
 			</template>
@@ -56,9 +46,9 @@
 
 			<ResizableDataTable
 				v-else
-				ref="tableRef"
 				:rows="table.rows.value"
 				:total="table.total.value"
+				:first="table.first.value"
 				state-key="vendors-table"
 				:row-actions="itemsFor"
 				default-sort-field="name"
@@ -66,9 +56,9 @@
 				@request="table.onRequest"
 				@row-click="(row) => router.push(`/vendors/${row.id}`)"
 			>
-				<Column field="name" header="Name" sortable>
+				<Column field="name" class="col-fill" header="Name" sortable>
 					<template #body="{ data }">
-						<div class="truncate font-medium flex items-center gap-2">
+						<div :title="data.name || undefined" class="truncate font-medium flex items-center gap-2">
 							{{ data.name }}
 							<UBadge v-if="data.is_archived === 1" color="neutral" variant="subtle" size="sm">
 								Archived
@@ -76,16 +66,16 @@
 						</div>
 					</template>
 				</Column>
-				<Column field="contact_person" header="Contact" sortable>
+				<Column field="contact_person" class="col-fill" header="Contact" sortable>
 					<template #body="{ data }">
-						<div class="truncate text-(--ui-text-muted)">
+						<div :title="data.contact_person || undefined" class="truncate text-(--ui-text-muted)">
 							{{ data.contact_person || "—" }}
 						</div>
 					</template>
 				</Column>
-				<Column field="email" header="Email" sortable>
+				<Column field="email" class="col-fill" header="Email" sortable>
 					<template #body="{ data }">
-						<div class="truncate text-(--ui-text-muted)">
+						<div :title="data.email || undefined" class="truncate text-(--ui-text-muted)">
 							{{ data.email || "—" }}
 						</div>
 					</template>
@@ -169,9 +159,6 @@
 
 	// Empty-state wording: distinguish "nothing here yet" from "filters hid it".
 	const hasFilter = computed(() => store.search.trim() !== "" || store.showArchived);
-
-	const tableRef = ref<{ autoFit: () => void } | null>(null);
-	const autoFitColumns = () => tableRef.value?.autoFit();
 
 	const newVendor = () => router.push("/vendors/new");
 

@@ -2,7 +2,7 @@
 	<div class="select-none">
 		<!-- select-none on the page root: this list is for navigating to
 			invoices, not copying cell text out of the table. -->
-		<header class="mb-6 flex items-end justify-between gap-4 flex-wrap">
+		<header class="mb-4 flex items-end justify-between gap-4 flex-wrap">
 			<div>
 				<h1 class="text-2xl font-semibold flex items-center gap-3">
 					Invoices
@@ -36,7 +36,7 @@
 			usePageLoading + ListPageSkeleton for the timing rationale. -->
 		<ListPageSkeleton v-if="isLoading" :chip-count="5" :column-count="7" />
 
-		<UCard v-else>
+		<UCard v-else class="list-card">
 			<template #header>
 				<!-- Filter strip — chip-style multi-select status + Advanced
 					popover for date ranges. Same pattern as Quotes. -->
@@ -120,11 +120,9 @@
 						</UButton>
 					</div>
 
-					<!-- Status + issued-date chip rows. Stack at sm, sit
-						side-by-side from md+. items-start keeps each
-						column flush with the top of the row when one
-						wraps to two lines. -->
-					<div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 items-start">
+					<!-- Status + issued-date chips: one line when both groups fit, otherwise
+						the dates wrap below. -->
+					<div class="flex flex-wrap justify-between gap-x-6 gap-y-2">
 						<!-- Multi-select status filter. Matches StatusBadge colours. -->
 						<div class="flex items-center gap-1.5 flex-wrap">
 							<UIcon name="i-lucide-flag" class="size-3.5 text-(--ui-text-muted) shrink-0 mr-1" />
@@ -132,8 +130,9 @@
 								v-for="s in INVOICE_STATUSES"
 								:key="s"
 								type="button"
-								class="text-xs px-2.5 py-1 rounded-full border transition select-none cursor-pointer"
+								class="text-xs px-2 py-1 rounded-full border transition select-none cursor-pointer"
 								:class="statusChipClasses(s)"
+								:aria-pressed="store.statusFilters.includes(s)"
 								@click="store.toggleStatusFilter(s)"
 							>
 								{{ STATUS_LABEL[s] }}
@@ -148,8 +147,9 @@
 								v-for="p in DATE_PRESETS"
 								:key="p.key"
 								type="button"
-								class="text-xs px-2.5 py-1 rounded-full border transition select-none cursor-pointer"
+								class="text-xs px-2 py-1 rounded-full border transition select-none cursor-pointer"
 								:class="datePresetClasses(p.key)"
+								:aria-pressed="isDatePresetActive(p.key)"
 								@click="toggleDatePreset(p.key)"
 							>
 								{{ p.label }}
@@ -158,28 +158,6 @@
 					</div>
 				</div>
 			</template>
-
-			<!-- Table action bar + filtered-rows summary; Auto-fit on
-				the left, totals on the right. -->
-			<div
-				v-if="!isLoading && table.total.value > 0"
-				class="flex justify-between items-center gap-3 flex-wrap text-sm text-(--ui-text-muted) tabular-nums mb-3"
-			>
-				<UButton
-					size="xs"
-					variant="soft"
-					color="neutral"
-					icon="i-lucide-table-columns-split"
-					title="Auto-size columns to their content"
-					@click="autoFitColumns"
-				>
-					Auto-fit columns
-				</UButton>
-				<div class="flex items-center gap-3 ml-auto">
-					<span class="text-xs text-(--ui-text-muted)">Showing {{ table.rows.value.length }} of {{ table.total.value }}</span>
-					<StatChip label="Total" :value="formatLKR(table.sumCents.value)" />
-				</div>
-			</div>
 
 			<div v-if="table.loading.value && table.rows.value.length === 0" class="py-12 text-center text-sm text-(--ui-text-muted)">
 				Loading invoices…
@@ -196,14 +174,12 @@
 			<!-- All the resize / drag-pan / state-persist / context-menu
 				wiring lives inside <ResizableDataTable>. We just feed it
 				rows + row-action callback and project Columns through
-				its default slot. `tableRef` lets the "Auto-fit columns"
-				button in the filter strip above call back into the
-				component's exposed `autoFit()` method. -->
+				its default slot, and the filtered total through `#summary`. -->
 			<ResizableDataTable
 				v-else
-				ref="tableRef"
 				:rows="table.rows.value"
 				:total="table.total.value"
+				:first="table.first.value"
 				state-key="invoices-table"
 				:row-actions="itemsFor"
 				default-sort-field="issue_date"
@@ -218,16 +194,16 @@
 						</div>
 					</template>
 				</Column>
-				<Column field="client_name" header="Client" sortable>
+				<Column field="client_name" class="col-fill" header="Client" sortable>
 					<template #body="{ data }">
-						<div class="truncate">
+						<div :title="data.client_name || undefined" class="truncate">
 							{{ data.client_name }}
 						</div>
 					</template>
 				</Column>
-				<Column field="project_title" header="Project" sortable>
+				<Column field="project_title" class="col-fill" header="Project" sortable>
 					<template #body="{ data }">
-						<div class="truncate text-(--ui-text-muted)">
+						<div :title="data.project_title || undefined" class="truncate text-(--ui-text-muted)">
 							{{ data.project_title || "—" }}
 						</div>
 					</template>
@@ -235,7 +211,7 @@
 				<Column field="issue_date" header="Issued" sortable>
 					<template #body="{ data }">
 						<div class="truncate text-(--ui-text-muted) tabular-nums">
-							{{ data.issue_date }}
+							{{ formatDate(data.issue_date) }}
 						</div>
 					</template>
 				</Column>
@@ -247,7 +223,7 @@
 								? 'text-(--ui-error) font-medium'
 								: 'text-(--ui-text-muted)'"
 						>
-							{{ data.due_date }}
+							{{ formatDate(data.due_date) }}
 						</div>
 					</template>
 				</Column>
@@ -271,7 +247,7 @@
 				>
 					<template #body="{ data }">
 						<div class="truncate tabular-nums">
-							<span v-if="data._balance === 0" class="text-(--ui-text-muted)">—</span>
+							<span v-if="data._balance === 0 || data._status === 'cancelled'" class="text-(--ui-text-muted)">—</span>
 							<span v-else>{{ formatLKR(data._balance) }}</span>
 						</div>
 					</template>
@@ -281,6 +257,9 @@
 						<StatusBadge :status="data._status" />
 					</template>
 				</Column>
+				<template #summary>
+					<StatChip label="Total" :value="formatLKR(table.sumCents.value)" :title="totalHint" />
+				</template>
 			</ResizableDataTable>
 		</UCard>
 
@@ -309,8 +288,9 @@
 	import { usePdfPreview } from "~/composables/usePdfPreview";
 	import { todayISO } from "~/lib/calendar-events";
 	import { invoiceDerivedFrom } from "~/lib/derived-status";
+	import { formatDate } from "~/lib/format-date";
 	import { buildInvoicePdfPayload } from "~/lib/invoice-pdf";
-	import { andClauses, eqClause, inClause, likeClause, makeSortResolver, rangeClause } from "~/lib/list-query";
+	import { andClauses, eqClause, inClause, likeClause, liveTotalExpr, makeSortResolver, rangeClause } from "~/lib/list-query";
 	import { formatLKR } from "~/lib/money";
 	import { queryString } from "~/lib/route-query";
 	import { useClientsStore } from "~/stores/clients";
@@ -341,7 +321,7 @@
 				rangeClause("due_date", store.dueFrom, store.dueTo),
 				likeClause(store.search, ["number", "project_title", "client_name"])
 			]),
-			sumExpr: "SUM(total_cents)"
+			sumExpr: liveTotalExpr("total_cents", "_status", store.statusFilters)
 		}),
 		resolveSortColumn: makeSortResolver({
 			number: "number",
@@ -350,7 +330,8 @@
 			issue_date: "issue_date",
 			due_date: "due_date",
 			total_cents: "total_cents",
-			_balance: "_balance",
+			// A cancelled row shows no balance, so it sorts as one.
+			_balance: "CASE WHEN _status = 'cancelled' THEN 0 ELSE _balance END",
 			_status: "_status"
 		}),
 		defaultOrderBy: "datetime(created_at) DESC",
@@ -386,13 +367,6 @@
 		]);
 		await refreshStats();
 	}));
-
-	// `ResizableDataTable` exposes `autoFit()` for the Auto-fit columns
-	// button in the filter strip. Everything else (drag-pan, sort/page
-	// persistence, ContextMenu wiring, column-width eviction on entry)
-	// is owned by the component — see `app/components/ResizableDataTable.vue`.
-	const tableRef = ref<{ autoFit: () => void } | null>(null);
-	const autoFitColumns = () => tableRef.value?.autoFit();
 
 	// Drives <NewInvoiceModal>; the New button below opens it. Also
 	// flipped to true on mount when the page is hit with `?new=1` so
@@ -437,6 +411,8 @@
 			.sort((a, b) => a.name.localeCompare(b.name))
 			.map((c) => ({ label: c.name, value: c.id }))
 	]);
+
+	const totalHint = computed(() => store.statusFilters.length > 0 ? undefined : "Cancelled ones aren't counted");
 
 	const hasAnyFilter = computed(() =>
 		store.search.trim() !== ""

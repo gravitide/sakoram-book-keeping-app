@@ -84,3 +84,13 @@ export function makeSortResolver(
 	}
 	return (field: string | null) => (field ? columns[field] ?? null : null);
 }
+
+/**
+ * SUM expression for a list's Total. Cancelled documents stay listed but are
+ * void, so they don't count — unless the user picked statuses themselves, in
+ * which case the total is exactly the rows they asked for.
+ */
+export function liveTotalExpr(amountColumn: string, statusColumn: string, statusFilters: readonly string[]): string {
+	if (statusFilters.length > 0) return `SUM(${amountColumn})`;
+	return `SUM(CASE WHEN ${statusColumn} = 'cancelled' THEN 0 ELSE ${amountColumn} END)`;
+}

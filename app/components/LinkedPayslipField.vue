@@ -91,7 +91,7 @@
 						<Column field="pay_date" header="Pay date" sortable>
 							<template #body="{ data }">
 								<div class="truncate text-(--ui-text-muted) tabular-nums">
-									{{ data.pay_date }}
+									{{ formatDate(data.pay_date) }}
 								</div>
 							</template>
 						</Column>
@@ -144,6 +144,7 @@
 // was cancelled still renders in the summary box.
 
 	import type { EmployeeSnapshot, PayslipRow, PayslipStatus } from "~/stores/payslips";
+	import { formatDate } from "~/lib/format-date";
 	import { formatLKR } from "~/lib/money";
 	import { usePayslipsStore } from "~/stores/payslips";
 

@@ -3,6 +3,8 @@
 		<UAlert
 			color="warning"
 			variant="subtle"
+			orientation="horizontal"
+			:ui="{ root: 'py-2 items-center' }"
 			icon="i-lucide-cloud-alert"
 			:title="`${ageLabel} — back up ${tenants.activeTenant?.name ?? 'this business'} to Google Drive?`"
 			:actions="[

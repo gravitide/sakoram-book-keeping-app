@@ -94,7 +94,7 @@
 						<Column field="issue_date" header="Issued" sortable>
 							<template #body="{ data }">
 								<div class="truncate text-(--ui-text-muted) tabular-nums">
-									{{ data.issue_date }}
+									{{ formatDate(data.issue_date) }}
 								</div>
 							</template>
 						</Column>
@@ -150,6 +150,7 @@
 // cancelled still renders in the summary box.
 
 	import type { BillRow, BillStatus } from "~/stores/bills";
+	import { formatDate } from "~/lib/format-date";
 	import { formatLKR } from "~/lib/money";
 	import { useBillsStore } from "~/stores/bills";
 

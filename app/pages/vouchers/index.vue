@@ -2,7 +2,7 @@
 	<div class="select-none">
 		<!-- select-none on the page root: this list is for navigating to
 			vouchers, not copying cell text out of the table. -->
-		<header class="mb-6 flex items-end justify-between gap-4 flex-wrap">
+		<header class="mb-4 flex items-end justify-between gap-4 flex-wrap">
 			<div>
 				<h1 class="text-2xl font-semibold flex items-center gap-3">
 					Vouchers
@@ -33,7 +33,7 @@
 			usePageLoading + ListPageSkeleton for the timing rationale. -->
 		<ListPageSkeleton v-if="isLoading" :chip-count="2" :column-count="7" />
 
-		<UCard v-else>
+		<UCard v-else class="list-card">
 			<template #header>
 				<!-- Filter strip — chip-style type filter + Advanced
 					popover for date range. Same pattern as the other
@@ -88,18 +88,18 @@
 						</UButton>
 					</div>
 
-					<!-- Type + date chip rows. Stack at sm, sit side-by-side
-						from md+. items-start keeps each column flush
-						with the top of the row when one wraps. -->
-					<div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 items-start">
+					<!-- Type + date chips: one line when both groups fit, otherwise
+						the dates wrap below. -->
+					<div class="flex flex-wrap justify-between gap-x-6 gap-y-2">
 						<div class="flex items-center gap-1.5 flex-wrap">
 							<UIcon name="i-lucide-arrow-left-right" class="size-3.5 text-(--ui-text-muted) shrink-0 mr-1" />
 							<button
 								v-for="t in VOUCHER_TYPES"
 								:key="t"
 								type="button"
-								class="text-xs px-2.5 py-1 rounded-full border transition select-none cursor-pointer"
+								class="text-xs px-2 py-1 rounded-full border transition select-none cursor-pointer"
 								:class="typeChipClasses(t)"
+								:aria-pressed="store.typeFilters.includes(t)"
 								@click="store.toggleTypeFilter(t)"
 							>
 								{{ TYPE_LABEL[t] }}
@@ -113,8 +113,9 @@
 								v-for="p in DATE_PRESETS"
 								:key="p.key"
 								type="button"
-								class="text-xs px-2.5 py-1 rounded-full border transition select-none cursor-pointer"
+								class="text-xs px-2 py-1 rounded-full border transition select-none cursor-pointer"
 								:class="datePresetClasses(p.key)"
+								:aria-pressed="isDatePresetActive(p.key)"
 								@click="toggleDatePreset(p.key)"
 							>
 								{{ p.label }}
@@ -123,33 +124,6 @@
 					</div>
 				</div>
 			</template>
-
-			<!-- Table action bar + filtered-rows summary. Auto-fit on
-				the left; receipts/payments/net on the right (vouchers
-				carry both directions). -->
-			<div
-				v-if="!store.loading && !store.error"
-				class="flex justify-between items-center gap-3 flex-wrap text-sm text-(--ui-text-muted) tabular-nums mb-3"
-			>
-				<UButton
-					size="xs"
-					variant="soft"
-					color="neutral"
-					icon="i-lucide-table-columns-split"
-					title="Auto-size columns to their content"
-					@click="autoFitColumns"
-				>
-					Auto-fit columns
-				</UButton>
-				<div class="flex items-center gap-2 ml-auto flex-wrap">
-					<span v-if="hasAnyFilter" class="text-xs text-(--ui-text-muted) mr-1">{{ store.filtered.length }} of {{ store.vouchers.length }} shown</span>
-					<StatChip label="In" color="success" :value="`+ ${formatLKR(filteredReceipts)}`" />
-					<StatChip label="Out" color="error" :value="`− ${formatLKR(filteredPayments)}`" />
-					<StatChip label="Net" :color="filteredNet >= 0 ? 'success' : 'error'">
-						{{ filteredNet >= 0 ? '+' : '−' }} {{ formatLKR(Math.abs(filteredNet)) }}
-					</StatChip>
-				</div>
-			</div>
 
 			<div v-if="store.loading" class="py-12 text-center text-sm text-(--ui-text-muted)">
 				Loading vouchers…
@@ -171,7 +145,7 @@
 				row is ticked. Surfaces a count + Clear + Generate PDFs. -->
 			<div
 				v-if="selectedRows.length > 0 && !store.loading && !store.error"
-				class="mb-3 flex items-center justify-between gap-3 px-3 py-2 rounded-md border border-(--ui-primary)/30 bg-(--ui-primary)/10 text-sm"
+				class="m-3 flex items-center justify-between gap-3 px-3 py-2 rounded-md border border-(--ui-primary)/30 bg-(--ui-primary)/10 text-sm"
 			>
 				<div>
 					<span class="font-medium">{{ selectedRows.length }} selected</span>
@@ -199,7 +173,6 @@
 
 			<ResizableDataTable
 				v-if="!store.loading && !store.error && store.filtered.length > 0"
-				ref="tableRef"
 				v-model:selection="selectedRows"
 				:rows="store.filtered"
 				state-key="vouchers-table"
@@ -226,7 +199,7 @@
 							:color="data.voucher_type === 'receipt' ? 'success' : 'warning'"
 							variant="subtle"
 							size="sm"
-							class="min-w-24 justify-center"
+							class="min-w-20 justify-center"
 						>
 							{{ data.voucher_type === 'receipt' ? 'Receipt' : 'Payment' }}
 						</UBadge>
@@ -235,38 +208,37 @@
 				<Column field="voucher_date" header="Date" sortable>
 					<template #body="{ data }">
 						<div class="truncate text-(--ui-text-muted) tabular-nums">
-							{{ data.voucher_date }}
+							{{ formatDate(data.voucher_date) }}
 						</div>
 					</template>
 				</Column>
-				<Column field="party_name" header="Party" sortable>
+				<Column field="party_name" class="col-fill" header="Party" sortable>
 					<template #body="{ data }">
-						<div class="truncate">
+						<div :title="data.party_name || undefined" class="truncate">
 							{{ data.party_name }}
 						</div>
 					</template>
 				</Column>
-				<Column field="payment_method" header="Method" sortable>
+				<Column field="payment_method" class="col-fill" header="Method" sortable>
 					<template #body="{ data }">
-						<div class="truncate text-(--ui-text-muted)">
-							{{ methodLabel(data.payment_method) }}
-						</div>
-						<!-- Which account the money moved through — colour dot
-							+ label. Hover reveals the full bank name /
-							number / branch. -->
+						<!-- Method, then which account the money moved through
+							(colour dot + label). One line, so every row is the
+							same height; hover gives the full bank details. -->
 						<div
-							v-if="bankFor(data)"
-							class="flex items-center gap-1.5 text-xs text-(--ui-text-dimmed) mt-0.5 min-w-0"
-							:title="bankTitleFor(data)"
+							class="flex items-center gap-2 text-(--ui-text-muted)"
+							:title="bankFor(data) ? bankTitleFor(data) : undefined"
 						>
-							<BankColorDot :color="bankFor(data)!.color" />
-							<span class="truncate">{{ bankFor(data)!.label }}</span>
+							<span class="shrink-0">{{ methodLabel(data.payment_method) }}</span>
+							<span v-if="bankFor(data)" class="flex items-center gap-1.5 min-w-0">
+								<BankColorDot :color="bankFor(data)!.color" />
+								<span class="truncate">{{ bankFor(data)!.label }}</span>
+							</span>
 						</div>
 					</template>
 				</Column>
-				<Column field="reference" header="Reference" sortable>
+				<Column field="reference" class="col-fill" header="Reference" sortable>
 					<template #body="{ data }">
-						<div class="truncate text-(--ui-text-muted)">
+						<div :title="data.reference || undefined" class="truncate text-(--ui-text-muted)">
 							{{ data.reference || "—" }}
 						</div>
 					</template>
@@ -286,6 +258,13 @@
 						</div>
 					</template>
 				</Column>
+				<template #summary>
+					<StatChip label="In" color="success" :value="`+ ${formatLKR(filteredReceipts)}`" />
+					<StatChip label="Out" color="error" :value="`− ${formatLKR(filteredPayments)}`" />
+					<StatChip label="Net" :color="filteredNet >= 0 ? 'success' : 'error'">
+						{{ filteredNet >= 0 ? '+' : '−' }} {{ formatLKR(Math.abs(filteredNet)) }}
+					</StatChip>
+				</template>
 			</ResizableDataTable>
 		</UCard>
 
@@ -372,6 +351,7 @@
 	import { open as openDialog } from "@tauri-apps/plugin-dialog";
 	import { useActiveCurrency } from "~/composables/useActiveCurrency";
 	import { usePdfPreview } from "~/composables/usePdfPreview";
+	import { formatDate } from "~/lib/format-date";
 	import { formatLKR } from "~/lib/money";
 	import { resolveProtectPassword } from "~/lib/pdf";
 	import { buildVoucherPdfPayload, resolveVoucherRelatedLabel } from "~/lib/voucher-pdf";
@@ -412,9 +392,6 @@
 			banksStore.ensureLoaded()
 		]);
 	}));
-
-	const tableRef = ref<{ autoFit: () => void } | null>(null);
-	const autoFitColumns = () => tableRef.value?.autoFit();
 
 	const newVoucher = () => router.push("/vouchers/new");
 

@@ -339,7 +339,7 @@
 					<Column field="period_end" header="Period end" sortable>
 						<template #body="{ data }">
 							<div class="text-(--ui-text-muted) tabular-nums whitespace-nowrap">
-								{{ data.period_end }}
+								{{ formatDate(data.period_end) }}
 							</div>
 						</template>
 					</Column>
@@ -412,6 +412,7 @@
 
 	import type { PayslipRow } from "~/stores/payslips";
 	import { useActiveCurrency } from "~/composables/useActiveCurrency";
+	import { formatDate } from "~/lib/format-date";
 	import { formatLKR } from "~/lib/money";
 	import { buildPayrollRegisterPdfPayload } from "~/lib/report-pdf";
 	import { usePayslipsStore } from "~/stores/payslips";

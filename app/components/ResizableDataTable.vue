@@ -1,5 +1,8 @@
 <template>
-	<div ref="tableWrap">
+	<div ref="tableWrap" @keydown="onKeydown" @focusin="onFocusin">
+		<!-- Read out once when a row takes focus: nothing visible says a row
+			answers to the keyboard. -->
+		<span :id="hintId" class="sr-only">{{ keyboardHint }}</span>
 		<DataTable
 			:key="tableKey"
 			v-model:context-menu-selection="ctxRow"
@@ -16,16 +19,18 @@
 			paginator
 			:lazy="server"
 			:total-records="server ? total : undefined"
-			:first="server ? lazyFirst : undefined"
+			:first="server ? first : undefined"
 			:rows="effectiveRows"
 			:rows-per-page-options="rowsPerPageOptions"
-			current-page-report-template="Showing {first} to {last} of {totalRecords}"
+			current-page-report-template="{first}–{last} of {totalRecords}"
 			paginator-template="FirstPageLink PrevPageLink NextPageLink LastPageLink CurrentPageReport"
 			:sort-field="defaultSortField"
 			:sort-order="defaultSortOrder"
 			class="text-sm"
 			:table-style="tableStyle"
 			:context-menu="!!rowActions"
+			:pt="rowPassThrough"
+			@state-restore="onStateRestore"
 			@page="onPage"
 			@sort="onSort"
 			@row-click="onRowClickInternal"
@@ -66,24 +71,41 @@
 				own here.
 
 				Paginator strip layout reads left → right as
-				`[<<] [<] [>] [>>] Showing N..M of T  /  Per page [Fit]`.
+				`[<<] [<] [>] [>>] N–M of T  /  totals  [Fit: N rows] [auto-fit]`.
 
 				The buttons come first in `paginator-template` (above)
-				so the "Showing …" report — whose width changes as
+				so the "N–M of T" report — whose width changes as
 				the user pages through — grows / shrinks to the RIGHT
 				of the buttons rather than pushing them around. Was
 				the other way before; every page click visibly shifted
 				the nav buttons horizontally. -->
 			<template #paginatorend>
-				<div class="flex items-center gap-2 text-sm ml-2">
-					<span class="text-(--ui-text-muted)">Per page</span>
-					<USelect
-						v-model="pageSizeChoice"
-						:items="pageSizeOptions"
-						value-key="value"
-						label-key="label"
-						class="w-32"
-					/>
+				<div class="flex items-center justify-end gap-x-4 gap-y-2 flex-wrap text-sm">
+					<!-- Totals for the filtered rows, under the columns they
+						add up. -->
+					<div v-if="$slots.summary" class="flex items-center gap-2 flex-wrap">
+						<slot name="summary" />
+					</div>
+					<div class="flex items-center gap-1.5">
+						<USelect
+							v-model="pageSizeChoice"
+							:items="pageSizeOptions"
+							value-key="value"
+							label-key="label"
+							size="sm"
+							class="w-32"
+							aria-label="Rows per page"
+						/>
+						<UButton
+							size="sm"
+							variant="ghost"
+							color="neutral"
+							icon="i-lucide-table-columns-split"
+							title="Auto-fit columns"
+							aria-label="Auto-fit columns"
+							@click="autoFit"
+						/>
+					</div>
 				</div>
 			</template>
 		</DataTable>
@@ -97,7 +119,7 @@
 			v-if="rowActions"
 			ref="rowCtxMenu"
 			:model="ctxItems"
-			@hide="ctxRow = null"
+			@hide="onRowMenuHide"
 		>
 			<template #item="{ item, props: itemProps }">
 				<a
@@ -121,6 +143,7 @@
 	import type { DataTablePageEvent, DataTableRowClickEvent, DataTableRowContextMenuEvent, DataTableSortEvent } from "primevue/datatable";
 	import type { MenuItem } from "primevue/menuitem";
 	import { useDragToScroll } from "~/composables/useDragToScroll";
+	import { fitRowCount, rowNavTarget } from "~/lib/table-rows";
 
 	/**
 	 * Shared wrapper around PrimeVue's `<DataTable>` that bundles every
@@ -137,9 +160,13 @@
 	 *    that returns grouped `{ label, icon, onSelect }` items — same
 	 *    shape every list page was already producing.
 	 *
-	 * Callers stay in control of column definitions (default slot) and
-	 * where the auto-fit button lives in their filter strip (we
-	 * `defineExpose({ autoFit })` so the page wires it up).
+	 *  - Keyboard access to rows: Tab reaches the table once, arrows / Home /
+	 *    End move, Enter opens, Space ticks, Page Up / Down turn the page,
+	 *    Menu or Shift+F10 opens the row menu.
+	 *
+	 * Callers stay in control of column definitions (default slot) and can
+	 * put filtered totals in the bottom bar (`#summary` slot). The auto-fit
+	 * button lives in that bar too, so every table has it.
 	 *
 	 * The component is generic over the row type `T`; `@row-click` emits
 	 * the typed row so callers can route to detail pages without
@@ -186,6 +213,12 @@
 		// before. This prop is the only thing that flips the behaviour, so
 		// untouched callers are byte-for-byte unchanged.
 		total?: number
+		/**
+		 * Server mode: offset of the page the parent has loaded
+		 * (`useServerTable().first`). The parent moves it on its own when a
+		 * filter changes, so the table shows this one and keeps no copy.
+		 */
+		first?: number
 	}
 
 	const props = withDefaults(defineProps<Props>(), {
@@ -294,36 +327,63 @@
 		} catch { /* quota / disabled storage — ignore */ }
 	});
 
-	// `fitCount` is the number of rows the viewport can hold given the
-	// table's vertical position. Re-measured on mount, on window resize,
-	// and whenever the user switches to "Fit". Bounded at 3 (a single
-	// row table doesn't make sense) and at 200 (sanity ceiling).
+	// `fitCount` is the number of rows the page can hold without scrolling.
+	// Measured from the real table, never from pixel constants: row height
+	// follows the UI zoom and font, and the old constants left two rows of
+	// empty space on every list.
 	const fitCount = ref<number>(props.rowsPerPage);
 
-	// Empirical chrome accounting for our DataTable styling. Header is
-	// ~36px (compact padding), each body row ~36px, paginator strip
-	// ~56px including its borders, plus a small bottom buffer so the
-	// last row isn't flush against the paginator border.
-	const ROW_PX = 36;
-	const HEADER_PX = 40;
-	const BELOW_TABLE_PX = 80;
+	// Space kept clear under the table when it isn't on a page (a picker in a
+	// modal, whose own footer and margin we can't measure from here).
+	const MODAL_BELOW_PX = 96;
+	// Cap for what counts as "padding under the table". More than this is other
+	// content, which is expected to scroll.
+	const MAX_BELOW_PX = 64;
 
-	// Trim 2 rows off the raw calculation — empirical eyeballing showed
-	// the table sat 2 rows taller than the comfortable mark, with the
-	// last rows pressing right up against the paginator. The right
-	// long-term fix is to lift the per-row height + chrome from real
-	// measurements rather than constants, but a small fixed nudge keeps
-	// the math simple and the result reliable across pages.
-	const FIT_SAFETY_ROWS = 2;
+	// Table top at the last measurement, in page coordinates.
+	let fittedTop: number | null = null;
+
+	const scrollAreaOf = (wrap: HTMLElement) => wrap.closest("main");
+	const tableTopIn = (wrap: HTMLElement): number => {
+		const area = scrollAreaOf(wrap);
+		const top = wrap.getBoundingClientRect().top;
+		return area ? top - area.getBoundingClientRect().top + area.scrollTop : top;
+	};
 
 	const recomputeFit = () => {
-		if (typeof window === "undefined") return;
-		const wrapEl = tableWrap.value;
-		if (!wrapEl) return;
-		const tableTop = wrapEl.getBoundingClientRect().top;
-		const available = window.innerHeight - tableTop - HEADER_PX - BELOW_TABLE_PX;
-		const n = Math.floor(available / ROW_PX) - FIT_SAFETY_ROWS;
-		fitCount.value = Math.max(3, Math.min(200, n));
+		const wrap = tableWrap.value;
+		const body = wrap?.querySelector(".p-datatable-tbody");
+		if (!wrap || !body) return;
+		const rows = bodyRows();
+		if (rows.length === 0) return;
+
+		const area = scrollAreaOf(wrap);
+		const content = area?.firstElementChild;
+		const wrapRect = wrap.getBoundingClientRect();
+		const below = content
+			? Math.min(MAX_BELOW_PX, Math.max(0, content.getBoundingClientRect().bottom - wrapRect.bottom))
+			: MODAL_BELOW_PX;
+
+		fittedTop = tableTopIn(wrap);
+		fitCount.value = fitRowCount({
+			areaHeight: area ? area.clientHeight : window.innerHeight,
+			tableTop: fittedTop,
+			chromeHeight: wrapRect.height - body.getBoundingClientRect().height,
+			belowHeight: below,
+			rowHeight: Math.max(...rows.map((r) => r.getBoundingClientRect().height))
+		});
+	};
+
+	// Something above the table can change height after mount: the backup
+	// banner appears once Drive status loads. Refit only when the table itself
+	// MOVED, never because its own rows changed — refitting sends a server-mode
+	// table back to page 1. Skipped while rows are ticked for the same reason:
+	// ticking one shows a bar above the table.
+	let layoutObserver: ResizeObserver | null = null;
+	const refitIfMoved = () => {
+		const wrap = tableWrap.value;
+		if (!wrap || fittedTop === null || props.selection.length > 0) return;
+		if (Math.abs(tableTopIn(wrap) - fittedTop) >= 1) recomputeFit();
 	};
 
 	const effectiveRows = computed<number>(() =>
@@ -336,29 +396,44 @@
 	// single normalised `request`. Everything below is a no-op in client mode.
 	const server = computed(() => props.total !== undefined);
 
-	// Controlled row offset for lazy mode (two-way with the paginator).
-	const lazyFirst = ref(0);
+	// The sort the header arrow shows. Kept here because most requests don't
+	// come from a sort: paging or a refit used to fall back to the default
+	// sort, so the arrow said one thing and the rows another.
+	const sortField = ref<string | null>(null);
+	const sortOrder = ref<1 | -1>(-1);
 
-	function emitRequest(e: { first?: number, rows?: number, sortField?: string | null, sortOrder?: number | null }) {
-		lazyFirst.value = e.first ?? 0;
+	function emitRequest(first: number) {
 		emit("request", {
-			first: e.first ?? 0,
-			rows: e.rows ?? effectiveRows.value,
-			sortField: (e.sortField as string | null) ?? props.defaultSortField ?? null,
-			sortOrder: e.sortOrder === 1 ? 1 : -1
+			first,
+			rows: effectiveRows.value,
+			sortField: sortField.value ?? props.defaultSortField ?? null,
+			sortOrder: sortField.value ? sortOrder.value : props.defaultSortOrder
 		});
 	}
 
+	// PrimeVue restores the saved sort into its own header without emitting
+	// `sort`, and the parent has already fetched page 1 in the default order.
+	function onStateRestore(state: { sortField?: unknown, sortOrder?: unknown }) {
+		if (typeof state?.sortField !== "string") return;
+		sortField.value = state.sortField;
+		sortOrder.value = state.sortOrder === 1 ? 1 : -1;
+		const isDefault = sortField.value === props.defaultSortField && sortOrder.value === props.defaultSortOrder;
+		if (server.value && !isDefault) emitRequest(0);
+	}
+
 	function onPage(e: DataTablePageEvent) {
-		if (server.value) emitRequest({ first: e.first, rows: e.rows });
+		if (server.value) {
+			emitRequest(e.first);
+			return;
+		}
+		nextTick(settleFocus);
 	}
 	function onSort(e: DataTableSortEvent) {
 		// A sort always returns to page 1. `sortField` can be a getter fn in
 		// PrimeVue's typings — we only ever pass string field names, so coerce.
-		if (!server.value) return;
-		const sf = typeof e.sortField === "string" ? e.sortField : null;
-		const so = typeof e.sortOrder === "number" ? e.sortOrder : null;
-		emitRequest({ first: 0, rows: effectiveRows.value, sortField: sf, sortOrder: so });
+		sortField.value = typeof e.sortField === "string" ? e.sortField : null;
+		sortOrder.value = e.sortOrder === 1 ? 1 : -1;
+		if (server.value) emitRequest(0);
 	}
 
 	// Our custom page-size picker drives `:rows` directly; PrimeVue doesn't
@@ -368,17 +443,16 @@
 	// viewport, syncing the server page size to the fitted row count — the
 	// parent's `useServerTable` already did the very first fetch eagerly.
 	watch(effectiveRows, (n, old) => {
-		if (!server.value || n === old) return;
-		emitRequest({ first: 0, rows: n, sortField: props.defaultSortField ?? null, sortOrder: props.defaultSortOrder });
+		if (server.value && n !== old) emitRequest(0);
 	});
 
 	// Build the dropdown options. The "Fit" entry shows the resolved
 	// count so the user can see what the auto-sizing arrived at.
 	const pageSizeOptions = computed<{ label: string, value: PageSizeChoice }[]>(() => {
-		const fitLabel = `Fit (${fitCount.value})`;
+		const fitLabel = `Fit: ${fitCount.value} rows`;
 		return [
 			{ label: fitLabel, value: "fit" },
-			...props.rowsPerPageOptions.map((n) => ({ label: String(n), value: n }))
+			...props.rowsPerPageOptions.map((n) => ({ label: `${n} rows`, value: n }))
 		];
 	});
 
@@ -396,11 +470,18 @@
 	// stays for tables rendered outside a kept-alive page.
 	const attachResize = () => {
 		window.addEventListener("resize", recomputeFit);
+		const content = tableWrap.value?.closest("main")?.firstElementChild;
+		if (content && !layoutObserver) {
+			layoutObserver = new ResizeObserver(refitIfMoved);
+			layoutObserver.observe(content);
+		}
 		// The window may have been resized while this page was cached.
 		nextTick(recomputeFit);
 	};
 	const detachResize = () => {
 		window.removeEventListener("resize", recomputeFit);
+		layoutObserver?.disconnect();
+		layoutObserver = null;
 	};
 	onMounted(attachResize);
 	onActivated(attachResize);
@@ -415,15 +496,112 @@
 
 	// `tableKey` forces a DataTable remount when `autoFit()` is called,
 	// which lets the browser re-measure content widths from scratch
-	// without a full page reload.
+	// without a full page reload. The remount goes back to the default sort
+	// on page 1, so a server-mode parent has to be told.
 	const tableKey = ref(0);
 	function autoFit() {
 		if (typeof localStorage !== "undefined") {
 			localStorage.removeItem(props.stateKey);
 		}
+		sortField.value = null;
 		tableKey.value++;
+		if (server.value) emitRequest(0);
 	}
-	defineExpose({ autoFit });
+
+	// --- Keyboard access to rows --------------------------------------------
+	// One row at a time is in the tab order (a "roving tabindex"), so Tab steps
+	// over the table instead of through every row. Keys act by clicking the
+	// same elements a mouse would, so there is one path for opening a row and
+	// one for ticking it.
+	const hintId = useId();
+	const keyboardHint = computed(() => [
+		"Enter to open, arrow keys to move between rows",
+		props.selectable ? "Space to select" : "",
+		props.rowActions ? "Shift F10 for more actions" : ""
+	].filter(Boolean).join(", "));
+
+	const activeRow = ref(0);
+	// PrimeVue gives every row tabindex -1 unless its own row selection is on,
+	// which would make a click anywhere on a row select it.
+	const rowPassThrough = {
+		bodyRow: ({ context }: { context: { index: number } }) => ({
+			tabindex: context.index === activeRow.value ? 0 : -1,
+			"aria-describedby": hintId
+		})
+	};
+
+	function bodyRows(): HTMLElement[] {
+		return [...(tableWrap.value?.querySelectorAll<HTMLElement>(".p-datatable-tbody > tr[data-p-index]") ?? [])];
+	}
+	function focusRow(index: number) {
+		const row = bodyRows()[index];
+		if (!row) return;
+		activeRow.value = index;
+		row.focus();
+	}
+	const rowIndexOf = (target: EventTarget | null): number =>
+		target instanceof HTMLElement && target.matches("tr") ? bodyRows().indexOf(target) : -1;
+
+	// Clicking a row, or tabbing into its checkbox, moves the tab stop there.
+	function onFocusin(e: FocusEvent) {
+		const row = (e.target as HTMLElement | null)?.closest<HTMLElement>("tr[data-p-index]");
+		const index = row ? bodyRows().indexOf(row) : -1;
+		if (index >= 0) activeRow.value = index;
+	}
+
+	// After the rows change: land on the first row if a page key turned the
+	// page, otherwise just keep the tab stop on a row that still exists.
+	let focusFirstRow = false;
+	function settleFocus() {
+		if (focusFirstRow) {
+			focusFirstRow = false;
+			focusRow(0);
+		} else if (activeRow.value >= bodyRows().length) {
+			activeRow.value = 0;
+		}
+	}
+	watch(() => props.rows, settleFocus, { flush: "post" });
+
+	// The row opened from the keyboard gets focus back when the user returns to
+	// the (kept-alive) list, so they carry on from where they were.
+	let returnFocus = false;
+	onActivated(() => {
+		if (!returnFocus) return;
+		returnFocus = false;
+		nextTick(() => focusRow(activeRow.value));
+	});
+
+	function onKeydown(e: KeyboardEvent) {
+		// Only when the row itself has focus — a checkbox or button inside it
+		// keeps its own keys. Modified keys belong to the app or the browser.
+		const index = rowIndexOf(e.target);
+		if (index < 0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+		const row = bodyRows()[index]!;
+
+		const target = rowNavTarget(e.key, index, bodyRows().length);
+		if (target !== null) {
+			e.preventDefault();
+			focusRow(target);
+			return;
+		}
+		if (e.key === "Enter") {
+			e.preventDefault();
+			returnFocus = true;
+			firstClickableCell(row)?.click();
+		} else if (e.key === " ") {
+			// Always swallow it, or Space scrolls the page.
+			e.preventDefault();
+			row.querySelector<HTMLInputElement>("td[data-p-selection-column='true'] input")?.click();
+		} else if (e.key === "PageDown" || e.key === "PageUp") {
+			e.preventDefault();
+			const button = tableWrap.value?.querySelector<HTMLButtonElement>(
+				e.key === "PageDown" ? ".p-paginator-next" : ".p-paginator-prev"
+			);
+			if (!button || button.disabled) return;
+			focusFirstRow = true;
+			button.click();
+		}
+	}
 
 	// Row-click navigation is intentionally scoped to the **first body
 	// cell** of each row, not the whole row. Two reasons:
@@ -437,18 +615,20 @@
 	//      treatment in `main.css`.
 	// Right-click still opens the context menu on the entire row via
 	// `@row-contextmenu` — that handler doesn't care about cell scope.
+	//
+	// "First clickable cell" = the first <td> that isn't the selection column.
+	// PrimeVue stamps selection cells with `data-p-selection-column="true"`,
+	// so we walk past any of those.
+	function firstClickableCell(row: Element): HTMLElement | null {
+		return row.querySelector<HTMLElement>(":scope > td:not([data-p-selection-column='true'])");
+	}
+
 	const onRowClickInternal = (e: DataTableRowClickEvent) => {
 		const target = e.originalEvent.target as HTMLElement | null;
 		const cell = target?.closest("td");
 		const cellRow = cell?.parentElement;
 		if (!cell || !cellRow) return;
-		// "First clickable cell" = the first <td> that isn't the
-		// selection column. PrimeVue stamps selection cells with
-		// `data-p-selection-column="true"`, so we walk past any of those.
-		const firstClickable = cellRow.querySelector(
-			":scope > td:not([data-p-selection-column='true'])"
-		);
-		if (cell !== firstClickable) return;
+		if (cell !== firstClickableCell(cellRow)) return;
 		const row = e.data as T | undefined;
 		if (row) emit("rowClick", row);
 	};
@@ -461,10 +641,22 @@
 	const ctxRow = ref<T | null>(null);
 	const ctxItems = ref<MenuItem[]>([]);
 
+	// The Menu key and Shift+F10 raise the same browser `contextmenu` event as a
+	// right-click, aimed at the focused row, so they need no key handling.
+	// Opened that way, the menu hands focus back to its row when it closes.
+	let menuFromKeyboard = false;
+	const onRowMenuHide = () => {
+		ctxRow.value = null;
+		if (!menuFromKeyboard) return;
+		menuFromKeyboard = false;
+		focusRow(activeRow.value);
+	};
+
 	const onRowContextMenu = (e: DataTableRowContextMenuEvent) => {
 		if (!props.rowActions) return;
 		const row = e.data as T | undefined;
 		if (!row) return;
+		menuFromKeyboard = (e.originalEvent as MouseEvent).button !== 2;
 		ctxItems.value = toContextMenuItems(props.rowActions(row));
 		rowCtxMenu.value?.show(e.originalEvent);
 	};

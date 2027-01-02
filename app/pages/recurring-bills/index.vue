@@ -1,6 +1,6 @@
 <template>
 	<div class="select-none">
-		<header class="mb-6 flex items-end justify-between gap-4 flex-wrap">
+		<header class="mb-4 flex items-end justify-between gap-4 flex-wrap">
 			<div>
 				<h1 class="text-2xl font-semibold flex items-center gap-3">
 					Recurring bills
@@ -40,7 +40,7 @@
 
 		<ListPageSkeleton v-if="isLoading" :chip-count="6" :column-count="6" />
 
-		<UCard v-else>
+		<UCard v-else class="list-card">
 			<template #header>
 				<div class="flex flex-col gap-3">
 					<div class="flex items-center gap-2 flex-wrap">
@@ -103,15 +103,16 @@
 
 					<!-- Two filter axes share a row at md+: status (active /
 						paused) on the left, frequency on the right. -->
-					<div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 items-start">
+					<div class="flex flex-wrap justify-between gap-x-6 gap-y-2">
 						<div class="flex items-center gap-1.5 flex-wrap">
 							<UIcon name="i-lucide-flag" class="size-3.5 text-(--ui-text-muted) shrink-0 mr-1" />
 							<button
 								v-for="s in STATUSES"
 								:key="s"
 								type="button"
-								class="text-xs px-2.5 py-1 rounded-full border transition select-none cursor-pointer"
+								class="text-xs px-2 py-1 rounded-full border transition select-none cursor-pointer"
 								:class="statusChipClasses(s)"
+								:aria-pressed="store.statusFilters.includes(s)"
 								@click="store.toggleStatusFilter(s)"
 							>
 								{{ STATUS_LABEL[s] }}
@@ -124,8 +125,9 @@
 								v-for="f in FREQUENCIES"
 								:key="f"
 								type="button"
-								class="text-xs px-2.5 py-1 rounded-full border transition select-none cursor-pointer"
+								class="text-xs px-2 py-1 rounded-full border transition select-none cursor-pointer"
 								:class="frequencyChipClasses(f)"
+								:aria-pressed="store.frequencyFilters.includes(f)"
 								@click="store.toggleFrequencyFilter(f)"
 							>
 								{{ FREQUENCY_LABEL[f] }}
@@ -134,25 +136,6 @@
 					</div>
 				</div>
 			</template>
-
-			<div
-				v-if="!store.loading && !store.error && store.filtered.length > 0"
-				class="flex justify-between items-center gap-3 flex-wrap text-sm text-(--ui-text-muted) tabular-nums mb-3"
-			>
-				<UButton
-					size="xs"
-					variant="soft"
-					color="neutral"
-					icon="i-lucide-table-columns-split"
-					title="Auto-size columns to their content"
-					@click="autoFitColumns"
-				>
-					Auto-fit columns
-				</UButton>
-				<div class="flex items-center gap-3 ml-auto">
-					<span v-if="hasAnyFilter" class="text-xs text-(--ui-text-muted)">{{ store.filtered.length }} of {{ store.templates.length }} shown</span>
-				</div>
-			</div>
 
 			<div v-if="store.loading" class="py-12 text-center text-sm text-(--ui-text-muted)">
 				Loading templates…
@@ -172,7 +155,6 @@
 
 			<ResizableDataTable
 				v-else
-				ref="tableRef"
 				:rows="rows"
 				state-key="recurring-bills-table"
 				:row-actions="itemsFor"
@@ -180,21 +162,21 @@
 				:default-sort-order="1"
 				@row-click="(row) => router.push(`/recurring-bills/${row.id}`)"
 			>
-				<Column field="template_name" header="Template" sortable>
+				<Column field="template_name" class="col-fill" header="Template" sortable>
 					<template #body="{ data }">
-						<div class="truncate font-medium">
+						<div :title="data.template_name || undefined" class="truncate font-medium">
 							{{ data.template_name }}
 						</div>
 					</template>
 				</Column>
-				<Column field="vendor_name" header="Vendor" sortable>
+				<Column field="vendor_name" class="col-fill" header="Vendor" sortable>
 					<template #body="{ data }">
-						<div class="truncate">
+						<div :title="data.vendor_name || undefined" class="truncate">
 							{{ data.vendor_name || "—" }}
 						</div>
 					</template>
 				</Column>
-				<Column field="category_name" header="Category" sortable>
+				<Column field="category_name" class="col-fill" header="Category" sortable>
 					<template #body="{ data }">
 						<div v-if="data.category_name" class="inline-flex items-center gap-2 truncate">
 							<span
@@ -223,7 +205,7 @@
 								? 'text-(--ui-warning) font-medium'
 								: 'text-(--ui-text-muted)'"
 						>
-							{{ data.next_issue_date }}
+							{{ formatDate(data.next_issue_date) }}
 						</div>
 					</template>
 				</Column>
@@ -276,6 +258,7 @@
 	import type { RecurringBillRow } from "~/stores/recurring_bills";
 	// RecurringFrequency is owned by the recurring_invoices store (#249).
 	import type { RecurringFrequency } from "~/stores/recurring_invoices";
+	import { formatDate } from "~/lib/format-date";
 	import { themeHex } from "~/lib/theme";
 	import { useBillCategoriesStore } from "~/stores/bill_categories";
 	import { useRecurringBillsStore } from "~/stores/recurring_bills";
@@ -394,9 +377,6 @@
 			};
 		});
 	});
-
-	const tableRef = ref<{ autoFit: () => void } | null>(null);
-	const autoFitColumns = () => tableRef.value?.autoFit();
 
 	const newOpen = ref(false);
 	const newTemplate = () => {

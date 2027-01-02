@@ -1,6 +1,6 @@
 <template>
 	<div class="select-none">
-		<header class="mb-6 flex items-end justify-between gap-4 flex-wrap">
+		<header class="mb-4 flex items-end justify-between gap-4 flex-wrap">
 			<div>
 				<h1 class="text-2xl font-semibold flex items-center gap-3">
 					Letters
@@ -24,7 +24,7 @@
 
 		<ListPageSkeleton v-if="isLoading" :chip-count="4" :column-count="5" />
 
-		<UCard v-else>
+		<UCard v-else class="list-card">
 			<template #header>
 				<div class="flex flex-col gap-3">
 					<div class="flex items-center gap-2 flex-wrap">
@@ -104,8 +104,9 @@
 							v-for="p in DATE_PRESETS"
 							:key="p.key"
 							type="button"
-							class="text-xs px-2.5 py-1 rounded-full border transition select-none cursor-pointer"
+							class="text-xs px-2 py-1 rounded-full border transition select-none cursor-pointer"
 							:class="datePresetClasses(p.key)"
+							:aria-pressed="isDatePresetActive(p.key)"
 							@click="toggleDatePreset(p.key)"
 						>
 							{{ p.label }}
@@ -113,30 +114,6 @@
 					</div>
 				</div>
 			</template>
-
-			<!-- Table action bar + filtered-rows summary. Sits just below the
-				header divider. Auto-fit lives on the left (a table action, not
-				a filter); the count stays right-aligned. Hidden when there's
-				no table rendered. -->
-			<div
-				v-if="!isLoading && store.filtered.length > 0"
-				class="flex justify-between items-center gap-3 flex-wrap text-sm text-(--ui-text-muted) tabular-nums mb-3"
-			>
-				<UButton
-					size="xs"
-					variant="soft"
-					color="neutral"
-					icon="i-lucide-table-columns-split"
-					title="Auto-size columns to their content"
-					@click="autoFitColumns"
-				>
-					Auto-fit columns
-				</UButton>
-				<div class="flex items-center gap-3 ml-auto">
-					<span v-if="hasAnyFilter" class="text-xs text-(--ui-text-muted)">{{ store.filtered.length }} of {{ store.letters.length }} shown</span>
-					<StatChip label="Letters" :value="String(store.filtered.length)" color="neutral" />
-				</div>
-			</div>
 
 			<div v-if="store.filtered.length === 0" class="py-12 text-center text-sm text-(--ui-text-muted)">
 				<UIcon name="i-lucide-mail" class="size-10 mx-auto mb-2 opacity-50" />
@@ -150,7 +127,6 @@
 
 			<ResizableDataTable
 				v-else
-				ref="tableRef"
 				:rows="store.filtered"
 				state-key="letters-list"
 				:row-actions="itemsFor"
@@ -168,7 +144,7 @@
 				<Column field="letter_date" header="Date" sortable>
 					<template #body="{ data }">
 						<div class="text-(--ui-text-muted) tabular-nums whitespace-nowrap">
-							{{ data.letter_date }}
+							{{ formatDate(data.letter_date) }}
 						</div>
 					</template>
 				</Column>
@@ -179,16 +155,16 @@
 						</div>
 					</template>
 				</Column>
-				<Column field="recipient_name" header="Recipient" sortable>
+				<Column field="recipient_name" class="col-fill" header="Recipient" sortable>
 					<template #body="{ data }">
-						<div class="truncate">
+						<div :title="data.recipient_name || undefined" class="truncate">
 							{{ data.recipient_name || "—" }}
 						</div>
 					</template>
 				</Column>
-				<Column field="subject" header="Subject" sortable>
+				<Column field="subject" class="col-fill" header="Subject" sortable>
 					<template #body="{ data }">
-						<div class="truncate text-(--ui-text-muted)">
+						<div :title="data.subject || undefined" class="truncate text-(--ui-text-muted)">
 							{{ data.subject || "—" }}
 						</div>
 					</template>
@@ -240,6 +216,7 @@
 // generation for a row builds the payload from that row + settings and previews
 // through usePdfPreview.
 	import type { LetterRow } from "~/stores/letters";
+	import { formatDate } from "~/lib/format-date";
 	import { buildLetterPdfPayload } from "~/lib/letter-pdf";
 	import { useLettersStore } from "~/stores/letters";
 	import { useSettingsStore } from "~/stores/settings";
@@ -326,9 +303,6 @@
 		store.categoryFilter = "all";
 		store.clearDateFilters();
 	};
-
-	const tableRef = ref<{ autoFit: () => void } | null>(null);
-	const autoFitColumns = () => tableRef.value?.autoFit();
 
 	// One preview instance reused per row; the buildPayload closure reads the
 	// currently-targeted row.

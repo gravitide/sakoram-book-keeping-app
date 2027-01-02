@@ -2,7 +2,7 @@
 	<div class="select-none">
 		<!-- select-none on the page root: this list is for navigating to
 			quotes, not copying cell text out of the table. -->
-		<header class="mb-6 flex items-end justify-between gap-4 flex-wrap">
+		<header class="mb-4 flex items-end justify-between gap-4 flex-wrap">
 			<div>
 				<h1 class="text-2xl font-semibold flex items-center gap-3">
 					Quotes
@@ -29,7 +29,7 @@
 			usePageLoading + ListPageSkeleton for the timing rationale. -->
 		<ListPageSkeleton v-if="isLoading" :chip-count="5" :column-count="6" />
 
-		<UCard v-else>
+		<UCard v-else class="list-card">
 			<template #header>
 				<!-- Filter strip: two coordinated rows. The first holds the
 					quick filters (search / client / status); the second
@@ -117,15 +117,9 @@
 						</UButton>
 					</div>
 
-					<!-- Status + issued-date chip rows. Stack at sm, sit
-						side-by-side from md+ so the filter strip stays
-						compact on a typical desktop window. items-start
-						keeps each column flush with the top of the row
-						even when one column wraps to two lines and the
-						other stays single — otherwise the shorter
-						column floats vertically centered against the
-						taller one. -->
-					<div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 items-start">
+					<!-- Status + issued-date chips: one line when both groups fit, otherwise
+						the dates wrap below. -->
+					<div class="flex flex-wrap justify-between gap-x-6 gap-y-2">
 						<!-- Multi-select status filter. -->
 						<div class="flex items-center gap-1.5 flex-wrap">
 							<UIcon name="i-lucide-flag" class="size-3.5 text-(--ui-text-muted) shrink-0 mr-1" />
@@ -133,8 +127,9 @@
 								v-for="s in QUOTE_STATUSES"
 								:key="s"
 								type="button"
-								class="text-xs px-2.5 py-1 rounded-full border transition select-none cursor-pointer"
+								class="text-xs px-2 py-1 rounded-full border transition select-none cursor-pointer"
 								:class="statusChipClasses(s)"
+								:aria-pressed="store.statusFilters.includes(s)"
 								@click="store.toggleStatusFilter(s)"
 							>
 								{{ STATUS_LABEL[s] }}
@@ -149,8 +144,9 @@
 								v-for="p in DATE_PRESETS"
 								:key="p.key"
 								type="button"
-								class="text-xs px-2.5 py-1 rounded-full border transition select-none cursor-pointer"
+								class="text-xs px-2 py-1 rounded-full border transition select-none cursor-pointer"
 								:class="datePresetClasses(p.key)"
+								:aria-pressed="isDatePresetActive(p.key)"
 								@click="toggleDatePreset(p.key)"
 							>
 								{{ p.label }}
@@ -159,31 +155,6 @@
 					</div>
 				</div>
 			</template>
-
-			<!-- Table action bar + filtered-rows summary. Sits just
-				below the header divider in the table zone. Auto-fit
-				lives on the left (it's a table action, not a filter);
-				the summary stays right-aligned. Hidden during loading
-				/ error to avoid a confusing 0 readout. -->
-			<div
-				v-if="!isLoading && table.total.value > 0"
-				class="flex justify-between items-center gap-3 flex-wrap text-sm text-(--ui-text-muted) tabular-nums mb-3"
-			>
-				<UButton
-					size="xs"
-					variant="soft"
-					color="neutral"
-					icon="i-lucide-table-columns-split"
-					title="Auto-size columns to their content"
-					@click="autoFitColumns"
-				>
-					Auto-fit columns
-				</UButton>
-				<div class="flex items-center gap-3 ml-auto">
-					<span class="text-xs text-(--ui-text-muted)">Showing {{ table.rows.value.length }} of {{ table.total.value }}</span>
-					<StatChip label="Total" :value="formatLKR(table.sumCents.value)" />
-				</div>
-			</div>
 
 			<div v-if="table.loading.value && table.rows.value.length === 0" class="py-12 text-center text-sm text-(--ui-text-muted)">
 				Loading quotes…
@@ -200,9 +171,9 @@
 
 			<ResizableDataTable
 				v-else
-				ref="tableRef"
 				:rows="table.rows.value"
 				:total="table.total.value"
+				:first="table.first.value"
 				state-key="quotes-table"
 				:row-actions="itemsFor"
 				default-sort-field="issue_date"
@@ -217,16 +188,16 @@
 						</div>
 					</template>
 				</Column>
-				<Column field="client_name" header="Client" sortable>
+				<Column field="client_name" class="col-fill" header="Client" sortable>
 					<template #body="{ data }">
-						<div class="truncate">
+						<div :title="data.client_name || undefined" class="truncate">
 							{{ data.client_name }}
 						</div>
 					</template>
 				</Column>
-				<Column field="project_title" header="Project" sortable>
+				<Column field="project_title" class="col-fill" header="Project" sortable>
 					<template #body="{ data }">
-						<div class="truncate text-(--ui-text-muted)">
+						<div :title="data.project_title || undefined" class="truncate text-(--ui-text-muted)">
 							{{ data.project_title || "—" }}
 						</div>
 					</template>
@@ -234,14 +205,14 @@
 				<Column field="issue_date" header="Issued" sortable>
 					<template #body="{ data }">
 						<div class="truncate text-(--ui-text-muted) tabular-nums">
-							{{ data.issue_date }}
+							{{ formatDate(data.issue_date) }}
 						</div>
 					</template>
 				</Column>
 				<Column field="valid_until" header="Valid until" sortable>
 					<template #body="{ data }">
 						<div class="truncate text-(--ui-text-muted) tabular-nums">
-							{{ data.valid_until }}
+							{{ formatDate(data.valid_until) }}
 						</div>
 					</template>
 				</Column>
@@ -262,6 +233,9 @@
 						<StatusBadge :status="data.status" />
 					</template>
 				</Column>
+				<template #summary>
+					<StatChip label="Total" :value="formatLKR(table.sumCents.value)" />
+				</template>
 			</ResizableDataTable>
 		</UCard>
 
@@ -285,6 +259,7 @@
 	import type { QuoteLineRow, QuoteRow, QuoteStatus } from "~/stores/quotes";
 	import { useActiveCurrency } from "~/composables/useActiveCurrency";
 	import { usePdfPreview } from "~/composables/usePdfPreview";
+	import { formatDate } from "~/lib/format-date";
 	import { formatLKR } from "~/lib/money";
 	import { buildQuotePdfPayload } from "~/lib/quote-pdf";
 	import { buildQuoteWhere, resolveQuoteSortColumn } from "~/lib/quote-query";
@@ -360,9 +335,6 @@
 		// eager fetch — re-sync the grid so it reflects the change.
 		await table.reload();
 	}));
-
-	const tableRef = ref<{ autoFit: () => void } | null>(null);
-	const autoFitColumns = () => tableRef.value?.autoFit();
 
 	// Drives <NewQuoteModal>; the New button below opens it. Auto-opens
 	// on mount when the route carries ?new=1 (dashboard New > Quote

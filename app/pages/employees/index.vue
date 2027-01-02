@@ -2,7 +2,7 @@
 	<div class="select-none">
 		<!-- select-none on the page root: this list is for navigating to
 			employees, not copying cell text out of the table. -->
-		<header class="mb-6 flex items-end justify-between gap-4 flex-wrap">
+		<header class="mb-4 flex items-end justify-between gap-4 flex-wrap">
 			<div>
 				<h1 class="text-2xl font-semibold">
 					Employees
@@ -16,7 +16,7 @@
 			</UButton>
 		</header>
 
-		<UCard>
+		<UCard class="list-card">
 			<template #header>
 				<div class="flex items-center justify-between gap-4 flex-wrap">
 					<UInput
@@ -27,16 +27,6 @@
 					/>
 					<div class="flex items-center gap-3">
 						<UCheckbox v-model="store.showArchived" label="Show archived" />
-						<UButton
-							size="md"
-							variant="soft"
-							color="neutral"
-							icon="i-lucide-table-columns-split"
-							title="Auto-size columns to their content"
-							@click="autoFitColumns"
-						>
-							Auto-fit columns
-						</UButton>
 					</div>
 				</div>
 			</template>
@@ -56,9 +46,9 @@
 
 			<ResizableDataTable
 				v-else
-				ref="tableRef"
 				:rows="table.rows.value"
 				:total="table.total.value"
+				:first="table.first.value"
 				state-key="employees-table"
 				:row-actions="itemsFor"
 				default-sort-field="full_name"
@@ -69,9 +59,9 @@
 				<!-- Name first so it's the leading (clickable) column on
 					the row — Employee # is nullable and several employees
 					may not have one assigned. -->
-				<Column field="full_name" header="Name" sortable>
+				<Column field="full_name" class="col-fill" header="Name" sortable>
 					<template #body="{ data }">
-						<div class="truncate font-medium flex items-center gap-2">
+						<div :title="data.full_name || undefined" class="truncate font-medium flex items-center gap-2">
 							{{ data.full_name }}
 							<UBadge v-if="data.is_archived === 1" color="neutral" variant="subtle" size="sm">
 								Archived
@@ -86,9 +76,9 @@
 						</div>
 					</template>
 				</Column>
-				<Column field="designation" header="Designation" sortable>
+				<Column field="designation" class="col-fill" header="Designation" sortable>
 					<template #body="{ data }">
-						<div class="truncate text-(--ui-text-muted)">
+						<div :title="data.designation || undefined" class="truncate text-(--ui-text-muted)">
 							{{ data.designation || "—" }}
 						</div>
 					</template>
@@ -180,9 +170,6 @@
 	onMounted(refreshCounts);
 
 	const hasFilter = computed(() => store.search.trim() !== "" || store.showArchived);
-
-	const tableRef = ref<{ autoFit: () => void } | null>(null);
-	const autoFitColumns = () => tableRef.value?.autoFit();
 
 	const newEmployee = () => router.push("/employees/new");
 
