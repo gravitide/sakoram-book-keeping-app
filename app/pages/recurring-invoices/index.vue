@@ -1,6 +1,6 @@
 <template>
 	<div class="select-none">
-		<header class="mb-6 flex items-end justify-between gap-4 flex-wrap">
+		<header class="mb-4 flex items-end justify-between gap-4 flex-wrap">
 			<div>
 				<h1 class="text-2xl font-semibold flex items-center gap-3">
 					Recurring invoices
@@ -44,7 +44,7 @@
 
 		<ListPageSkeleton v-if="isLoading" :chip-count="6" :column-count="6" />
 
-		<UCard v-else>
+		<UCard v-else class="list-card">
 			<template #header>
 				<div class="flex flex-col gap-3">
 					<div class="flex items-center gap-2 flex-wrap">
@@ -80,15 +80,16 @@
 					<!-- Two filter axes share a row at md+: status (active /
 						paused) on the left, frequency on the right. Stacks
 						at sm. -->
-					<div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 items-start">
+					<div class="flex flex-wrap justify-between gap-x-6 gap-y-2">
 						<div class="flex items-center gap-1.5 flex-wrap">
 							<UIcon name="i-lucide-flag" class="size-3.5 text-(--ui-text-muted) shrink-0 mr-1" />
 							<button
 								v-for="s in STATUSES"
 								:key="s"
 								type="button"
-								class="text-xs px-2.5 py-1 rounded-full border transition select-none cursor-pointer"
+								class="text-xs px-2 py-1 rounded-full border transition select-none cursor-pointer"
 								:class="statusChipClasses(s)"
+								:aria-pressed="store.statusFilters.includes(s)"
 								@click="store.toggleStatusFilter(s)"
 							>
 								{{ STATUS_LABEL[s] }}
@@ -101,8 +102,9 @@
 								v-for="f in FREQUENCIES"
 								:key="f"
 								type="button"
-								class="text-xs px-2.5 py-1 rounded-full border transition select-none cursor-pointer"
+								class="text-xs px-2 py-1 rounded-full border transition select-none cursor-pointer"
 								:class="frequencyChipClasses(f)"
+								:aria-pressed="store.frequencyFilters.includes(f)"
 								@click="store.toggleFrequencyFilter(f)"
 							>
 								{{ FREQUENCY_LABEL[f] }}
@@ -111,29 +113,6 @@
 					</div>
 				</div>
 			</template>
-
-			<!-- Action bar only matters when there's a table to act on.
-				Hidden during load / error / empty states — no point
-				showing 'Auto-fit columns' for a table that isn't
-				rendered. -->
-			<div
-				v-if="!store.loading && !store.error && store.filtered.length > 0"
-				class="flex justify-between items-center gap-3 flex-wrap text-sm text-(--ui-text-muted) tabular-nums mb-3"
-			>
-				<UButton
-					size="xs"
-					variant="soft"
-					color="neutral"
-					icon="i-lucide-table-columns-split"
-					title="Auto-size columns to their content"
-					@click="autoFitColumns"
-				>
-					Auto-fit columns
-				</UButton>
-				<div class="flex items-center gap-3 ml-auto">
-					<span v-if="hasAnyFilter" class="text-xs text-(--ui-text-muted)">{{ store.filtered.length }} of {{ store.templates.length }} shown</span>
-				</div>
-			</div>
 
 			<div v-if="store.loading" class="py-12 text-center text-sm text-(--ui-text-muted)">
 				Loading templates…
@@ -153,7 +132,6 @@
 
 			<ResizableDataTable
 				v-else
-				ref="tableRef"
 				:rows="rows"
 				state-key="recurring-invoices-table"
 				:row-actions="itemsFor"
@@ -161,16 +139,16 @@
 				:default-sort-order="1"
 				@row-click="(row) => router.push(`/recurring-invoices/${row.id}`)"
 			>
-				<Column field="template_name" header="Template" sortable>
+				<Column field="template_name" class="col-fill" header="Template" sortable>
 					<template #body="{ data }">
-						<div class="truncate font-medium">
+						<div :title="data.template_name || undefined" class="truncate font-medium">
 							{{ data.template_name }}
 						</div>
 					</template>
 				</Column>
-				<Column field="client_name" header="Client" sortable>
+				<Column field="client_name" class="col-fill" header="Client" sortable>
 					<template #body="{ data }">
-						<div class="truncate">
+						<div :title="data.client_name || undefined" class="truncate">
 							{{ data.client_name || "—" }}
 						</div>
 					</template>
@@ -190,7 +168,7 @@
 								? 'text-(--ui-warning) font-medium'
 								: 'text-(--ui-text-muted)'"
 						>
-							{{ data.next_issue_date }}
+							{{ formatDate(data.next_issue_date) }}
 						</div>
 					</template>
 				</Column>
@@ -241,6 +219,7 @@
 
 <script setup lang="ts">
 	import type { RecurringFrequency, RecurringInvoiceRow } from "~/stores/recurring_invoices";
+	import { formatDate } from "~/lib/format-date";
 	import { useClientsStore } from "~/stores/clients";
 	import { useRecurringInvoicesStore } from "~/stores/recurring_invoices";
 
@@ -330,9 +309,6 @@
 			};
 		});
 	});
-
-	const tableRef = ref<{ autoFit: () => void } | null>(null);
-	const autoFitColumns = () => tableRef.value?.autoFit();
 
 	const newOpen = ref(false);
 	const newTemplate = () => {

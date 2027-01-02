@@ -1,6 +1,6 @@
 <template>
 	<div class="select-none">
-		<header class="mb-6 flex items-end justify-between gap-4 flex-wrap">
+		<header class="mb-4 flex items-end justify-between gap-4 flex-wrap">
 			<div>
 				<h1 class="text-2xl font-semibold flex items-center gap-3">
 					Credit notes
@@ -27,7 +27,7 @@
 
 		<ListPageSkeleton v-if="isLoading" :chip-count="3" :column-count="5" />
 
-		<UCard v-else>
+		<UCard v-else class="list-card">
 			<template #header>
 				<!-- Filter strip — search + client filter + status chips.
 					No Advanced popover yet (credit notes don't have a
@@ -72,8 +72,9 @@
 							v-for="s in STATUSES"
 							:key="s"
 							type="button"
-							class="text-xs px-2.5 py-1 rounded-full border transition select-none cursor-pointer"
+							class="text-xs px-2 py-1 rounded-full border transition select-none cursor-pointer"
 							:class="statusChipClasses(s)"
+							:aria-pressed="store.statusFilters.includes(s)"
 							@click="store.toggleStatusFilter(s)"
 						>
 							{{ STATUS_LABEL[s] }}
@@ -81,28 +82,6 @@
 					</div>
 				</div>
 			</template>
-
-			<!-- Table action bar — Auto-fit on the left, filtered total on
-				the right. Same shape as the other list pages. -->
-			<div
-				v-if="!isLoading && table.total.value > 0"
-				class="flex justify-between items-center gap-3 flex-wrap text-sm text-(--ui-text-muted) tabular-nums mb-3"
-			>
-				<UButton
-					size="xs"
-					variant="soft"
-					color="neutral"
-					icon="i-lucide-table-columns-split"
-					title="Auto-size columns to their content"
-					@click="autoFitColumns"
-				>
-					Auto-fit columns
-				</UButton>
-				<div class="flex items-center gap-3 ml-auto">
-					<span class="text-xs text-(--ui-text-muted)">Showing {{ table.rows.value.length }} of {{ table.total.value }}</span>
-					<StatChip label="Total" :value="formatLKR(table.sumCents.value)" />
-				</div>
-			</div>
 
 			<div v-if="table.loading.value && table.rows.value.length === 0" class="py-12 text-center text-sm text-(--ui-text-muted)">
 				Loading credit notes…
@@ -119,9 +98,9 @@
 
 			<ResizableDataTable
 				v-else
-				ref="tableRef"
 				:rows="table.rows.value"
 				:total="table.total.value"
+				:first="table.first.value"
 				state-key="credit-notes-table"
 				default-sort-field="issue_date"
 				:default-sort-order="-1"
@@ -135,16 +114,16 @@
 						</div>
 					</template>
 				</Column>
-				<Column field="client_name" header="Client" sortable>
+				<Column field="client_name" class="col-fill" header="Client" sortable>
 					<template #body="{ data }">
-						<div class="truncate">
+						<div :title="data.client_name || undefined" class="truncate">
 							{{ data.client_name || "—" }}
 						</div>
 					</template>
 				</Column>
-				<Column field="project_title" header="Project" sortable>
+				<Column field="project_title" class="col-fill" header="Project" sortable>
 					<template #body="{ data }">
-						<div class="truncate text-(--ui-text-muted)">
+						<div :title="data.project_title || undefined" class="truncate text-(--ui-text-muted)">
 							{{ data.project_title || "—" }}
 						</div>
 					</template>
@@ -152,7 +131,7 @@
 				<Column field="issue_date" header="Issued" sortable>
 					<template #body="{ data }">
 						<div class="text-(--ui-text-muted) tabular-nums whitespace-nowrap">
-							{{ data.issue_date }}
+							{{ formatDate(data.issue_date) }}
 						</div>
 					</template>
 				</Column>
@@ -168,6 +147,9 @@
 						<StatusBadge :status="data.status" />
 					</template>
 				</Column>
+				<template #summary>
+					<StatChip label="Total" :value="formatLKR(table.sumCents.value)" :title="totalHint" />
+				</template>
 			</ResizableDataTable>
 		</UCard>
 
@@ -177,7 +159,8 @@
 
 <script setup lang="ts">
 	import type { CreditNoteRow, CreditNoteStatus } from "~/stores/credit_notes";
-	import { andClauses, eqClause, inClause, likeClause, makeSortResolver, rangeClause } from "~/lib/list-query";
+	import { formatDate } from "~/lib/format-date";
+	import { andClauses, eqClause, inClause, likeClause, liveTotalExpr, makeSortResolver, rangeClause } from "~/lib/list-query";
 	import { formatLKR } from "~/lib/money";
 	import { queryString } from "~/lib/route-query";
 	import { useClientsStore } from "~/stores/clients";
@@ -200,7 +183,7 @@
 				rangeClause("issue_date", store.issuedFrom, store.issuedTo),
 				likeClause(store.search, ["number", "project_title", "client_name"])
 			]),
-			sumExpr: "SUM(total_cents)"
+			sumExpr: liveTotalExpr("total_cents", "status", store.statusFilters)
 		}),
 		resolveSortColumn: makeSortResolver({
 			number: "number",
@@ -268,6 +251,8 @@
 			.map((c) => ({ label: c.name, value: c.id }))
 	]);
 
+	const totalHint = computed(() => store.statusFilters.length > 0 ? undefined : "Cancelled ones aren't counted");
+
 	const hasAnyFilter = computed(() =>
 		store.search.trim() !== ""
 		|| store.statusFilters.length > 0
@@ -281,9 +266,6 @@
 		store.clientFilter = "all";
 		store.clearDateFilters();
 	}
-
-	const tableRef = ref<{ autoFit: () => void } | null>(null);
-	const autoFitColumns = () => tableRef.value?.autoFit();
 
 	// New-modal plumbing. Same `?new=1[&issued=YYYY-MM-DD]` query
 	// pattern other list pages use so the dashboard / calendar can

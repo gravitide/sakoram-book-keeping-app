@@ -447,7 +447,7 @@
 					<Column field="issue_date" header="Date" sortable>
 						<template #body="{ data }">
 							<div class="text-(--ui-text-muted) tabular-nums whitespace-nowrap">
-								{{ data.issue_date }}
+								{{ formatDate(data.issue_date) }}
 							</div>
 						</template>
 					</Column>
@@ -489,7 +489,7 @@
 					<Column field="issue_date" header="Date" sortable>
 						<template #body="{ data }">
 							<div class="text-(--ui-text-muted) tabular-nums whitespace-nowrap">
-								{{ data.issue_date }}
+								{{ formatDate(data.issue_date) }}
 							</div>
 						</template>
 					</Column>
@@ -528,7 +528,7 @@
 					<Column field="issue_date" header="Date" sortable>
 						<template #body="{ data }">
 							<div class="text-(--ui-text-muted) tabular-nums whitespace-nowrap">
-								{{ data.issue_date }}
+								{{ formatDate(data.issue_date) }}
 							</div>
 						</template>
 					</Column>
@@ -567,7 +567,7 @@
 					<Column field="period_end" header="Period end" sortable>
 						<template #body="{ data }">
 							<div class="text-(--ui-text-muted) tabular-nums whitespace-nowrap">
-								{{ data.period_end }}
+								{{ formatDate(data.period_end) }}
 							</div>
 						</template>
 					</Column>
@@ -630,6 +630,7 @@
 // SUM query. See CLAUDE.md "DB-side pagination" deferred item.
 
 	import { useActiveCurrency } from "~/composables/useActiveCurrency";
+	import { formatDate } from "~/lib/format-date";
 	import { formatLKR } from "~/lib/money";
 	import { pnlTotals } from "~/lib/pnl";
 	import { buildPnlPdfPayload } from "~/lib/report-pdf";

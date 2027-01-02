@@ -537,8 +537,22 @@ textarea,
 	 * Trim both header + body cells to ~half height so we can fit more
 	 * rows on screen without horizontal scroll. Horizontal padding
 	 * stays comfortable so columns still feel separated. */
-	--p-datatable-header-cell-padding: 0.5rem 0.75rem;
-	--p-datatable-body-cell-padding: 0.5rem 0.75rem;
+	--p-datatable-header-cell-padding: 0.5rem;
+	--p-datatable-body-cell-padding: 0.5rem;
+
+	/* Row checkboxes: Aura ticks them in its own green. */
+	--p-checkbox-background: var(--ui-bg);
+	--p-checkbox-border-color: var(--ui-border-accented);
+	--p-checkbox-hover-border-color: var(--ui-primary);
+	--p-checkbox-focus-border-color: var(--ui-primary);
+	--p-checkbox-focus-ring-color: var(--ui-primary);
+	--p-checkbox-checked-background: var(--ui-primary);
+	--p-checkbox-checked-border-color: var(--ui-primary);
+	--p-checkbox-checked-focus-border-color: var(--ui-primary);
+	--p-checkbox-checked-hover-background: var(--ui-primary);
+	--p-checkbox-checked-hover-border-color: var(--ui-primary);
+	--p-checkbox-icon-checked-color: var(--ui-bg);
+	--p-checkbox-icon-checked-hover-color: var(--ui-bg);
 
 	--p-datatable-paginator-background: var(--ui-bg-muted);
 	--p-datatable-paginator-color: var(--ui-text);
@@ -641,6 +655,66 @@ textarea,
 }
 .p-datatable.p-datatable-gridlines .p-datatable-tbody > tr:last-child > td {
 	border-bottom-width: 0;
+}
+
+/* Keyboard focus on a row. Inset, because the table clips its edges. */
+.p-datatable .p-datatable-tbody > tr:focus-visible {
+	outline: 2px solid var(--ui-primary);
+	outline-offset: -2px;
+}
+
+/* Number columns are right-aligned through the Column's `textAlign` style; the
+ * header is a flex row, which ignores it, so its label sat at the other end
+ * from the figures under it. */
+.p-datatable .p-datatable-thead > tr > th[style*="text-align: right"] .p-datatable-column-header-content {
+	justify-content: flex-end;
+}
+
+/* Paginator strip: as low as its controls allow, so rows get the height. */
+.p-datatable .p-datatable-paginator-bottom .p-paginator {
+	padding: 0.25rem 0.75rem;
+	gap: 0.25rem 1rem;
+	--p-paginator-nav-button-width: 2rem;
+	--p-paginator-nav-button-height: 2rem;
+}
+
+/* ─── List pages (`<UCard class="list-card">`) ─────────────────────
+ * The table runs edge to edge in its card: the card is already the frame, and
+ * padding around the table cost a column's width and a row's height. */
+.list-card > [data-slot="header"] {
+	padding: 0.75rem 1rem;
+}
+.list-card > [data-slot="body"] {
+	padding: 0;
+}
+/* Line the first and last columns up with the filters above them. */
+.list-card .p-datatable tr > :first-child {
+	padding-inline-start: 1rem;
+}
+.list-card .p-datatable tr > :last-child {
+	padding-inline-end: 1rem;
+}
+.list-card .p-datatable {
+	border-start-start-radius: 0;
+	border-start-end-radius: 0;
+}
+
+/* Text columns (`<Column class="col-fill">`): names, subjects, references.
+ * They share the width that dates, amounts and status leave over and shorten
+ * with "…" — otherwise one long name pushes the amount and status off the
+ * right edge. `width: 0` stops the text asking for its full length;
+ * `min-width: 100%` then stretches it back to the column. */
+.p-datatable .p-datatable-tbody > tr > td.col-fill {
+	width: 30%;
+	min-width: 6rem;
+}
+/* The one to read first, when a list has three or more of them. */
+.p-datatable .p-datatable-tbody > tr > td.col-main {
+	width: 60%;
+}
+.p-datatable .p-datatable-tbody > tr > td.col-fill > * {
+	width: 0;
+	min-width: 100%;
 }
 
 /* Row-click navigation is intentionally scoped to the leading cell

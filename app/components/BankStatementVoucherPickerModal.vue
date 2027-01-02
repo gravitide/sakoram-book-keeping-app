@@ -3,7 +3,7 @@
 		<template #body>
 			<div class="space-y-3">
 				<p v-if="row" class="text-sm text-(--ui-text-muted)">
-					Linking statement row from <strong>{{ row.statement_date }}</strong>,
+					Linking statement row from <strong>{{ formatDate(row.statement_date) }}</strong>,
 					amount <strong class="tabular-nums" :class="row.amount_cents > 0 ? 'text-(--ui-success)' : 'text-(--ui-error)'">
 						{{ row.amount_cents > 0 ? "+" : "−" }}{{ formatLKR(Math.abs(row.amount_cents)) }}
 					</strong>.
@@ -28,7 +28,7 @@
 							</div>
 						</div>
 						<div class="text-(--ui-text-muted) text-xs whitespace-nowrap">
-							{{ v.voucher_date }}
+							{{ formatDate(v.voucher_date) }}
 						</div>
 						<div class="tabular-nums font-medium" :class="v.voucher_type === 'receipt' ? 'text-(--ui-success)' : 'text-(--ui-error)'">
 							{{ v.voucher_type === "receipt" ? "+" : "−" }}{{ formatLKR(v.amount_cents) }}
@@ -51,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+	import { formatDate } from "~/lib/format-date";
 	import { formatLKR } from "~/lib/money";
 	import { useBankStatementsStore } from "~/stores/bank_statements";
 	import { useVouchersStore } from "~/stores/vouchers";

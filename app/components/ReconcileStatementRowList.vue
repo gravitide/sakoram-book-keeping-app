@@ -18,7 +18,7 @@
 			>
 				<!-- Date -->
 				<div class="text-sm tabular-nums">
-					{{ row.statement_date }}
+					{{ formatDate(row.statement_date) }}
 				</div>
 
 				<!-- Description + reference -->
@@ -92,6 +92,7 @@
 <script setup lang="ts">
 	import type { MatchCandidate } from "~/lib/reconcile-match";
 	import type { BankStatementRowRow } from "~/stores/bank_statements";
+	import { formatDate } from "~/lib/format-date";
 	import { formatLKR } from "~/lib/money";
 	import { useVouchersStore } from "~/stores/vouchers";
 

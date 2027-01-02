@@ -119,7 +119,7 @@
 							{{ imp.filename || "(no filename)" }}
 						</div>
 						<div class="text-xs text-(--ui-text-muted)">
-							{{ imp.row_count }} row{{ imp.row_count === 1 ? '' : 's' }} · {{ imp.imported_at.split(' ')[0] }}
+							{{ imp.row_count }} row{{ imp.row_count === 1 ? '' : 's' }} · {{ formatDate(imp.imported_at.split(' ')[0]) }}
 						</div>
 					</div>
 					<UButton
@@ -143,23 +143,12 @@
 					<div class="app-chrome font-medium">
 						Unreconciled vouchers ({{ unreconciledVouchers.length }})
 					</div>
-					<UButton
-						size="xs"
-						variant="soft"
-						color="neutral"
-						icon="i-lucide-table-columns-split"
-						title="Auto-size columns to their content"
-						@click="autoFitUnreconciledColumns"
-					>
-						Auto-fit columns
-					</UButton>
 				</div>
 			</template>
 			<div class="text-xs text-(--ui-text-muted) mb-3">
 				Vouchers on this bank that aren't on the imported statement. Could be a missing entry or a bounced transaction.
 			</div>
 			<ResizableDataTable
-				ref="unreconciledTableRef"
 				:rows="unreconciledVouchers"
 				state-key="reconcile-unreconciled-vouchers-table"
 				default-sort-field="voucher_date"
@@ -189,27 +178,27 @@
 				<Column field="voucher_date" header="Date" sortable>
 					<template #body="{ data }">
 						<div class="truncate text-(--ui-text-muted) tabular-nums">
-							{{ data.voucher_date }}
+							{{ formatDate(data.voucher_date) }}
 						</div>
 					</template>
 				</Column>
-				<Column field="party_name" header="Party" sortable>
+				<Column field="party_name" class="col-fill" header="Party" sortable>
 					<template #body="{ data }">
-						<div class="truncate">
+						<div :title="data.party_name || undefined" class="truncate">
 							{{ data.party_name }}
 						</div>
 					</template>
 				</Column>
-				<Column field="reference" header="Reference" sortable>
+				<Column field="reference" class="col-fill" header="Reference" sortable>
 					<template #body="{ data }">
-						<div class="truncate text-(--ui-text-muted)">
+						<div :title="data.reference || undefined" class="truncate text-(--ui-text-muted)">
 							{{ data.reference || "—" }}
 						</div>
 					</template>
 				</Column>
-				<Column field="description" header="Description" sortable>
+				<Column field="description" class="col-fill" header="Description" sortable>
 					<template #body="{ data }">
-						<div class="truncate text-(--ui-text-muted)">
+						<div :title="data.description || undefined" class="truncate text-(--ui-text-muted)">
 							{{ data.description || "—" }}
 						</div>
 					</template>
@@ -254,6 +243,7 @@
 
 <script setup lang="ts">
 	import type { MatchCandidate } from "~/lib/reconcile-match";
+	import { formatDate } from "~/lib/format-date";
 	import { formatLKR } from "~/lib/money";
 	import { useBankStatementsStore } from "~/stores/bank_statements";
 	import { useBusinessBanksStore } from "~/stores/business_banks";
@@ -266,12 +256,6 @@
 	const store = useBankStatementsStore();
 	const toast = useToast();
 	const router = useRouter();
-
-	// Auto-fit hook for the unreconciled-vouchers ResizableDataTable —
-	// same shape every list page exposes (tableRef.autoFit()) so the
-	// "Auto-fit columns" button has the standard behaviour.
-	const unreconciledTableRef = ref<{ autoFit: () => void } | null>(null);
-	const autoFitUnreconciledColumns = () => unreconciledTableRef.value?.autoFit();
 
 	await Promise.all([
 		banks.ensureLoaded(),

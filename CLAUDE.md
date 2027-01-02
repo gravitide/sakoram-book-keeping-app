@@ -557,7 +557,6 @@ Shipped work is in git history; how each feature works is in
 - **Credit-note PDF template** (credit notes have no PDF yet).
 - **Reordering lines in `PayslipLineEditor`** (`DocumentLineEditor` already
   has it).
-- **Localised dates in list tables** (they show raw ISO dates today).
 - **A softer import schema-version gate** (per-version restore adapters).
 - **More payroll features**: cumulative/YTD APIT, lump-sum tables, per-line
   PAYE-exempt flags, and per-tenant default payslip lines.

@@ -58,7 +58,7 @@ sakoram_app/
 │  ├─ components/
 │  │  ├─ TitleBar.vue                 ← custom titlebar — Windows: full chrome (sidebar toggle + back + drag region + min/max/close). macOS: 78px reservation for OS traffic lights + sidebar toggle + back; OS owns close/min/max. Pixel-pinned sizing so zoom doesn't scale it.
 │  │  ├─ BreakpointBadge.vue          ← opt-in floating chip at bottom-right showing current Tailwind breakpoint + viewport width. Gated on `useUiState().showBreakpointBadge` (Settings → Developer), NOT `import.meta.dev` — so it can be switched on in an installed build and is off by default in dev too
-│  │  ├─ ResizableDataTable.vue       ← shared wrapper around PrimeVue DataTable: drag-pan, sort/page state in localStorage, auto-fit columns, "Fit" page-size that adapts to viewport, right-click row context menu, multi-select checkbox column
+│  │  ├─ ResizableDataTable.vue       ← shared wrapper around PrimeVue DataTable: drag-pan, sort/page state in localStorage, auto-fit columns, "Fit" page-size measured from the real table, keyboard access to rows, right-click row context menu, multi-select checkbox column, `#summary` slot for totals in the bottom bar
 │  │  ├─ ClientPicker.vue             ← UPopover with search
 │  │  ├─ VendorPicker.vue             ← clone of ClientPicker, used by bill creation
 │  │  ├─ EmployeePicker.vue           ← clone of VendorPicker, used by payslip creation

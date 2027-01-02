@@ -1,11 +1,11 @@
 <template>
 	<!-- Content-shaped skeleton for every list page (quotes / invoices /
 		bills / vouchers / payslips). Mirrors the real layout: filter
-		strip with search + chips, action bar with stat chip, table
-		header row, body rows. animate-pulse runs on the root so all
+		strip with search + chips, table header row, body rows, bottom
+		bar with the totals. animate-pulse runs on the root so all
 		placeholders breathe in sync. Used by `usePageLoading` callers
 		via a `v-if="isLoading"` swap above the real card. -->
-	<UCard class="animate-pulse">
+	<UCard class="list-card animate-pulse">
 		<template #header>
 			<div class="space-y-3">
 				<!-- Row 1: search input + FK picker + advanced popover trigger. -->
@@ -27,18 +27,11 @@
 			</div>
 		</template>
 
-		<!-- Table action bar: Auto-fit columns button + filtered-rows
-			summary StatChip. -->
-		<div class="flex justify-between items-center mb-3">
-			<div class="h-7 w-32 rounded-md bg-(--ui-bg-muted)" />
-			<div class="h-6 w-48 rounded-md bg-(--ui-bg-muted)" />
-		</div>
-
 		<!-- Table header row + body rows. The grid uses `columnCount`
 			cells (each list can pass its own column count for a closer
 			match). Default 6 covers most list pages without tweaking. -->
 		<div
-			class="grid gap-3 pb-3 border-b border-(--ui-border)"
+			class="grid gap-3 px-4 py-3 border-b border-(--ui-border)"
 			:style="{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }"
 		>
 			<div
@@ -50,7 +43,7 @@
 		<div
 			v-for="r in rowCount"
 			:key="`tr-skel-${r}`"
-			class="grid gap-3 py-3 border-b border-(--ui-border)/40 last:border-0"
+			class="grid gap-3 px-4 py-3 border-b border-(--ui-border)/40 last:border-0"
 			:style="{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }"
 		>
 			<div
@@ -59,6 +52,12 @@
 				class="h-3 rounded bg-(--ui-bg-muted)"
 				:class="(r + c) % 2 === 0 ? 'opacity-90' : 'opacity-60'"
 			/>
+		</div>
+
+		<!-- Bottom bar: page buttons, then the totals. -->
+		<div class="flex justify-between items-center px-4 py-2">
+			<div class="h-6 w-40 rounded-md bg-(--ui-bg-muted)" />
+			<div class="h-6 w-48 rounded-md bg-(--ui-bg-muted)" />
 		</div>
 	</UCard>
 </template>

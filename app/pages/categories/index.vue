@@ -2,7 +2,7 @@
 	<div class="select-none">
 		<!-- select-none on the page root: this list is for managing
 			categories, not copying cell text out of the table. -->
-		<header class="mb-6 flex items-end justify-between gap-4 flex-wrap">
+		<header class="mb-4 flex items-end justify-between gap-4 flex-wrap">
 			<div>
 				<h1 class="text-2xl font-semibold">
 					Bill categories
@@ -16,7 +16,7 @@
 			</UButton>
 		</header>
 
-		<UCard>
+		<UCard class="list-card">
 			<template #header>
 				<div class="flex items-center justify-between gap-4 flex-wrap">
 					<UInput
@@ -27,16 +27,6 @@
 					/>
 					<div class="flex items-center gap-3">
 						<UCheckbox v-model="store.showArchived" label="Show archived" />
-						<UButton
-							size="md"
-							variant="soft"
-							color="neutral"
-							icon="i-lucide-table-columns-split"
-							title="Auto-size columns to their content"
-							@click="autoFitColumns"
-						>
-							Auto-fit columns
-						</UButton>
 					</div>
 				</div>
 			</template>
@@ -56,9 +46,9 @@
 
 			<ResizableDataTable
 				v-else
-				ref="tableRef"
 				:rows="table.rows.value"
 				:total="table.total.value"
+				:first="table.first.value"
 				state-key="categories-table"
 				:row-actions="itemsFor"
 				default-sort-field="name"
@@ -66,9 +56,9 @@
 				@request="table.onRequest"
 				@row-click="openEdit"
 			>
-				<Column field="name" header="Name" sortable>
+				<Column field="name" class="col-fill" header="Name" sortable>
 					<template #body="{ data }">
-						<div class="truncate font-medium inline-flex items-center gap-2">
+						<div :title="data.name || undefined" class="truncate font-medium inline-flex items-center gap-2">
 							<span
 								class="inline-flex size-6 rounded items-center justify-center text-white shrink-0"
 								:style="{ backgroundColor: themeHex(data.color) }"
@@ -181,9 +171,6 @@
 	onMounted(refreshCounts);
 
 	const hasFilter = computed(() => store.search.trim() !== "" || store.showArchived);
-
-	const tableRef = ref<{ autoFit: () => void } | null>(null);
-	const autoFitColumns = () => tableRef.value?.autoFit();
 
 	const modalOpen = ref(false);
 	const editingRow = ref<BillCategoryRow | null>(null);

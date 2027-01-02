@@ -2,7 +2,7 @@
 	<div class="select-none">
 		<!-- select-none on the page root: this list is for navigating to
 			bills, not copying cell text out of the table. -->
-		<header class="mb-6 flex items-end justify-between gap-4 flex-wrap">
+		<header class="mb-4 flex items-end justify-between gap-4 flex-wrap">
 			<div>
 				<h1 class="text-2xl font-semibold flex items-center gap-3">
 					Bills
@@ -32,7 +32,7 @@
 			usePageLoading + ListPageSkeleton for the timing rationale. -->
 		<ListPageSkeleton v-if="isLoading" :chip-count="5" :column-count="7" />
 
-		<UCard v-else>
+		<UCard v-else class="list-card">
 			<template #header>
 				<!-- Filter strip — chips + Advanced popover, matches the
 					quotes/invoices pattern. Vendor and category live in
@@ -136,19 +136,18 @@
 						</UButton>
 					</div>
 
-					<!-- Status + issued-date chip rows. Stack at sm, sit
-						side-by-side from md+. items-start keeps each
-						column flush with the top of the row when one
-						wraps to two lines. -->
-					<div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 items-start">
+					<!-- Status + issued-date chips: one line when both groups fit, otherwise
+						the dates wrap below. -->
+					<div class="flex flex-wrap justify-between gap-x-6 gap-y-2">
 						<div class="flex items-center gap-1.5 flex-wrap">
 							<UIcon name="i-lucide-flag" class="size-3.5 text-(--ui-text-muted) shrink-0 mr-1" />
 							<button
 								v-for="s in BILL_STATUSES"
 								:key="s"
 								type="button"
-								class="text-xs px-2.5 py-1 rounded-full border transition select-none cursor-pointer"
+								class="text-xs px-2 py-1 rounded-full border transition select-none cursor-pointer"
 								:class="statusChipClasses(s)"
+								:aria-pressed="store.statusFilters.includes(s)"
 								@click="store.toggleStatusFilter(s)"
 							>
 								{{ STATUS_LABEL[s] }}
@@ -162,8 +161,9 @@
 								v-for="p in DATE_PRESETS"
 								:key="p.key"
 								type="button"
-								class="text-xs px-2.5 py-1 rounded-full border transition select-none cursor-pointer"
+								class="text-xs px-2 py-1 rounded-full border transition select-none cursor-pointer"
 								:class="datePresetClasses(p.key)"
+								:aria-pressed="isDatePresetActive(p.key)"
 								@click="toggleDatePreset(p.key)"
 							>
 								{{ p.label }}
@@ -172,28 +172,6 @@
 					</div>
 				</div>
 			</template>
-
-			<!-- Table action bar + filtered-rows summary; Auto-fit on
-				the left, totals on the right. -->
-			<div
-				v-if="!isLoading && table.total.value > 0"
-				class="flex justify-between items-center gap-3 flex-wrap text-sm text-(--ui-text-muted) tabular-nums mb-3"
-			>
-				<UButton
-					size="xs"
-					variant="soft"
-					color="neutral"
-					icon="i-lucide-table-columns-split"
-					title="Auto-size columns to their content"
-					@click="autoFitColumns"
-				>
-					Auto-fit columns
-				</UButton>
-				<div class="flex items-center gap-3 ml-auto">
-					<span class="text-xs text-(--ui-text-muted)">Showing {{ table.rows.value.length }} of {{ table.total.value }}</span>
-					<StatChip label="Total" :value="formatLKR(table.sumCents.value)" />
-				</div>
-			</div>
 
 			<div v-if="table.loading.value && table.rows.value.length === 0" class="py-12 text-center text-sm text-(--ui-text-muted)">
 				Loading bills…
@@ -212,7 +190,7 @@
 				row is ticked. Surfaces a count + Clear + Generate PDFs. -->
 			<div
 				v-if="selectedRows.length > 0 && !isLoading"
-				class="mb-3 flex items-center justify-between gap-3 px-3 py-2 rounded-md border border-(--ui-primary)/30 bg-(--ui-primary)/10 text-sm"
+				class="m-3 flex items-center justify-between gap-3 px-3 py-2 rounded-md border border-(--ui-primary)/30 bg-(--ui-primary)/10 text-sm"
 			>
 				<div>
 					<span class="font-medium">{{ selectedRows.length }} selected</span>
@@ -240,10 +218,10 @@
 
 			<ResizableDataTable
 				v-if="table.total.value > 0"
-				ref="tableRef"
 				v-model:selection="selectedRows"
 				:rows="table.rows.value"
 				:total="table.total.value"
+				:first="table.first.value"
 				state-key="bills-table"
 				:row-actions="itemsFor"
 				default-sort-field="issue_date"
@@ -259,21 +237,21 @@
 						</div>
 					</template>
 				</Column>
-				<Column field="vendor_name" header="Vendor" sortable>
+				<Column field="vendor_name" class="col-fill col-main" header="Vendor" sortable>
 					<template #body="{ data }">
-						<div class="truncate">
+						<div :title="data.vendor_name || undefined" class="truncate">
 							{{ data.vendor_name || "(no vendor)" }}
 						</div>
 					</template>
 				</Column>
-				<Column field="vendor_invoice_number" header="Their #" sortable>
+				<Column field="vendor_invoice_number" class="col-fill" header="Their #" sortable>
 					<template #body="{ data }">
-						<div class="truncate text-(--ui-text-muted) tabular-nums">
+						<div :title="data.vendor_invoice_number || undefined" class="truncate text-(--ui-text-muted) tabular-nums">
 							{{ data.vendor_invoice_number || "—" }}
 						</div>
 					</template>
 				</Column>
-				<Column field="category_name" header="Category" sortable>
+				<Column field="category_name" class="col-fill" header="Category" sortable>
 					<template #body="{ data }">
 						<div class="truncate">
 							<span v-if="data.category_name" class="inline-flex items-center gap-1.5">
@@ -292,7 +270,7 @@
 				<Column field="issue_date" header="Issued" sortable>
 					<template #body="{ data }">
 						<div class="truncate text-(--ui-text-muted) tabular-nums">
-							{{ data.issue_date }}
+							{{ formatDate(data.issue_date) }}
 						</div>
 					</template>
 				</Column>
@@ -304,7 +282,7 @@
 								? 'text-(--ui-error) font-medium'
 								: 'text-(--ui-text-muted)'"
 						>
-							{{ data.due_date }}
+							{{ formatDate(data.due_date) }}
 						</div>
 					</template>
 				</Column>
@@ -328,7 +306,7 @@
 				>
 					<template #body="{ data }">
 						<div class="truncate text-right tabular-nums">
-							<span v-if="data._balance === 0" class="text-(--ui-text-muted)">—</span>
+							<span v-if="data._balance === 0 || data._status === 'cancelled'" class="text-(--ui-text-muted)">—</span>
 							<span v-else>{{ formatLKR(data._balance) }}</span>
 						</div>
 					</template>
@@ -338,6 +316,9 @@
 						<StatusBadge :status="data._status" />
 					</template>
 				</Column>
+				<template #summary>
+					<StatChip label="Total" :value="formatLKR(table.sumCents.value)" :title="totalHint" />
+				</template>
 			</ResizableDataTable>
 		</UCard>
 
@@ -431,7 +412,8 @@
 	import { buildBillPdfPayload } from "~/lib/bill-pdf";
 	import { todayISO } from "~/lib/calendar-events";
 	import { billDerivedFrom } from "~/lib/derived-status";
-	import { andClauses, eqClause, inClause, likeClause, makeSortResolver, rangeClause } from "~/lib/list-query";
+	import { formatDate } from "~/lib/format-date";
+	import { andClauses, eqClause, inClause, likeClause, liveTotalExpr, makeSortResolver, rangeClause } from "~/lib/list-query";
 	import { formatLKR } from "~/lib/money";
 	import { resolveProtectPassword } from "~/lib/pdf";
 	import { queryString } from "~/lib/route-query";
@@ -469,7 +451,7 @@
 				rangeClause("due_date", store.dueFrom, store.dueTo),
 				likeClause(store.search, ["number", "vendor_name", "vendor_invoice_number", "category_name"])
 			]),
-			sumExpr: "SUM(total_cents)"
+			sumExpr: liveTotalExpr("total_cents", "_status", store.statusFilters)
 		}),
 		resolveSortColumn: makeSortResolver({
 			number: "number",
@@ -479,7 +461,8 @@
 			issue_date: "issue_date",
 			due_date: "due_date",
 			total_cents: "total_cents",
-			_balance: "_balance",
+			// A cancelled row shows no balance, so it sorts as one.
+			_balance: "CASE WHEN _status = 'cancelled' THEN 0 ELSE _balance END",
 			_status: "_status"
 		}),
 		defaultOrderBy: "datetime(created_at) DESC",
@@ -515,9 +498,6 @@
 		]);
 		await refreshStats();
 	}));
-
-	const tableRef = ref<{ autoFit: () => void } | null>(null);
-	const autoFitColumns = () => tableRef.value?.autoFit();
 
 	// Drives <NewBillModal>; the New button opens it. Auto-opens when
 	// the route carries ?new=1 (dashboard New > Bill shortcut or
@@ -580,6 +560,8 @@
 				colorHex: themeHex(c.color)
 			}))
 	]);
+
+	const totalHint = computed(() => store.statusFilters.length > 0 ? undefined : "Cancelled ones aren't counted");
 
 	const hasAnyFilter = computed(() =>
 		store.search.trim() !== ""

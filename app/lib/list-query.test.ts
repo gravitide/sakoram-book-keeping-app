@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { andClauses, eqClause, inClause, likeClause, makeSortResolver, rangeClause } from "./list-query";
+import { andClauses, eqClause, inClause, likeClause, liveTotalExpr, makeSortResolver, rangeClause } from "./list-query";
 
 describe("likeClause", () => {
 	it("returns an empty fragment for blank search", () => {
@@ -88,5 +88,17 @@ describe("makeSortResolver", () => {
 		expect(r("total_cents")).toBe("total_cents");
 		expect(r("nope")).toBeNull();
 		expect(r(null)).toBeNull();
+	});
+});
+
+describe("liveTotalExpr", () => {
+	it("leaves cancelled documents out of the list total", () => {
+		expect(liveTotalExpr("total_cents", "_status", []))
+			.toBe("SUM(CASE WHEN _status = 'cancelled' THEN 0 ELSE total_cents END)");
+	});
+
+	it("adds up exactly what was asked for once a status is picked", () => {
+		expect(liveTotalExpr("total_cents", "_status", ["cancelled"])).toBe("SUM(total_cents)");
+		expect(liveTotalExpr("net_cents", "_status", ["paid", "cancelled"])).toBe("SUM(net_cents)");
 	});
 });

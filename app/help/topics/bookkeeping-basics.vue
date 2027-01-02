@@ -242,6 +242,19 @@
 				The biggest mistake small businesses make isn't bad bookkeeping — it's <em>inconsistent</em> bookkeeping. Recording every invoice the day you send it is easy; "I'll catch up at year-end" is how three years of accounting hell starts. Sakoram is built so the daily input is fast (the modals are 3-field, the line editor is keyboard-friendly); the dividend is that month-end reports require zero clean-up.
 			</HelpCallout>
 		</HelpSection>
+
+		<HelpSection title="Moving through lists with the keyboard" icon="i-lucide-keyboard">
+			<p>
+				Every list (invoices, bills, vouchers, clients and the rest) works without the mouse. Press <kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">Tab</kbd> until a row is outlined, then:
+			</p>
+			<ul class="list-disc pl-5 space-y-1.5">
+				<li><kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">↑</kbd> <kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">↓</kbd> move between rows. <kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">Home</kbd> and <kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">End</kbd> jump to the first and last.</li>
+				<li><kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">Enter</kbd> opens the row. Going back returns you to the same row.</li>
+				<li><kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">Page Down</kbd> and <kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">Page Up</kbd> turn the page.</li>
+				<li><kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">Shift</kbd> + <kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">F10</kbd>, or the <kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">Menu</kbd> key, shows the same actions as a right-click.</li>
+				<li><kbd class="rounded border border-(--ui-border-accented) px-1.5 py-0.5 text-xs font-medium text-(--ui-text)">Space</kbd> ticks the row on lists with checkboxes.</li>
+			</ul>
+		</HelpSection>
 	</div>
 </template>
 

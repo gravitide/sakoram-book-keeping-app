@@ -354,7 +354,7 @@
 					<Column field="voucher_date" header="Date" sortable>
 						<template #body="{ data }">
 							<div class="text-(--ui-text-muted) tabular-nums whitespace-nowrap">
-								{{ data.voucher_date }}
+								{{ formatDate(data.voucher_date) }}
 							</div>
 						</template>
 					</Column>
@@ -400,7 +400,7 @@
 					<Column field="voucher_date" header="Date" sortable>
 						<template #body="{ data }">
 							<div class="text-(--ui-text-muted) tabular-nums whitespace-nowrap">
-								{{ data.voucher_date }}
+								{{ formatDate(data.voucher_date) }}
 							</div>
 						</template>
 					</Column>
@@ -461,6 +461,7 @@
 
 	import type { VoucherRow } from "~/stores/vouchers";
 	import { useActiveCurrency } from "~/composables/useActiveCurrency";
+	import { formatDate } from "~/lib/format-date";
 	import { formatLKR } from "~/lib/money";
 	import { buildCashFlowPdfPayload } from "~/lib/report-pdf";
 	import { useSettingsStore } from "~/stores/settings";

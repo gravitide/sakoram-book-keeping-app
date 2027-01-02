@@ -299,7 +299,7 @@
 					<Column field="issue_date" header="Date" sortable>
 						<template #body="{ data }">
 							<div class="text-(--ui-text-muted) tabular-nums whitespace-nowrap">
-								{{ data.issue_date }}
+								{{ formatDate(data.issue_date) }}
 							</div>
 						</template>
 					</Column>
@@ -344,6 +344,7 @@
 
 	import type { BillRow } from "~/stores/bills";
 	import { useActiveCurrency } from "~/composables/useActiveCurrency";
+	import { formatDate } from "~/lib/format-date";
 	import { formatLKR } from "~/lib/money";
 	import { buildExpensesByVendorPdfPayload } from "~/lib/report-pdf";
 	import { useBillsStore } from "~/stores/bills";
