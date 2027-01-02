@@ -262,9 +262,7 @@
 					</div>
 				</template>
 				<PnlMonthlyChart
-					:invoices="filtered.invoices"
-					:bills="filtered.bills"
-					:payslips="filtered.payslips"
+					:rows="filtered"
 					:date-from="dateFrom"
 					:date-to="dateTo"
 				/>
@@ -633,6 +631,7 @@
 
 	import { useActiveCurrency } from "~/composables/useActiveCurrency";
 	import { formatLKR } from "~/lib/money";
+	import { pnlTotals } from "~/lib/pnl";
 	import { buildPnlPdfPayload } from "~/lib/report-pdf";
 	import { useBillsStore } from "~/stores/bills";
 	import { useCreditNotesStore } from "~/stores/credit_notes";
@@ -807,41 +806,13 @@
 		return { invoices, bills, payslips, creditNotes };
 	});
 
-	const totals = computed(() => {
-		// Income is net of credit notes: a credit reverses revenue already
-		// recognised. subtotal_cents on both sides — VAT is a pass-through,
-		// not revenue, matching how invoice income is counted here.
-		const grossIncome = filtered.value.invoices.reduce((s, r) => s + r.subtotal_cents, 0);
-		const creditNotes = filtered.value.creditNotes.reduce((s, r) => s + r.subtotal_cents, 0);
-		const income = grossIncome - creditNotes;
-		const bills = filtered.value.bills.reduce((s, r) => s + r.subtotal_cents, 0);
-		// Payroll expense is the employer's TOTAL cost, not the gross on the
-		// payslip: employer EPF (12%) and ETF (3%) are real expenses that
-		// never appear in earnings_cents. app/lib/payslip-pdf.ts has always
-		// printed this figure on the payslip itself — the reports were the
-		// ones disagreeing.
-		const payrollGross = filtered.value.payslips.reduce((s, r) => s + r.earnings_cents, 0);
-		const employerContrib = filtered.value.payslips.reduce(
-			(s, r) => s + r.epf_employer_cents + r.etf_cents,
-			0
-		);
-		const payroll = payrollGross + employerContrib;
-		const expenses = bills + payroll;
-		return {
-			grossIncome,
-			creditNotes,
-			income,
-			bills,
-			payrollGross,
-			employerContrib,
-			payroll,
-			expenses,
-			net: income - expenses,
-			invoiceCount: filtered.value.invoices.length,
-			billCount: filtered.value.bills.length,
-			payslipCount: filtered.value.payslips.length
-		};
-	});
+	// Shared with the chart (app/lib/pnl.ts), so the two always agree.
+	const totals = computed(() => ({
+		...pnlTotals(filtered.value),
+		invoiceCount: filtered.value.invoices.length,
+		billCount: filtered.value.bills.length,
+		payslipCount: filtered.value.payslips.length
+	}));
 
 	// Margin sub-label on the Net tile. Hidden when there's no income
 	// — "Loss of Rs X · −∞% margin" is not useful. Two decimal places

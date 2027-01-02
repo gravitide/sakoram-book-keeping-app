@@ -137,6 +137,7 @@ sakoram_app/
 │  │  ├─ voucher-pdf.ts               ← shared builder for the one-page voucher.typ template + resolveVoucherRelatedLabel helper for the linked-doc tag
 │  │  ├─ payslip-pdf.ts               ← shared payload builder used by both payslip detail page and list-row Generate-PDF action
 │  │  ├─ payroll-cycle.ts             ← resolvePayrollCycle + nextPayrollCycle: turn (year, month, settings) → ISO dates with clamping (31 = last day of month)
+│  │  ├─ pnl.ts                       ← P&L arithmetic (totals, per-month figures, the chart's month span), shared by the report page and PnlMonthlyChart so tiles and chart can't disagree
 │  │  ├─ report-pdf.ts                ← PDF payload builders for every report page (P&L / VAT / aged receivables + payables / cash flow / sales-by-client / expenses-by-vendor / payroll register). All consumed by `export_report_pdf` against `src-tauri/templates/report.typ`.
 │  │  ├─ statement-pdf.ts             ← customer statement PDF payload builder — point-in-time snapshot of one client's outstanding invoices with aging buckets. Fed to `export_statement_pdf` against `src-tauri/templates/statement.typ`. Ad-hoc, never archived.
 │  │  ├─ dashboard-data.ts            ← SQL-side aggregates for the dashboard KPI tiles + charts. Pushes reduction into SQLite so first paint doesn't wait on ~3400 rows of snapshot JSON across the IPC bridge.

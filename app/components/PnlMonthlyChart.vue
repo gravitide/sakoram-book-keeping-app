@@ -113,6 +113,7 @@
 						<!-- X-axis labels. Year only on the first month or
 							at year boundaries so the axis stays tidy. -->
 						<text
+							v-if="m.showMonth"
 							:x="m.colX + colWidth / 2"
 							:y="SVG_HEIGHT - 14"
 							text-anchor="middle"
@@ -220,7 +221,10 @@
 				</div>
 				<div class="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 tabular-nums">
 					<span class="text-(--ui-text-muted)">Income</span>
-					<span class="text-(--ui-success) text-right">+{{ formatLKR(months[hover]!.incomeCents) }}</span>
+					<span
+						class="text-right"
+						:class="months[hover]!.incomeCents >= 0 ? 'text-(--ui-success)' : 'text-(--ui-error)'"
+					>{{ months[hover]!.incomeCents >= 0 ? "+" : "−" }}{{ formatLKR(Math.abs(months[hover]!.incomeCents)) }}</span>
 					<span class="text-(--ui-text-muted)">Expense</span>
 					<span class="text-(--ui-error) text-right">−{{ formatLKR(months[hover]!.expenseCents) }}</span>
 					<span class="text-(--ui-text-muted) border-t border-(--ui-border)/50 pt-0.5 mt-0.5">Net</span>
@@ -241,27 +245,22 @@
 //
 // Twin grouped bars per month (income green, expense red) with a net
 // trend line overlay tying the months together. Accrual basis — the
-// caller passes the same row sets the P&L page already filters, so
-// the chart and the breakdown table line up to the rupee.
+// caller passes the same row sets the P&L page already filters, and
+// app/lib/pnl.ts does the arithmetic for both, so the chart and the
+// breakdown table line up to the rupee.
 //
 // Hand-rolled SVG (no Chart.js / D3), same approach as the dashboard
 // charts. Responsive via viewBox; internal coords are stable so bar
 // math doesn't break on resize.
 
+	import type { PnlRows } from "~/lib/pnl";
 	import { formatLKR } from "~/lib/money";
-
-	interface IncomeRow { issue_date: string, subtotal_cents: number }
-	interface ExpenseRow { issue_date: string, subtotal_cents: number }
-	interface PayrollRow { period_end: string, earnings_cents: number }
+	import { pnlByMonth, pnlMonthSpan } from "~/lib/pnl";
 
 	const props = defineProps<{
-		invoices: IncomeRow[]
-		bills: ExpenseRow[]
-		payslips: PayrollRow[]
-		/// Inclusive ISO bounds defining the visible range. When either
-		/// bound is blank the chart falls back to the last 12 months
-		/// ending at the current month so the page never renders an
-		/// empty axis.
+		rows: PnlRows
+		/// Inclusive ISO bounds defining the visible range. A blank bound
+		/// stretches to the documents — see pnlMonthSpan.
 		dateFrom: string
 		dateTo: string
 	}>();
@@ -285,6 +284,10 @@
 	const LABEL_HEIGHT = 30;
 	const PADDING_BOTTOM = LOSS_HEIGHT + LABEL_HEIGHT;
 
+	// Bars thin out on long ranges ("All time" over several years) so
+	// neighbouring months never overlap.
+	const barWidthFor = (cw: number) => Math.min(14, Math.max(cw * 0.32, Math.min(6, cw * 0.4)));
+
 	const monthKey = (d: Date) =>
 		`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 	const monthShort = (d: Date) =>
@@ -292,41 +295,18 @@
 	const monthFull = (d: Date) =>
 		d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 
-	// Resolve the visible month list. If the parent passed both
-	// bounds, walk from dateFrom's month to dateTo's month; otherwise
-	// fall back to a rolling 12-month window ending now.
+	// The visible months, as the first day of the first and last one.
 	const monthRange = computed<{ start: Date, end: Date }>(() => {
-		if (props.dateFrom && props.dateTo) {
-			const [fy, fm] = props.dateFrom.split("-").map(Number);
-			const [ty, tm] = props.dateTo.split("-").map(Number);
-			if (fy && fm && ty && tm) {
-				return {
-					start: new Date(fy, fm - 1, 1),
-					end: new Date(ty, tm - 1, 1)
-				};
-			}
-		}
-		const today = new Date();
-		return {
-			start: new Date(today.getFullYear(), today.getMonth() - 11, 1),
-			end: new Date(today.getFullYear(), today.getMonth(), 1)
+		const firstDay = (month: string): Date => {
+			const [y, m] = month.split("-").map(Number);
+			return new Date(y!, m! - 1, 1);
 		};
+		const { start, end } = pnlMonthSpan(props.rows, props.dateFrom, props.dateTo, new Date());
+		return { start: firstDay(start), end: firstDay(end) };
 	});
 
-	// Bucket the input rows into a {YYYY-MM: {income, expense}} map.
 	// Done once per props change; reused by the geometry computed.
-	const buckets = computed(() => {
-		const m = new Map<string, { income: number, expense: number }>();
-		const bump = (key: string, field: "income" | "expense", v: number) => {
-			const slot = m.get(key) ?? { income: 0, expense: 0 };
-			slot[field] += v;
-			m.set(key, slot);
-		};
-		for (const r of props.invoices) bump(r.issue_date.slice(0, 7), "income", r.subtotal_cents);
-		for (const r of props.bills) bump(r.issue_date.slice(0, 7), "expense", r.subtotal_cents);
-		for (const r of props.payslips) bump(r.period_end.slice(0, 7), "expense", r.earnings_cents);
-		return m;
-	});
+	const buckets = computed(() => pnlByMonth(props.rows));
 
 	// The list of monthly slots we render. Always emit a full series
 	// across the resolved range so empty months show as zero-height
@@ -354,8 +334,10 @@
 		}
 		const scaleMax = maxCents > 0 ? maxCents : 1;
 		const cw = (SVG_WIDTH - PADDING_LEFT - PADDING_RIGHT) / Math.max(1, raw.length);
-		const bw = Math.min(14, Math.max(6, cw * 0.32));
-		const bg = Math.max(2, cw * 0.06);
+		const bw = barWidthFor(cw);
+		const bg = Math.max(cw * 0.06, Math.min(2, cw * 0.1));
+		// A month label needs ~20 units; on long ranges label every 2nd, 3rd…
+		const labelEvery = Math.ceil(20 / cw);
 
 		// Net line shares the bars' baseline as its zero — same scale
 		// as the bars on the way up (so a "profit equal to max bar"
@@ -374,7 +356,11 @@
 		return raw.map((r, i) => {
 			const colX = PADDING_LEFT + i * cw;
 			const innerStart = colX + (cw - bw * 2 - bg) / 2;
-			const incomeH = (r.income / scaleMax) * usableHeight;
+			// Credit notes can outweigh a month's invoices: that month's
+			// income bar hangs below the baseline, in the loss zone.
+			const incomeH = r.income >= 0
+				? (r.income / scaleMax) * usableHeight
+				: Math.min(1, -r.income / scaleMax) * LOSS_HEIGHT;
 			const expenseH = (r.expense / scaleMax) * usableHeight;
 			const net = r.income - r.expense;
 			const netY = net >= 0
@@ -388,10 +374,11 @@
 				shortLabel: monthShort(r.d),
 				fullLabel: monthFull(r.d),
 				showYear,
+				showMonth: i % labelEvery === 0,
 				colX,
 				incomeX: innerStart,
 				expenseX: innerStart + bw + bg,
-				incomeY: baseline - incomeH,
+				incomeY: r.income >= 0 ? baseline - incomeH : baseline,
 				expenseY: baseline - expenseH,
 				incomeH,
 				expenseH,
@@ -412,7 +399,7 @@
 		const n = Math.max(1, months.value.length);
 		return (SVG_WIDTH - PADDING_LEFT - PADDING_RIGHT) / n;
 	});
-	const barWidth = computed(() => Math.min(14, Math.max(6, colWidth.value * 0.32)));
+	const barWidth = computed(() => barWidthFor(colWidth.value));
 
 	const zeroY = SVG_HEIGHT - PADDING_BOTTOM;
 
