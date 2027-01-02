@@ -8,6 +8,7 @@
 		<div
 			ref="viewportEl"
 			class="overlay-scroll-viewport h-full w-full overflow-y-auto"
+			:style="{ '--fade-top': `${fadeTop}px`, '--fade-bottom': `${fadeBottom}px` }"
 			@scroll="onScroll"
 		>
 			<slot />
@@ -35,6 +36,9 @@
 	// the content's right edge. Vertical-only — all the app needs today.
 
 	const MIN_THUMB = 28;
+	// Height of the soft edge where content carries on past the viewport. Keep
+	// scroll-padding-block in the style below equal to it.
+	const FADE = 28;
 	const SCROLL_FLASH_MS = 700;
 
 	const rootEl = ref<HTMLElement | null>(null);
@@ -46,6 +50,10 @@
 	const hasOverflow = ref(false);
 	const thumbHeight = ref(0);
 	const thumbTop = ref(0);
+	// How much of each edge is faded: nothing at the very top or bottom, growing
+	// with the scroll distance so the fade never pops in.
+	const fadeTop = ref(0);
+	const fadeBottom = ref(0);
 
 	const thumbActive = computed(() => hovering.value || dragging.value || scrolling.value);
 
@@ -57,6 +65,8 @@
 		const { scrollHeight, clientHeight, scrollTop } = vp;
 		if (scrollHeight <= clientHeight + 1) {
 			hasOverflow.value = false;
+			fadeTop.value = 0;
+			fadeBottom.value = 0;
 			return;
 		}
 		hasOverflow.value = true;
@@ -66,6 +76,8 @@
 		const maxScroll = scrollHeight - clientHeight;
 		const ratio = maxScroll > 0 ? scrollTop / maxScroll : 0;
 		thumbTop.value = ratio * (trackH - h);
+		fadeTop.value = Math.min(FADE, Math.max(0, scrollTop));
+		fadeBottom.value = Math.min(FADE, Math.max(0, maxScroll - scrollTop));
 	}
 
 	function onScroll(): void {
@@ -125,6 +137,15 @@
 	/* Hide the native scrollbar entirely so it reserves no layout width. */
 	.overlay-scroll-viewport {
 		scrollbar-width: none;
+		mask-image: linear-gradient(
+			to bottom,
+			transparent,
+			#000 var(--fade-top),
+			#000 calc(100% - var(--fade-bottom)),
+			transparent
+		);
+		/* A row scrolled into view (Tab, opening a group) stops clear of the fade. */
+		scroll-padding-block: 28px;
 	}
 	.overlay-scroll-viewport::-webkit-scrollbar {
 		width: 0;
