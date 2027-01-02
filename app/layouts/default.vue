@@ -2,132 +2,131 @@
 	<div class="h-screen flex flex-col bg-(--ui-bg-muted)">
 		<TitleBar :show-sidebar-toggle="true" />
 		<div class="flex-1 min-h-0 flex">
-			<aside v-show="!sidebarCollapsed" class="app-chrome w-60 shrink-0 m-2 mt-0 rounded-lg border border-(--ui-border) bg-(--ui-bg) shadow-md shadow-black/10 flex flex-col overflow-hidden">
-				<UDropdownMenu :items="tenantMenuItems">
+			<!-- A column of cards on the page background: business + search, then
+				one card per part of the business (ISLANDS in app/lib/nav.ts). -->
+			<aside v-show="!sidebarCollapsed" class="app-chrome w-60 shrink-0 m-2 mt-0 flex flex-col gap-2">
+				<div class="overflow-hidden" :class="CARD">
+					<UDropdownMenu :items="tenantMenuItems">
+						<button
+							type="button"
+							class="w-full px-3 py-2 flex items-center gap-2 min-w-0 hover:bg-(--ui-bg-accented) transition text-left"
+							title="Switch business"
+						>
+							<!-- White plate when a logo is present: business marks are
+								usually drawn for light backgrounds, and a dark-on-transparent
+								one vanishes against the themed surface. The empty state keeps
+								the muted background so the placeholder icon stays legible. -->
+							<div
+								class="size-9 shrink-0 rounded-md border border-(--ui-border) flex items-center justify-center overflow-hidden"
+								:class="settings.logoSrc ? 'bg-white' : 'bg-(--ui-bg-muted)'"
+							>
+								<img
+									v-if="settings.logoSrc"
+									:src="settings.logoSrc"
+									alt="Logo"
+									class="max-w-full max-h-full object-contain"
+								>
+								<UIcon v-else name="i-lucide-building-2" class="size-5 text-(--ui-primary)" />
+							</div>
+							<div class="leading-tight min-w-0 flex-1">
+								<div class="font-semibold text-sm truncate">
+									{{ tenants.activeTenant?.name ?? settings.businessName }}
+								</div>
+								<!-- Only a functional "Switch business" hint when there's
+									more than one tenant; a single business shows just its
+									name (no app-tagline filler). -->
+								<div v-if="tenants.tenants.length > 1" class="text-xs text-(--ui-text-muted)">
+									Switch business
+								</div>
+							</div>
+							<UIcon name="i-lucide-chevrons-up-down" class="size-4 text-(--ui-text-muted) shrink-0" />
+						</button>
+					</UDropdownMenu>
+
+					<!-- Looks like a field, opens the Ctrl+K dialog. -->
 					<button
 						type="button"
-						class="w-full px-4 py-3 border-b border-(--ui-border) flex items-center gap-2 min-w-0 hover:bg-(--ui-bg-accented) transition text-left"
-						title="Switch business"
+						class="w-[calc(100%-0.75rem)] mx-1.5 mt-0.5 mb-1.5 flex items-center gap-2 h-8 px-3 rounded-md border border-(--ui-border) bg-(--ui-bg-muted) text-sm text-(--ui-text-muted) hover:text-(--ui-text) hover:border-(--ui-border-accented) cursor-pointer"
+						aria-keyshortcuts="Control+K Meta+K"
+						@click="searchOpen = true"
 					>
-						<!-- White plate when a logo is present: business marks are
-							usually drawn for light backgrounds, and a dark-on-transparent
-							one vanishes against the themed surface. The empty state keeps
-							the muted background so the placeholder icon stays legible. -->
-						<div
-							class="size-9 shrink-0 rounded-md border border-(--ui-border) flex items-center justify-center overflow-hidden"
-							:class="settings.logoSrc ? 'bg-white' : 'bg-(--ui-bg-muted)'"
-						>
-							<img
-								v-if="settings.logoSrc"
-								:src="settings.logoSrc"
-								alt="Logo"
-								class="max-w-full max-h-full object-contain"
-							>
-							<UIcon v-else name="i-lucide-building-2" class="size-5 text-(--ui-primary)" />
-						</div>
-						<div class="leading-tight min-w-0 flex-1">
-							<div class="font-semibold text-sm truncate">
-								{{ tenants.activeTenant?.name ?? settings.businessName }}
-							</div>
-							<!-- Only a functional "Switch business" hint when there's
-								more than one tenant; a single business shows just its
-								name (no app-tagline filler). -->
-							<div v-if="tenants.tenants.length > 1" class="text-xs text-(--ui-text-muted)">
-								Switch business
-							</div>
-						</div>
-						<UIcon name="i-lucide-chevrons-up-down" class="size-4 text-(--ui-text-muted) shrink-0" />
+						<UIcon name="i-lucide-search" class="size-4" />
+						Search
+						<span class="ml-auto flex items-center gap-0.5" aria-hidden="true"><UKbd value="meta" size="sm" /><UKbd value="K" size="sm" /></span>
 					</button>
-				</UDropdownMenu>
+				</div>
 
-				<!-- Looks like a field, opens the Ctrl+K dialog. -->
-				<button
-					type="button"
-					class="mx-2 mt-2 mb-1 flex items-center gap-2 h-8 px-3 rounded-md border border-(--ui-border) bg-(--ui-bg-muted) text-sm text-(--ui-text-muted) hover:text-(--ui-text) hover:border-(--ui-border-accented) cursor-pointer"
-					aria-keyshortcuts="Control+K Meta+K"
-					@click="searchOpen = true"
-				>
-					<UIcon name="i-lucide-search" class="size-4" />
-					Search
-					<span class="ml-auto flex items-center gap-0.5" aria-hidden="true"><UKbd value="meta" size="sm" /><UKbd value="K" size="sm" /></span>
-				</button>
+				<!-- Wider than the cards by the gutter on each side, so their shadows
+					aren't cut off and the scroll thumb sits beside them. -->
+				<OverlayScrollbar class="flex-1 min-h-0 -mx-2">
+					<nav ref="navEl" class="px-2 pb-1 flex flex-col gap-2" aria-label="Main">
+						<div v-for="blocks in ISLANDS" :key="blocks[0]!.key" class="p-[3px]" :class="CARD">
+							<div v-for="block in blocks" :key="block.key" :data-block="block.key">
+								<!-- The whole row opens and closes the links and never navigates.
+									It is tinted while you are on one of its pages, so a closed
+									group still shows where you are. -->
+								<button
+									v-if="block.collapsible"
+									type="button"
+									class="w-full text-left cursor-pointer"
+									:class="[ROW, block.icon ? '' : HEADING, activeKey === block.key ? 'text-(--ui-primary) font-medium' : ROW_IDLE]"
+									:aria-expanded="isOpen(block.key)"
+									@click="onToggleGroup(block.key)"
+								>
+									<UIcon v-if="block.icon" :name="block.icon" class="size-4 shrink-0" />
+									{{ block.label }}
+									<UIcon
+										name="i-lucide-chevron-down"
+										class="size-4 ml-auto shrink-0 transition-transform motion-reduce:transition-none"
+										:class="isOpen(block.key) ? '' : '-rotate-90'"
+									/>
+								</button>
 
-				<OverlayScrollbar class="flex-1 min-h-0">
-					<!-- The links themselves are in app/lib/nav.ts. Rows are 28px so that
-						every block fits without scrolling at the default window size. -->
-					<nav ref="navEl" class="p-2" aria-label="Main">
-						<div
-							v-for="block in NAV"
-							:key="block.key"
-							:data-block="block.key"
-							:class="block.divider ? 'mt-2 pt-2 border-t border-(--ui-border)' : ''"
-						>
-							<!-- A group: the whole row opens and closes its links and never
-								navigates. The label is tinted while you are on one of its
-								pages, so a closed group still shows where you are. -->
-							<button
-								v-if="block.collapsible"
-								type="button"
-								class="w-full text-left cursor-pointer" :class="[ROW, activeKey === block.key ? 'text-(--ui-primary) font-medium' : ROW_IDLE]"
-								:aria-expanded="isOpen(block.key)"
-								@click="onToggleGroup(block.key)"
-							>
-								<UIcon :name="block.icon!" class="size-4 shrink-0" />
-								{{ block.label }}
-								<UIcon
-									name="i-lucide-chevron-down"
-									class="size-4 ml-auto shrink-0 transition-transform"
-									:class="isOpen(block.key) ? '' : '-rotate-90'"
-								/>
-							</button>
-							<div v-else-if="block.label" class="px-3 pt-2 pb-0.5 text-xs font-semibold uppercase tracking-wide text-(--ui-text-muted) select-none">
-								{{ block.label }}
-							</div>
-
-							<div
-								v-if="!block.collapsible || isOpen(block.key)"
-								:class="block.collapsible ? 'ml-5 pl-2 border-l border-(--ui-border)' : ''"
-							>
-								<template v-for="(item, i) in block.items" :key="item.to">
-									<div
-										v-if="item.group && item.group !== block.items[i - 1]?.group"
-										class="px-3 pt-2 pb-0.5 text-xs font-semibold uppercase tracking-wide text-(--ui-text-muted) select-none"
-									>
-										{{ item.group }}
-									</div>
-									<NuxtLink
-										:to="item.to"
-										:class="[ROW, isLinkActive(item.to, route.path) ? 'bg-(--ui-primary)/10 text-(--ui-primary) font-medium' : ROW_IDLE]"
-										:data-active="isLinkActive(item.to, route.path) || undefined"
-									>
-										<UIcon :name="item.icon" class="size-4 shrink-0" />
-										<span class="truncate">{{ item.label }}</span>
-									</NuxtLink>
-
-									<!-- Sections of the page, only while on it. -->
-									<div
-										v-if="item.sections && route.path === item.to"
-										class="ml-5 pl-2 border-l border-(--ui-border) my-0.5"
-									>
-										<NuxtLink
-											v-for="section in item.sections"
-											:key="section.hash"
-											:to="`${item.to}${section.hash}`"
-											class="flex items-center gap-2 px-3 py-1 rounded-md text-xs hover:bg-(--ui-bg-elevated)"
-											:class="route.hash === section.hash ? 'text-(--ui-primary) font-medium' : ROW_IDLE"
-											@click="scrollToSection(section.hash)"
+								<div
+									v-if="!block.collapsible || isOpen(block.key)"
+									:class="block.collapsible && block.icon ? 'ml-5 pl-2 border-l border-(--ui-border)' : ''"
+								>
+									<template v-for="(item, i) in block.items" :key="item.to">
+										<div
+											v-if="item.group && item.group !== block.items[i - 1]?.group"
+											class="px-3 pt-2 pb-0.5 text-xs font-semibold uppercase tracking-wide text-(--ui-text-muted) select-none"
 										>
-											<UIcon :name="section.icon" class="size-3 shrink-0" />
-											{{ section.label }}
+											{{ item.group }}
+										</div>
+										<NuxtLink
+											:to="item.to"
+											:class="[ROW, isLinkActive(item.to, route.path) ? 'bg-(--ui-primary)/10 text-(--ui-primary) font-medium' : ROW_IDLE]"
+											:data-active="isLinkActive(item.to, route.path) || undefined"
+										>
+											<UIcon :name="item.icon" class="size-4 shrink-0" />
+											<span class="truncate">{{ item.label }}</span>
 										</NuxtLink>
-									</div>
-								</template>
+
+										<!-- Sections of the page, only while on it. -->
+										<div
+											v-if="item.sections && route.path === item.to"
+											class="ml-5 pl-2 border-l border-(--ui-border) my-0.5"
+										>
+											<NuxtLink
+												v-for="section in item.sections"
+												:key="section.hash"
+												:to="`${item.to}${section.hash}`"
+												class="flex items-center gap-2 px-3 py-1 rounded-md text-xs hover:bg-(--ui-bg-elevated)"
+												:class="route.hash === section.hash ? 'text-(--ui-primary) font-medium' : ROW_IDLE"
+												@click="scrollToSection(section.hash)"
+											>
+												<UIcon :name="section.icon" class="size-3 shrink-0" />
+												{{ section.label }}
+											</NuxtLink>
+										</div>
+									</template>
+								</div>
 							</div>
 						</div>
 					</nav>
 				</OverlayScrollbar>
 
-				<div class="pl-4 pr-2 py-2 border-t border-(--ui-border) flex items-center gap-1">
+				<div class="pl-3 pr-1 flex items-center gap-1">
 					<!-- The wordmark is drawn for a light background; in dark mode
 						invert + hue-rotate 180° turns the strokes light and brings the
 						coloured glyph back to its own hue. The version is on hover. -->
@@ -382,7 +381,7 @@
 	import sakoramLogo from "~/assets/sakoram-wordmark.svg?url";
 	import { useHelpWindow } from "~/composables/useHelpWindow";
 	import { FONT_LICENCE_NAME, FONT_LICENCE_URL, FONT_LICENCES } from "~/lib/font-licences";
-	import { activeGroupKey, isGroupOpen, isLinkActive, NAV, toggleGroup } from "~/lib/nav";
+	import { activeGroupKey, isGroupOpen, ISLANDS, isLinkActive, readGroupChoices, toggleGroup } from "~/lib/nav";
 	import { useSettingsStore } from "~/stores/settings";
 	import { useTenantsStore } from "~/stores/tenants";
 
@@ -552,24 +551,27 @@
 	});
 
 	// --- Sidebar -------------------------------------------------------------
-	const ROW = "flex items-center gap-2 px-3 py-1 rounded-md text-sm";
+	const CARD = "rounded-xl border border-(--ui-border) bg-(--ui-bg) shadow-md shadow-black/10";
+	// 30px tall; see the height check in nav.test.ts before changing it.
+	const ROW = "flex items-center gap-2 px-2.5 py-1.25 rounded-lg text-sm";
+	const HEADING = "text-xs/5! font-semibold! uppercase tracking-wide";
 	const ROW_IDLE = "text-(--ui-text-muted) hover:bg-(--ui-bg-elevated) hover:text-(--ui-text)";
 
 	const navEl = ref<HTMLElement | null>(null);
-	// The groups are at the bottom, so their links open below the fold.
+	// A group near the bottom can open its links below the fold.
 	const showBlock = (key: string | null) =>
 		navEl.value?.querySelector(`[data-block="${key}"]`)?.scrollIntoView({ block: "nearest" });
 
-	// Groups the user opened survive restarts; see "Open and closed groups" in
+	// Groups the user opened or closed stay that way after a restart; see "Open and closed groups" in
 	// app/lib/nav.ts for the rules.
 	const OPEN_GROUPS_KEY = "sakoram.ui.openNavGroups";
-	const groupState = ref<NavGroupState>({ open: [], closedActive: null });
+	const groupState = ref<NavGroupState>({ choices: {}, closedActive: null });
 	const activeKey = computed(() => activeGroupKey(route.path));
 	const isOpen = (key: string): boolean => isGroupOpen(groupState.value, key, activeKey.value);
 	const onToggleGroup = (key: string): void => {
 		groupState.value = toggleGroup(groupState.value, key, activeKey.value);
 		try {
-			localStorage.setItem(OPEN_GROUPS_KEY, JSON.stringify(groupState.value.open));
+			localStorage.setItem(OPEN_GROUPS_KEY, JSON.stringify(groupState.value.choices));
 		} catch { /* private mode etc. */ }
 		if (isOpen(key)) nextTick(() => showBlock(key));
 	};
@@ -582,10 +584,9 @@
 
 	onMounted(() => {
 		try {
-			const saved: unknown = JSON.parse(localStorage.getItem(OPEN_GROUPS_KEY) ?? "[]");
-			if (Array.isArray(saved)) groupState.value.open = saved.filter((k) => typeof k === "string");
+			groupState.value.choices = readGroupChoices(localStorage.getItem(OPEN_GROUPS_KEY));
 			localStorage.removeItem("sidebar-collapsed-groups");
-		} catch { /* ignore malformed storage */ }
+		} catch { /* private mode etc. */ }
 		nextTick(() => showBlock(activeKey.value));
 	});
 </script>
