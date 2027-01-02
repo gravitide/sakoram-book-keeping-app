@@ -373,9 +373,9 @@ Settings  ▸  This business   Business details · Quotes & invoices · PDF · L
   join the card above: Letters and Settings share the last one.
 - **Only Sales starts open** (`startsOpen`). The default 1280×800 window has
   room for that plus Banking without scrolling (`nav.test.ts` checks the
-  height); opening a bigger group scrolls, and cards
-  fade out softly at the top and bottom edges (`OverlayScrollbar`; in dark only
-  the text and icons fade, because fading a dark card shows as a grey haze). Rows are 30px
+  height); opening a bigger group scrolls, and the
+  scroll area has the cards' own corner radius (`OverlayScrollbar`), so a cut-off
+  card still ends in round corners. Rows are 30px
   with 13px text (pages use 14px), headings 10px.
 - **A group without an icon is drawn as a heading** (SALES) with its links level
   with it; one with an icon is drawn as a row with its links indented.

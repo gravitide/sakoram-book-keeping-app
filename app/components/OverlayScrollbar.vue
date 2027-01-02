@@ -2,7 +2,6 @@
 	<div
 		ref="rootEl"
 		class="relative overflow-hidden"
-		:style="{ '--fade-top': `${fadeTop}px`, '--fade-bottom': `${fadeBottom}px` }"
 		@pointerenter="hovering = true"
 		@pointerleave="hovering = false"
 	>
@@ -13,7 +12,6 @@
 		>
 			<slot />
 		</div>
-		<div class="overlay-scroll-dim" />
 		<!-- Custom thumb: floats over the content's right edge, so it reserves
 			zero layout width (unlike a native Chromium scrollbar). Fades in on
 			hover / while scrolling / while dragging. -->
@@ -37,9 +35,6 @@
 	// the content's right edge. Vertical-only — all the app needs today.
 
 	const MIN_THUMB = 28;
-	// Height of the soft edge where content carries on past the viewport. Keep
-	// scroll-padding-block in the style below equal to it.
-	const FADE = 28;
 	const SCROLL_FLASH_MS = 700;
 
 	const rootEl = ref<HTMLElement | null>(null);
@@ -51,10 +46,6 @@
 	const hasOverflow = ref(false);
 	const thumbHeight = ref(0);
 	const thumbTop = ref(0);
-	// How much of each edge is faded: nothing at the very top or bottom, growing
-	// with the scroll distance so the fade never pops in.
-	const fadeTop = ref(0);
-	const fadeBottom = ref(0);
 
 	const thumbActive = computed(() => hovering.value || dragging.value || scrolling.value);
 
@@ -66,8 +57,6 @@
 		const { scrollHeight, clientHeight, scrollTop } = vp;
 		if (scrollHeight <= clientHeight + 1) {
 			hasOverflow.value = false;
-			fadeTop.value = 0;
-			fadeBottom.value = 0;
 			return;
 		}
 		hasOverflow.value = true;
@@ -77,8 +66,6 @@
 		const maxScroll = scrollHeight - clientHeight;
 		const ratio = maxScroll > 0 ? scrollTop / maxScroll : 0;
 		thumbTop.value = ratio * (trackH - h);
-		fadeTop.value = Math.min(FADE, Math.max(0, scrollTop));
-		fadeBottom.value = Math.min(FADE, Math.max(0, maxScroll - scrollTop));
 	}
 
 	function onScroll(): void {
@@ -138,51 +125,17 @@
 	/* Hide the native scrollbar entirely so it reserves no layout width. */
 	.overlay-scroll-viewport {
 		scrollbar-width: none;
-		mask-image: linear-gradient(
-			to bottom,
-			transparent,
-			#000 var(--fade-top),
-			#000 calc(100% - var(--fade-bottom)),
-			transparent
-		);
-		/* A row scrolled into view (Tab, opening a group) stops clear of the fade. */
-		scroll-padding-block: 28px;
+		/* Rounded like the sidebar cards it scrolls (`rounded-xl`, inside a
+			`px-2` gutter), so a card cut off by an edge still ends in card
+			corners. The gutter itself is clipped; the thumb sits outside this. */
+		clip-path: inset(0 0.5rem round var(--radius-xl));
+		/* A row scrolled into view (Tab, opening a group) stops clear of the corners. */
+		scroll-padding-block: var(--radius-xl);
 	}
 	.overlay-scroll-viewport::-webkit-scrollbar {
 		width: 0;
 		height: 0;
 		display: none;
-	}
-
-	/* Dark theme: the cards are darker than the page, so fading them out lights
-		them up into a grey haze. Keep the cards solid instead and fade only what
-		is lighter than the page: `darken` takes text and icons down to the page
-		colour and leaves the darker cards alone. */
-	.overlay-scroll-dim {
-		display: none;
-	}
-	.dark .overlay-scroll-viewport {
-		mask-image: linear-gradient(
-			to bottom,
-			transparent,
-			#000 min(6px, var(--fade-top)),
-			#000 calc(100% - min(6px, var(--fade-bottom))),
-			transparent
-		);
-	}
-	.dark .overlay-scroll-dim {
-		display: block;
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-		mix-blend-mode: darken;
-		background: linear-gradient(
-			to bottom,
-			var(--ui-bg-muted),
-			transparent var(--fade-top),
-			transparent calc(100% - var(--fade-bottom)),
-			var(--ui-bg-muted)
-		);
 	}
 
 	.overlay-scroll-thumb {
