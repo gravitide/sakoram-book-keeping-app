@@ -234,6 +234,9 @@
 	}));
 
 	const showNew = ref(false);
+	useQueryTrigger(() => {
+		showNew.value = true;
+	});
 
 	const categoryOptions = computed<{ label: string, value: string }[]>(() => [
 		{ label: "All categories", value: "all" },

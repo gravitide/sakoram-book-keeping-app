@@ -61,6 +61,18 @@
 			>
 				<UIcon name="i-lucide-move-left" class="size-[20px]" />
 			</button>
+			<!-- Search lives in the sidebar; this stands in while it is hidden. -->
+			<button
+				v-if="showSidebarToggle && sidebarCollapsed"
+				type="button"
+				class="flex items-center justify-center hover:bg-(--ui-bg-accented) transition"
+				:class="isMac ? 'w-[36px]' : 'w-[44px]'"
+				:title="isMac ? 'Search (⌘K)' : 'Search (Ctrl+K)'"
+				aria-label="Search"
+				@click="searchOpen = true"
+			>
+				<UIcon name="i-lucide-search" class="size-[16px]" />
+			</button>
 		</div>
 
 		<div class="flex-1 flex items-center gap-[8px] px-[12px] min-w-0" data-tauri-drag-region>
@@ -236,6 +248,7 @@
 
 	const { isMaximized } = useWindowState();
 	const { sidebarCollapsed, toggleSidebar } = useUiState();
+	const searchOpen = useCommandSearch();
 	const tenants = useTenantsStore();
 	// Platform-conditional bits — see template comment for what changes
 	// on macOS (traffic-light reservation, no right-side controls).

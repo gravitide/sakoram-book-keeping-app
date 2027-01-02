@@ -535,8 +535,6 @@ The live open-items list is in the root file.
 
 ### Deferred / open items
 
-- **Cmd/Ctrl+K command palette** — biggest "feels native" win still
-  outstanding. Routes + recent docs + new-thing actions in one input.
 - **Mac titlebar visual QA** — Approach A (overlay-style traffic
   lights) was committed but never hands-on tested. Need to verify the
   78px reservation, 28px height, and title alignment on real macOS
@@ -680,7 +678,6 @@ already in the DB; nothing aggregates it for a date range. Build a
 - **Year-end closing / period lock** — refuse edits to documents
   in a closed fiscal year. The immutability rules cover most of
   this already; this would just lock everything older than X.
-- **Cmd/Ctrl+K command palette** — also on the Deferred list above.
 - **Email invoice directly** — currently PDF + manual attach.
   Requires SMTP config + an outbox UI.
 
@@ -710,8 +707,7 @@ suggestion-based matching, voucher creation from unmatched rows.
 EPF/ETF statutory auto-compute shipped (migration 0035) and
 monthly-table PAYE/APIT shipped (migration 0036, app/lib/statutory.ts
 `computePaye`). The remaining payroll niceties are cumulative/YTD APIT
-+ lump-sum tables. After that, the **Cmd/Ctrl+K command palette** is
-the next "feels native" win.
++ lump-sum tables.
 
 **Status (2026-09-08)** — an audit of the books found three correctness
 bugs, all now fixed:
