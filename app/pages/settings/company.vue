@@ -46,7 +46,7 @@
 					>
 					<div v-else class="flex flex-col items-center gap-1 text-(--ui-text-muted)">
 						<UIcon name="i-lucide-image-up" class="size-8" />
-						<div class="text-[10px] uppercase tracking-wider">
+						<div class="text-xs">
 							Drop logo
 						</div>
 					</div>
@@ -56,7 +56,7 @@
 						class="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition flex flex-col items-center justify-center gap-1 opacity-0 group-hover:opacity-100"
 					>
 						<UIcon name="i-lucide-upload" class="size-5 text-white" />
-						<span class="text-[10px] uppercase tracking-wider text-white">
+						<span class="text-xs text-white">
 							Replace
 						</span>
 					</div>

@@ -1,7 +1,7 @@
 <template>
 	<div>
 		<!-- Column header — hidden below md since rows reflow to a single column. -->
-		<div class="hidden md:grid md:grid-cols-[10rem_minmax(12rem,1fr)_8rem_8rem_minmax(10rem,16rem)] gap-3 text-xs uppercase tracking-wide text-(--ui-text-muted) border-b border-(--ui-border) pb-2 mb-3">
+		<div class="hidden md:grid md:grid-cols-[10rem_minmax(12rem,1fr)_8rem_8rem_minmax(10rem,16rem)] gap-3 text-xs text-(--ui-text-muted) border-b border-(--ui-border) pb-2 mb-3">
 			<span>Date</span>
 			<span>Description</span>
 			<span class="text-right">Amount</span>

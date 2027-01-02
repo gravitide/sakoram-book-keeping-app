@@ -256,7 +256,7 @@
 		if (!active) {
 			return "border-(--ui-border) text-(--ui-text-muted) hover:border-(--ui-border-accented)";
 		}
-		if (s === "issued") return "bg-(--ui-success)/15 border-(--ui-success)/40 text-(--ui-success)";
+		if (s === "issued") return "bg-(--tint-success) border-(--ui-success)/40 text-(--ui-success)";
 		// draft + cancelled share the neutral tone.
 		return "bg-(--ui-bg-accented) border-(--ui-border-accented) text-(--ui-text)";
 	}

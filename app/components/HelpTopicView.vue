@@ -34,7 +34,7 @@
 		<!-- "See also" — related topics surfaced at the bottom. Only
 			rendered when the topic actually lists relatedSlugs. -->
 		<section v-if="!hideRelated && relatedTopics.length > 0" class="pt-4 border-t border-(--ui-border)">
-			<h2 class="text-xs uppercase tracking-wide text-(--ui-text-muted) mb-2">
+			<h2 class="text-xs text-(--ui-text-muted) mb-2">
 				See also
 			</h2>
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">

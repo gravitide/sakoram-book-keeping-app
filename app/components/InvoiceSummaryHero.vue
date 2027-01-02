@@ -29,7 +29,7 @@
 			Overpaid replaces Balance when receipts exceed the total. -->
 		<div class="flex gap-3 flex-wrap shrink-0">
 			<div class="rounded-md bg-(--ui-bg-muted) px-4 py-2.5 min-w-[7.5rem]">
-				<div class="text-[11px] uppercase tracking-wider text-(--ui-text-muted) select-none">
+				<div class="text-xs text-(--ui-text-muted) select-none">
 					Total
 				</div>
 				<div class="text-xl font-semibold tabular-nums mt-0.5">
@@ -37,7 +37,7 @@
 				</div>
 			</div>
 			<div v-if="paidCents > 0" class="rounded-md bg-(--ui-bg-muted) px-4 py-2.5 min-w-[7.5rem]">
-				<div class="text-[11px] uppercase tracking-wider text-(--ui-text-muted) select-none">
+				<div class="text-xs text-(--ui-text-muted) select-none">
 					Paid
 				</div>
 				<div class="text-xl font-semibold tabular-nums mt-0.5 text-(--ui-success)">
@@ -45,7 +45,7 @@
 				</div>
 			</div>
 			<div v-if="paidCents > 0 && overpaidCents === 0" class="rounded-md bg-(--ui-bg-muted) px-4 py-2.5 min-w-[7.5rem]">
-				<div class="text-[11px] uppercase tracking-wider text-(--ui-text-muted) select-none">
+				<div class="text-xs text-(--ui-text-muted) select-none">
 					Balance
 				</div>
 				<div
@@ -55,8 +55,8 @@
 					{{ formatLKR(balanceCents) }}
 				</div>
 			</div>
-			<div v-if="overpaidCents > 0" class="rounded-md bg-(--ui-warning)/10 px-4 py-2.5 min-w-[7.5rem]">
-				<div class="text-[11px] uppercase tracking-wider text-(--ui-text-muted) select-none">
+			<div v-if="overpaidCents > 0" class="rounded-md bg-(--tint-warning) px-4 py-2.5 min-w-[7.5rem]">
+				<div class="text-xs text-(--ui-text-muted) select-none">
 					Overpaid by
 				</div>
 				<div class="text-xl font-semibold tabular-nums mt-0.5 text-(--ui-warning)">

@@ -67,7 +67,7 @@
 						:x="PADDING_LEFT - 6"
 						:y="tick.y + 3"
 						text-anchor="end"
-						class="fill-(--ui-text-muted) text-[9px] tabular-nums"
+						class="fill-(--ui-text-muted) text-[11px] tabular-nums"
 					>
 						{{ tick.label }}
 					</text>
@@ -115,9 +115,9 @@
 						<text
 							v-if="m.showMonth"
 							:x="m.colX + colWidth / 2"
-							:y="SVG_HEIGHT - 14"
+							:y="SVG_HEIGHT - 17"
 							text-anchor="middle"
-							class="fill-(--ui-text-muted) text-[9px]"
+							class="fill-(--ui-text-muted) text-[11px]"
 						>
 							{{ m.shortLabel }}
 						</text>
@@ -126,7 +126,7 @@
 							:x="m.colX + colWidth / 2"
 							:y="SVG_HEIGHT - 4"
 							text-anchor="middle"
-							class="fill-(--ui-text-muted)/70 text-[8px] tabular-nums"
+							class="fill-(--ui-text-muted) text-[11px] tabular-nums"
 						>
 							{{ m.year }}
 						</text>
@@ -158,10 +158,9 @@
 				/>
 				<text
 					:x="SVG_WIDTH - PADDING_RIGHT - 2"
-					:y="zeroY + LOSS_HEIGHT - 4"
+					:y="zeroY + LOSS_HEIGHT - 6"
 					text-anchor="end"
-					class="text-[8px] uppercase tracking-wider fill-(--ui-error)"
-					opacity="0.55"
+					class="text-[11px] fill-(--ui-error)"
 				>
 					Loss
 				</text>
@@ -336,8 +335,8 @@
 		const cw = (SVG_WIDTH - PADDING_LEFT - PADDING_RIGHT) / Math.max(1, raw.length);
 		const bw = barWidthFor(cw);
 		const bg = Math.max(cw * 0.06, Math.min(2, cw * 0.1));
-		// A month label needs ~20 units; on long ranges label every 2nd, 3rd…
-		const labelEvery = Math.ceil(20 / cw);
+		// A month label needs ~26 units; on long ranges label every 2nd, 3rd…
+		const labelEvery = Math.ceil(26 / cw);
 
 		// Net line shares the bars' baseline as its zero — same scale
 		// as the bars on the way up (so a "profit equal to max bar"

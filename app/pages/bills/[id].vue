@@ -383,7 +383,7 @@
 					<div>Recording a payment opens a pre-filled voucher form.</div>
 				</div>
 				<table v-else class="w-full text-sm">
-					<thead class="text-left text-xs uppercase tracking-wide text-(--ui-text-muted) border-b border-(--ui-border)">
+					<thead class="text-left text-xs text-(--ui-text-muted) border-b border-(--ui-border)">
 						<tr>
 							<th class="py-2 pl-3 pr-2 font-medium">
 								Voucher
@@ -488,7 +488,7 @@
 						number {{ bill.number }} will not be reused — it'll show as a
 						gap in your sequence.
 					</p>
-					<div v-if="needsTypedConfirm" class="rounded-md border border-(--ui-warning)/40 bg-(--ui-warning)/10 p-3 space-y-2">
+					<div v-if="needsTypedConfirm" class="rounded-md border border-(--ui-warning)/40 bg-(--tint-warning) p-3 space-y-2">
 						<p class="font-medium text-(--ui-text)">
 							This bill has {{ formatLKR(paidCents) }} in recorded payments.
 						</p>

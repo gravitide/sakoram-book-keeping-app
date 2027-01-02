@@ -13,7 +13,7 @@
 		<!-- Top row: the relationship as an accent tag on the left, the jump
 			link on the right. -->
 		<div class="flex items-center justify-between gap-3">
-			<span class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider px-2 py-1 rounded-md bg-violet-500/15 text-violet-600 dark:text-violet-300 select-none">
+			<span class="inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded-md bg-violet-500/15 text-violet-800 dark:text-violet-300 select-none">
 				<UIcon name="i-lucide-link-2" class="size-3.5" />
 				{{ lead }}
 			</span>
@@ -41,7 +41,7 @@
 				</div>
 			</div>
 			<div class="text-right">
-				<div class="text-[11px] uppercase tracking-wider text-(--ui-text-muted) select-none">
+				<div class="text-xs text-(--ui-text-muted) select-none">
 					Amount
 				</div>
 				<div class="text-lg font-semibold tabular-nums mt-0.5">

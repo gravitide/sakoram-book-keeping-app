@@ -14,7 +14,7 @@
 		filled half on a single seam. -->
 	<div class="inline-flex items-stretch text-sm">
 		<span
-			class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider flex items-center text-white rounded-l-md"
+			class="px-2 py-0.5 text-xs font-semibold flex items-center text-(--ui-bg) rounded-l-md"
 			:class="bgClass"
 		>
 			{{ label }}

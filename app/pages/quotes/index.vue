@@ -71,7 +71,7 @@
 							<template #content>
 								<div class="p-4 w-[420px] space-y-4">
 									<div>
-										<div class="text-xs font-medium uppercase tracking-wider text-(--ui-text-muted) mb-1.5 flex items-center gap-1.5">
+										<div class="text-xs font-medium text-(--ui-text-muted) mb-1.5 flex items-center gap-1.5">
 											<UIcon name="i-lucide-calendar" class="size-3.5" />
 											Issue date
 										</div>
@@ -81,7 +81,7 @@
 										/>
 									</div>
 									<div>
-										<div class="text-xs font-medium uppercase tracking-wider text-(--ui-text-muted) mb-1.5 flex items-center gap-1.5">
+										<div class="text-xs font-medium text-(--ui-text-muted) mb-1.5 flex items-center gap-1.5">
 											<UIcon name="i-lucide-calendar-clock" class="size-3.5" />
 											Valid until
 										</div>
@@ -443,11 +443,11 @@
 	};
 	const STATUS_ACTIVE_CLASSES: Record<QuoteStatus, string> = {
 		draft: "bg-(--ui-bg-muted) border-(--ui-text-muted)/40 text-(--ui-text)",
-		sent: "bg-(--ui-info)/15 border-(--ui-info)/40 text-(--ui-info)",
-		accepted: "bg-(--ui-success)/15 border-(--ui-success)/40 text-(--ui-success)",
-		rejected: "bg-(--ui-error)/15 border-(--ui-error)/40 text-(--ui-error)",
-		expired: "bg-(--ui-warning)/15 border-(--ui-warning)/40 text-(--ui-warning)",
-		converted: "bg-(--ui-success)/15 border-(--ui-success)/40 text-(--ui-success)"
+		sent: "bg-(--tint-info) border-(--ui-info)/40 text-(--ui-info)",
+		accepted: "bg-(--tint-success) border-(--ui-success)/40 text-(--ui-success)",
+		rejected: "bg-(--tint-error) border-(--ui-error)/40 text-(--ui-error)",
+		expired: "bg-(--tint-warning) border-(--ui-warning)/40 text-(--ui-warning)",
+		converted: "bg-(--tint-success) border-(--ui-success)/40 text-(--ui-success)"
 	};
 	const inactiveChip = "bg-transparent border-(--ui-border) text-(--ui-text-muted) hover:bg-(--ui-bg-muted) hover:text-(--ui-text)";
 	const statusChipClasses = (s: QuoteStatus): string =>
@@ -505,7 +505,7 @@
 	};
 	const datePresetClasses = (key: DatePresetKey): string =>
 		isDatePresetActive(key)
-			? "bg-(--ui-info)/15 border-(--ui-info)/40 text-(--ui-info)"
+			? "bg-(--tint-info) border-(--ui-info)/40 text-(--ui-info)"
 			: inactiveChip;
 
 	// Header chip counts come straight from the grouped status-count query

@@ -30,7 +30,7 @@
 		<!-- Money: a quote has no payment state, so just the headline total. -->
 		<div class="shrink-0">
 			<div class="rounded-md bg-(--ui-bg-muted) px-4 py-2.5 min-w-[7.5rem]">
-				<div class="text-[11px] uppercase tracking-wider text-(--ui-text-muted) select-none">
+				<div class="text-xs text-(--ui-text-muted) select-none">
 					Total
 				</div>
 				<div class="text-xl font-semibold tabular-nums mt-0.5">

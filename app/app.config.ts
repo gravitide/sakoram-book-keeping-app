@@ -5,25 +5,37 @@ export default defineAppConfig({
 		repo: "https://github.com/gravitide/sakoram-book-keeping-app"
 	},
 	ui: {
+		// NuxtUI's two smallest badges are 8px and 10px text. 12px on the
+		// same overall height, so table rows don't grow.
+		badge: {
+			variants: {
+				size: {
+					xs: { base: "text-xs/4 py-0" },
+					sm: { base: "text-xs/4 py-0.5" }
+				}
+			}
+		},
 		colors: {
-			primary: "green",
+			// Until the business's own accent loads (and on screens with no
+			// business open). Keep in step with DEFAULT_THEME_COLOR.
+			primary: "cyan",
 			neutral: "zinc"
 		},
 		button: {
-			// Uppercase + a touch of letter-spacing across every button
-			// in the app — same treatment we use on chip labels and
-			// table headers. Reads as a clear "action" cue and matches
-			// the rest of the UI's typography rhythm.
-			//
-			// `!text-xs` drops the default text-sm (14px) one step to
-			// 12px. Uppercase glyphs hit cap-height on every letter so
-			// the buttons read visually bigger than mixed-case body
-			// text at the same nominal size — trimming a step brings
-			// them back into proportion. The `!` is needed because the
-			// per-size variant (md → text-sm) would otherwise win.
+			// Sentence case at each size's own text size (md 14px, sm / xs
+			// 12px): mixed-case words are quicker to read than capitals.
 			slots: {
-				base: "cursor-pointer uppercase tracking-wide !text-xs"
-			}
+				base: "cursor-pointer"
+			},
+			// NuxtUI fades a filled button to 75% on hover, which drops its
+			// label below 4.5:1 on the paper background.
+			compoundVariants: [
+				{ color: "primary" as const, variant: "solid" as const, class: "hover:bg-primary/90 active:bg-primary/90" },
+				{ color: "success" as const, variant: "solid" as const, class: "hover:bg-success/90 active:bg-success/90" },
+				{ color: "warning" as const, variant: "solid" as const, class: "hover:bg-warning/90 active:bg-warning/90" },
+				{ color: "info" as const, variant: "solid" as const, class: "hover:bg-info/90 active:bg-info/90" },
+				{ color: "error" as const, variant: "solid" as const, class: "hover:bg-error/90 active:bg-error/90" }
+			]
 		},
 		card: {
 			// Match the sidebar's softened drop shadow so every elevated

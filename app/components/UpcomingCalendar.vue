@@ -46,7 +46,7 @@
 			match the rest of the app's date conventions; Sunday is the
 			week start, matching the calendar component the rest of the
 			app uses. -->
-		<div class="grid grid-cols-7 text-[11px] font-medium text-(--ui-text-muted) uppercase tracking-wider mb-1 select-none">
+		<div class="grid grid-cols-7 text-xs font-medium text-(--ui-text-muted) mb-1 select-none">
 			<div v-for="d in WEEK_DAYS" :key="d" class="px-2 py-1">
 				{{ d }}
 			</div>
@@ -81,7 +81,7 @@
 						</span>
 						<span
 							v-if="cell.overdueCount > 0"
-							class="text-[10px] leading-none px-1 py-0.5 rounded bg-(--ui-error)/15 text-(--ui-error) font-medium"
+							class="text-xs leading-none px-1 py-0.5 rounded bg-(--tint-error) text-(--ui-error) font-medium"
 							:title="`${cell.overdueCount} overdue`"
 						>
 							!{{ cell.overdueCount }}
@@ -91,7 +91,7 @@
 						<div
 							v-for="e in cell.events.slice(0, maxEventsPerCell)"
 							:key="e.id"
-							class="text-[10px] leading-tight truncate rounded px-1 py-0.5 font-medium cursor-pointer hover:brightness-95"
+							class="text-xs leading-tight truncate rounded px-1 py-0.5 font-medium cursor-pointer hover:brightness-95"
 							:class="pillClass(e)"
 							:title="`${EVENT_KIND_META[e.kind].label} · ${e.title} · ${e.party} · ${formatLKR(e.balanceCents)}`"
 							@click.stop="navigateTo(e)"
@@ -100,7 +100,7 @@
 						</div>
 						<div
 							v-if="cell.events.length > maxEventsPerCell"
-							class="text-[10px] text-(--ui-text-muted) px-1 leading-tight"
+							class="text-xs text-(--ui-text-muted) px-1 leading-tight"
 						>
 							+{{ cell.events.length - maxEventsPerCell }} more
 						</div>
@@ -137,10 +137,10 @@
 							</div>
 							<div class="flex-1 min-w-0">
 								<div class="flex items-center gap-2 flex-wrap">
-									<span class="text-xs text-(--ui-text-muted) uppercase tracking-wider">
+									<span class="text-xs text-(--ui-text-muted)">
 										{{ EVENT_KIND_META[e.kind].label }}
 									</span>
-									<span v-if="e.overdue" class="text-[10px] px-1.5 py-0.5 rounded bg-(--ui-error)/15 text-(--ui-error) font-medium">
+									<span v-if="e.overdue" class="text-xs px-1.5 py-0.5 rounded bg-(--tint-error) text-(--ui-error) font-medium">
 										Overdue
 									</span>
 								</div>
@@ -155,7 +155,7 @@
 								<div class="text-sm font-medium tabular-nums" :class="e.overdue ? 'text-(--ui-error)' : ''">
 									{{ formatLKR(e.balanceCents) }}
 								</div>
-								<div v-if="e.balanceCents !== e.amountCents" class="text-[10px] text-(--ui-text-muted) tabular-nums">
+								<div v-if="e.balanceCents !== e.amountCents" class="text-xs text-(--ui-text-muted) tabular-nums">
 									of {{ formatLKR(e.amountCents) }}
 								</div>
 							</div>
@@ -165,7 +165,7 @@
 			</template>
 			<template #footer>
 				<div class="w-full">
-					<div class="text-xs uppercase tracking-wide text-(--ui-text-muted) mb-2">
+					<div class="text-xs text-(--ui-text-muted) mb-2">
 						Create on this day
 					</div>
 					<div class="flex flex-wrap gap-2">
@@ -393,11 +393,11 @@
 	// Out-of-month cells dim down a notch; today gets a primary-tinted
 	// pill on the date number. Hover lifts to bg-elevated.
 	const cellClass = (cell: Cell) => {
-		if (!cell.inMonth) return "bg-(--ui-bg-muted) hover:bg-(--ui-bg-elevated) opacity-60";
+		if (!cell.inMonth) return "bg-(--ui-bg-muted) hover:bg-(--ui-bg-elevated)";
 		return "bg-(--ui-bg) hover:bg-(--ui-bg-elevated)";
 	};
 	const dayLabelClass = (cell: Cell) => {
-		if (cell.isToday) return "bg-(--ui-primary) text-(--ui-primary-contrast) font-semibold";
+		if (cell.isToday) return "bg-(--ui-primary) text-(--ui-bg) font-semibold";
 		if (!cell.inMonth) return "text-(--ui-text-muted)";
 		return "text-(--ui-text)";
 	};
@@ -405,12 +405,12 @@
 	// Pill colour: kind-tinted bg + text. Overdue events override to
 	// error red regardless of kind so they're impossible to miss.
 	const pillClass = (e: CalendarEvent) => {
-		if (e.overdue) return "bg-(--ui-error)/15 text-(--ui-error)";
+		if (e.overdue) return "bg-(--tint-error) text-(--ui-error)";
 		const c = EVENT_KIND_META[e.kind].color;
 		switch (c) {
-		case "success": return "bg-(--ui-success)/15 text-(--ui-success)";
-		case "warning": return "bg-(--ui-warning)/15 text-(--ui-warning)";
-		case "info": return "bg-(--ui-info)/15 text-(--ui-info)";
+		case "success": return "bg-(--tint-success) text-(--ui-success)";
+		case "warning": return "bg-(--tint-warning) text-(--ui-warning)";
+		case "info": return "bg-(--tint-info) text-(--ui-info)";
 		case "primary": return "bg-(--ui-primary)/15 text-(--ui-primary)";
 		}
 	};
@@ -418,12 +418,12 @@
 	// Same colour token as the pill, used for the round icon chip in the
 	// day-detail modal.
 	const iconBgClass = (e: CalendarEvent) => {
-		if (e.overdue) return "bg-(--ui-error)/15 text-(--ui-error)";
+		if (e.overdue) return "bg-(--tint-error) text-(--ui-error)";
 		const c = EVENT_KIND_META[e.kind].color;
 		switch (c) {
-		case "success": return "bg-(--ui-success)/15 text-(--ui-success)";
-		case "warning": return "bg-(--ui-warning)/15 text-(--ui-warning)";
-		case "info": return "bg-(--ui-info)/15 text-(--ui-info)";
+		case "success": return "bg-(--tint-success) text-(--ui-success)";
+		case "warning": return "bg-(--tint-warning) text-(--ui-warning)";
+		case "info": return "bg-(--tint-info) text-(--ui-info)";
 		case "primary": return "bg-(--ui-primary)/15 text-(--ui-primary)";
 		}
 	};

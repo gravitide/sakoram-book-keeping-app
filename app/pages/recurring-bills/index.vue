@@ -316,12 +316,12 @@
 	const statusChipClasses = (s: StatusKey): string => {
 		if (!store.statusFilters.includes(s)) return inactiveChip;
 		return s === "active"
-			? "bg-(--ui-success)/15 border-(--ui-success)/40 text-(--ui-success)"
+			? "bg-(--tint-success) border-(--ui-success)/40 text-(--ui-success)"
 			: "bg-(--ui-bg-muted) border-(--ui-text-muted)/40 text-(--ui-text-muted)";
 	};
 	const frequencyChipClasses = (f: RecurringFrequency): string =>
 		store.frequencyFilters.includes(f)
-			? "bg-(--ui-info)/15 border-(--ui-info)/40 text-(--ui-info)"
+			? "bg-(--tint-info) border-(--ui-info)/40 text-(--ui-info)"
 			: inactiveChip;
 
 	const vendorOptions = computed<{ label: string, value: number | "all" }[]>(() => [

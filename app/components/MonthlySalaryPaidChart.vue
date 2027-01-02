@@ -36,7 +36,7 @@
 							:x="PADDING_LEFT - 6"
 							:y="tick.y + 3"
 							text-anchor="end"
-							class="fill-(--ui-text-muted) text-[9px] tabular-nums"
+							class="fill-(--ui-text-muted) text-[11px] tabular-nums"
 						>
 							{{ tick.label }}
 						</text>
@@ -70,9 +70,9 @@
 
 						<text
 							:x="m.colX + colWidth / 2"
-							:y="SVG_HEIGHT - 14"
+							:y="SVG_HEIGHT - 17"
 							text-anchor="middle"
-							class="fill-(--ui-text-muted) text-[9px]"
+							class="fill-(--ui-text-muted) text-[11px]"
 						>
 							{{ m.shortLabel }}
 						</text>
@@ -81,7 +81,7 @@
 							:x="m.colX + colWidth / 2"
 							:y="SVG_HEIGHT - 4"
 							text-anchor="middle"
-							class="fill-(--ui-text-muted)/70 text-[8px] tabular-nums"
+							class="fill-(--ui-text-muted) text-[11px] tabular-nums"
 						>
 							{{ m.year }}
 						</text>

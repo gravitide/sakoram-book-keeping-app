@@ -144,7 +144,7 @@
 			<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
 				<UCard class="h-full">
 					<div class="flex items-start justify-between gap-2">
-						<div class="text-xs uppercase tracking-wide text-(--ui-text-muted) leading-tight">
+						<div class="text-xs text-(--ui-text-muted) leading-tight">
 							Output VAT
 						</div>
 						<UIcon name="i-lucide-arrow-down-left" class="size-4 text-(--ui-success)" />
@@ -167,7 +167,7 @@
 
 				<UCard class="h-full">
 					<div class="flex items-start justify-between gap-2">
-						<div class="text-xs uppercase tracking-wide text-(--ui-text-muted) leading-tight">
+						<div class="text-xs text-(--ui-text-muted) leading-tight">
 							Input VAT
 						</div>
 						<UIcon name="i-lucide-arrow-up-right" class="size-4 text-(--ui-error)" />
@@ -185,7 +185,7 @@
 
 				<UCard class="h-full">
 					<div class="flex items-start justify-between gap-2">
-						<div class="text-xs uppercase tracking-wide text-(--ui-text-muted) leading-tight">
+						<div class="text-xs text-(--ui-text-muted) leading-tight">
 							Net VAT {{ totals.netVat >= 0 ? "payable" : "credit" }}
 						</div>
 						<UIcon
@@ -223,7 +223,7 @@
 				</template>
 
 				<table class="w-full text-sm">
-					<thead class="text-left text-xs uppercase tracking-wide text-(--ui-text-muted) border-b border-(--ui-border)">
+					<thead class="text-left text-xs text-(--ui-text-muted) border-b border-(--ui-border)">
 						<tr>
 							<th class="py-2 pl-3 pr-2 font-medium">
 								Line
@@ -313,7 +313,7 @@
 								<span
 									class="tabular-nums px-1.5 rounded-sm"
 									:class="activeTab === t.key
-										? 'bg-(--ui-bg)/20'
+										? 'bg-(--ui-bg)/10'
 										: 'bg-(--ui-bg-muted) text-(--ui-text-muted)'"
 								>
 									{{ tabCounts[t.key] }}
@@ -614,7 +614,7 @@
 
 	function presetClasses(key: DatePresetKey): string {
 		return isPresetActive(key)
-			? "bg-(--ui-info)/15 border-(--ui-info)/40 text-(--ui-info)"
+			? "bg-(--tint-info) border-(--ui-info)/40 text-(--ui-info)"
 			: "border-(--ui-border) text-(--ui-text-muted) hover:border-(--ui-border-accented)";
 	}
 

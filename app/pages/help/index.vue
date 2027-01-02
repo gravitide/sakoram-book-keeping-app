@@ -29,7 +29,7 @@
 					</div>
 					<div class="min-w-0 flex-1">
 						<div class="flex items-center gap-2 mb-0.5">
-							<span class="text-xs uppercase tracking-wide text-(--ui-primary) font-medium">
+							<span class="text-xs text-(--ui-primary) font-medium">
 								Start here
 							</span>
 							<UIcon name="i-lucide-arrow-right" class="size-3.5 text-(--ui-primary)/70" />
@@ -53,7 +53,7 @@
 		</div>
 
 		<div v-for="group in grouped" :key="group.category" class="mb-8">
-			<div class="flex items-center gap-2 mb-3 text-xs uppercase tracking-wide text-(--ui-text-muted)">
+			<div class="flex items-center gap-2 mb-3 text-xs text-(--ui-text-muted)">
 				<UIcon :name="group.icon" class="size-3.5" />
 				{{ group.label }}
 			</div>

@@ -35,7 +35,7 @@
 					<div class="flex items-center gap-3">
 						<div
 							class="size-10 rounded-md flex items-center justify-center shrink-0"
-							:class="isEncrypted ? 'bg-(--ui-success)/15' : 'bg-(--ui-bg-muted)'"
+							:class="isEncrypted ? 'bg-(--tint-success)' : 'bg-(--ui-bg-muted)'"
 						>
 							<UIcon
 								:name="isEncrypted ? 'i-lucide-shield-check' : 'i-lucide-shield-off'"
@@ -64,7 +64,7 @@
 						</div>
 					</template>
 					<div class="space-y-4">
-						<div class="text-sm text-(--ui-warning) bg-(--ui-warning)/10 border border-(--ui-warning)/30 rounded p-3 flex gap-2">
+						<div class="text-sm text-(--ui-warning) bg-(--tint-warning) border border-(--ui-warning)/30 rounded p-3 flex gap-2">
 							<UIcon name="i-lucide-triangle-alert" class="size-4 shrink-0 mt-0.5" />
 							<div>
 								You'll see a <span class="font-semibold">recovery key</span> once, right after enabling.

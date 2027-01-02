@@ -83,7 +83,7 @@
 						nudging the inputs. -->
 					<div class="flex flex-wrap items-start gap-x-4 gap-y-3 pt-1">
 						<div class="flex-1 min-w-[6rem]">
-							<span class="block text-xs font-medium uppercase tracking-wide text-(--ui-text-muted) mb-1">Qty</span>
+							<span class="block text-xs font-medium text-(--ui-text-muted) mb-1">Qty</span>
 							<UInputNumber
 								:model-value="qtyNum(idx)"
 								:step="1"
@@ -95,7 +95,7 @@
 							/>
 						</div>
 						<div class="flex-1 min-w-[5rem]">
-							<span class="block text-xs font-medium uppercase tracking-wide text-(--ui-text-muted) mb-1">Unit</span>
+							<span class="block text-xs font-medium text-(--ui-text-muted) mb-1">Unit</span>
 							<UInput
 								:model-value="line.unit ?? ''"
 								placeholder="pcs"
@@ -105,7 +105,7 @@
 							/>
 						</div>
 						<div class="flex-[1.5] min-w-[9rem]">
-							<span class="block text-xs font-medium uppercase tracking-wide text-(--ui-text-muted) mb-1">Unit price</span>
+							<span class="block text-xs font-medium text-(--ui-text-muted) mb-1">Unit price</span>
 							<MoneyInput
 								:model-value="line.unit_price_cents"
 								:disabled="disabled"
@@ -113,7 +113,7 @@
 							/>
 						</div>
 						<div class="flex-1 min-w-[6rem]">
-							<span class="block text-xs font-medium uppercase tracking-wide text-(--ui-text-muted) mb-1">VAT %</span>
+							<span class="block text-xs font-medium text-(--ui-text-muted) mb-1">VAT %</span>
 							<UInputNumber
 								:model-value="ratePct(idx)"
 								:step="0.01"
@@ -129,7 +129,7 @@
 							its own row below the four inputs (which then span the
 							width) — consistent regardless of window width. -->
 						<div class="w-full text-right tabular-nums mt-1">
-							<span class="text-xs font-medium uppercase tracking-wide text-(--ui-text-muted) mr-2">Total</span>
+							<span class="text-xs font-medium text-(--ui-text-muted) mr-2">Total</span>
 							<span class="font-semibold text-base">{{ formatLKR(lineTotals(line).line_total_cents) }}</span>
 							<div v-if="line.tax_rate_basis_points !== 0" class="text-xs text-(--ui-text-muted) mt-0.5">
 								{{ formatLKR(lineTotals(line).line_subtotal_cents, { withSymbol: false }) }} + {{ formatRate(line.tax_rate_basis_points) }}

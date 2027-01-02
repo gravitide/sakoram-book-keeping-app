@@ -26,7 +26,7 @@
 
 				<div class="flex items-center justify-between gap-4 flex-wrap">
 					<div>
-						<div class="text-xs text-(--ui-text-muted) uppercase tracking-wider">
+						<div class="text-xs text-(--ui-text-muted)">
 							Current size
 						</div>
 						<div class="text-2xl font-semibold tabular-nums">

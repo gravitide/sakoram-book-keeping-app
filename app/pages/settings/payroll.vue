@@ -48,7 +48,7 @@
 					/>
 
 					<div class="rounded-md border border-(--ui-border) bg-(--ui-bg-muted) p-3 text-sm">
-						<div class="text-xs uppercase tracking-wide text-(--ui-text-muted) mb-1">
+						<div class="text-xs text-(--ui-text-muted) mb-1">
 							Preview — {{ previewMonthLabel }}
 						</div>
 						<div class="tabular-nums">
@@ -102,7 +102,7 @@
 					</div>
 
 					<div class="rounded-md border border-(--ui-border) bg-(--ui-bg-muted) p-3 text-sm">
-						<div class="text-xs uppercase tracking-wide text-(--ui-text-muted) mb-1">
+						<div class="text-xs text-(--ui-text-muted) mb-1">
 							Preview — on {{ formatMoney(previewBase) }} liable earnings
 						</div>
 						<div class="tabular-nums">
@@ -144,7 +144,7 @@
 					</div>
 
 					<div class="space-y-2">
-						<div class="text-xs uppercase tracking-wide text-(--ui-text-muted)">
+						<div class="text-xs text-(--ui-text-muted)">
 							Tax bands (on taxable income, after relief)
 						</div>
 						<div
@@ -178,7 +178,7 @@
 
 					<div class="rounded-md border border-(--ui-border) bg-(--ui-bg-muted) p-3 space-y-2 text-sm">
 						<div class="flex items-center justify-between gap-3">
-							<span class="text-xs uppercase tracking-wide text-(--ui-text-muted)">Preview on gross</span>
+							<span class="text-xs text-(--ui-text-muted)">Preview on gross</span>
 							<div class="w-44">
 								<MoneyInput v-model="payePreviewBase" />
 							</div>

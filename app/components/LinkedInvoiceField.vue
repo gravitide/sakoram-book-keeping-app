@@ -180,12 +180,12 @@
 	};
 	const STATUS_ACTIVE_CLASSES: Record<InvoiceStatus, string> = {
 		draft: "bg-(--ui-bg-muted) border-(--ui-text-muted)/40 text-(--ui-text)",
-		sent: "bg-(--ui-info)/15 border-(--ui-info)/40 text-(--ui-info)",
-		partial: "bg-(--ui-warning)/15 border-(--ui-warning)/40 text-(--ui-warning)",
-		paid: "bg-(--ui-success)/15 border-(--ui-success)/40 text-(--ui-success)",
+		sent: "bg-(--tint-info) border-(--ui-info)/40 text-(--ui-info)",
+		partial: "bg-(--tint-warning) border-(--ui-warning)/40 text-(--ui-warning)",
+		paid: "bg-(--tint-success) border-(--ui-success)/40 text-(--ui-success)",
 		// Matches StatusBadge's neutral tone for `credited` (invoices list too).
 		credited: "bg-(--ui-bg-muted) border-(--ui-text-muted)/40 text-(--ui-text-muted)",
-		overdue: "bg-(--ui-error)/15 border-(--ui-error)/40 text-(--ui-error)",
+		overdue: "bg-(--tint-error) border-(--ui-error)/40 text-(--ui-error)",
 		cancelled: "bg-(--ui-bg-muted) border-(--ui-text-muted)/40 text-(--ui-text-muted)"
 	};
 	const inactiveChip = "bg-transparent border-(--ui-border) text-(--ui-text-muted) hover:bg-(--ui-bg-muted) hover:text-(--ui-text)";

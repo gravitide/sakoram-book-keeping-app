@@ -152,7 +152,7 @@
 			v-if="statutoryEnabled && (employer.epfEmployerCents > 0 || employer.etfCents > 0)"
 			class="border-t border-(--ui-border) pt-4 space-y-1 text-sm tabular-nums"
 		>
-			<div class="text-xs uppercase tracking-wide text-(--ui-text-muted)">
+			<div class="text-xs text-(--ui-text-muted)">
 				Employer contributions (not deducted)
 			</div>
 			<div class="flex justify-between">

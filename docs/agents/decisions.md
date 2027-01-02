@@ -364,13 +364,14 @@ to every instance of a component app-wide. We use it for the
 typographic and visual rhythm that would otherwise be sprinkled
 across every page:
 
-- `ui.button.slots.base: "cursor-pointer uppercase tracking-wide
-  !text-xs"` — every UButton renders **uppercase**, with light
-  letter-spacing, at 12px (one step below the per-size variant's
-  default text-sm). Uppercase glyphs hit cap-height on every letter
-  so 12px sits at roughly the optical weight of mixed-case text-sm
-  body. The `!` important modifier is needed because each size
-  variant (md → text-sm) would otherwise win.
+- `ui.button` — **sentence case** at each size's own text size (md
+  14px, sm / xs 12px). Buttons, badges, chips, table headers and
+  section labels were all-caps until v0.174; mixed case reads faster,
+  and capitals at 8–11px were the hardest text in the app. Don't bring
+  `uppercase` back, and keep text at 12px or above (chart axis labels
+  are 11px; the page designer's rulers are smaller). The solid-variant
+  `compoundVariants` raise NuxtUI's hover fill from 75% to 90% so the
+  label stays above 4.5:1.
 - `ui.card.slots.root: "shadow-md shadow-black/10"` — every UCard
   picks up the same softened drop shadow as the floating sidebar.
   Tailwind-merge overrides UCard's default `shadow-sm`.
@@ -383,15 +384,16 @@ across every page:
   so the modal header / supporting text stops drag-selecting (matches
   the rest of the chrome). Form inputs inside the body still pick up
   `user-select:text` via the global rule in main.css.
-- `ui.colors: { primary: "green", neutral: "zinc" }` — the source of
+- `ui.colors: { primary: "cyan", neutral: "zinc" }` — the source of
   the app's accent. Settings → Appearance overrides it at runtime via
   `applyPrimaryColor()` in `app/lib/color-ramp.ts`, which every accent
   call site routes through (the `default.vue` settings watcher and the
   Appearance live preview). Two paths:
   - **A named preset** sets `appConfig.ui.colors.primary`, which is what
     NuxtUI is built for — it emits a `:root` block mapping
-    `--ui-color-primary-{50..950}` onto the Tailwind palette and derives
-    `--ui-primary` from shade 500 (light) / 400 (dark).
+    `--ui-color-primary-{50..950}` onto the Tailwind palette. NuxtUI
+    derives `--ui-primary` from shade 500 / 400; `main.css` overrides
+    that (see "Colour tokens and contrast" below).
   - **A custom hex** can't use that path: NuxtUI needs all eleven steps,
     not one colour. `buildPrimaryRamp()` synthesises them in OKLCH —
     taking only the input's hue and chroma and forcing Tailwind's
@@ -414,9 +416,9 @@ across every page:
     and deliberately does NOT auto-revert, because if it fires we don't
     know what the right colour is.
 
-  Note `bg-primary` compiles to `--color-primary`, which tracks shade
-  **500** in both modes, while `--ui-primary` tracks 400 in dark. Both
-  read from the same ramp, so a custom accent flows to both.
+  `bg-primary` / `text-primary` compile to `--color-primary`, which
+  `main.css` points at `--ui-primary` (same for the status colours), so
+  NuxtUI components and our own `text-(--ui-…)` classes always match.
 
 `<UApp :toaster="{ position: 'top-center' }">` in `app/app.vue`
 pushes every toast to top-centre — keeps them out of the way of the
@@ -425,7 +427,7 @@ sticky save bar pinned bottom-right on every detail / settings page.
 When a future component-wide rule is needed (e.g. "all USelect get a
 border radius nudge"), drop it here rather than chasing per-call
 classes. The exception is **`StatusBadge`** — that's a thin wrapper
-around UBadge with its own min-w + uppercase + tracking, kept as a
+around UBadge with its own min-w, kept as a
 component because the colour-by-status logic doesn't belong in
 config.
 
@@ -478,8 +480,28 @@ of bookkeeping. The light-mode override under `html:not(.dark)` in
 `main.css` swaps `--ui-bg` and its lifted variants for a warm cream
 (`#fbf7ee` page bg, `#f4efe2` cards, `#fffefa` popovers,
 `#ede6d5` hover). Borders shift to a matching warm tone so they
-don't fight the cream. Dark mode keeps NuxtUI's stock zinc — it
-already reads well.
+don't fight the cream. Dark mode keeps NuxtUI's stock zinc surfaces.
+
+### Colour tokens and contrast
+
+The target is WCAG 2.2 AA: 4.5:1 for text in both themes, for every accent
+a business can pick, custom ones included.
+`app/lib/theme-contrast.test.ts` reads `main.css` and fails below that.
+
+- **Light theme uses the dark end of each palette** (shade 800; 700 for
+  info, between the two for error). NuxtUI's default 500 measured 1.6
+  (yellow) to 3.8 (red) on cream, and even 700 fails once the text sits on
+  a tint of itself.
+- **`--tint-success | warning | info | error`** are the pale fills behind
+  status text. Use `bg-(--tint-warning)`, not `bg-(--ui-warning)/15`: a
+  tint of the dark shade looks muddy on cream, so these start from the
+  bright one.
+- **Text on a filled chip is `text-(--ui-bg)`**, never `text-white`: dark
+  mode's fills are light.
+- **Petrol is the default accent** (stored as `cyan`, Tailwind's scale at
+  its dark end). It was red, which also means overdue, expense and delete.
+  Migration 0058 moved businesses on red across once and left PDF colours
+  alone.
 
 The picker on `/settings/appearance` uses `useColorMode()` from
 `@nuxtjs/color-mode` (transitive of `@nuxt/ui`), with three values:

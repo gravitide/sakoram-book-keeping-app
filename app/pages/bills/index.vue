@@ -96,7 +96,7 @@
 							<template #content>
 								<div class="p-4 w-[420px] space-y-4">
 									<div>
-										<div class="text-xs font-medium uppercase tracking-wider text-(--ui-text-muted) mb-1.5 flex items-center gap-1.5">
+										<div class="text-xs font-medium text-(--ui-text-muted) mb-1.5 flex items-center gap-1.5">
 											<UIcon name="i-lucide-calendar" class="size-3.5" />
 											Issue date
 										</div>
@@ -106,7 +106,7 @@
 										/>
 									</div>
 									<div>
-										<div class="text-xs font-medium uppercase tracking-wider text-(--ui-text-muted) mb-1.5 flex items-center gap-1.5">
+										<div class="text-xs font-medium text-(--ui-text-muted) mb-1.5 flex items-center gap-1.5">
 											<UIcon name="i-lucide-calendar-clock" class="size-3.5" />
 											Due date
 										</div>
@@ -614,10 +614,10 @@
 		cancelled: "Cancelled"
 	};
 	const STATUS_ACTIVE_CLASSES: Record<BillStatus, string> = {
-		unpaid: "bg-(--ui-warning)/15 border-(--ui-warning)/40 text-(--ui-warning)",
-		partial: "bg-(--ui-warning)/15 border-(--ui-warning)/40 text-(--ui-warning)",
-		paid: "bg-(--ui-success)/15 border-(--ui-success)/40 text-(--ui-success)",
-		overdue: "bg-(--ui-error)/15 border-(--ui-error)/40 text-(--ui-error)",
+		unpaid: "bg-(--tint-warning) border-(--ui-warning)/40 text-(--ui-warning)",
+		partial: "bg-(--tint-warning) border-(--ui-warning)/40 text-(--ui-warning)",
+		paid: "bg-(--tint-success) border-(--ui-success)/40 text-(--ui-success)",
+		overdue: "bg-(--tint-error) border-(--ui-error)/40 text-(--ui-error)",
 		cancelled: "bg-(--ui-bg-muted) border-(--ui-text-muted)/40 text-(--ui-text-muted)"
 	};
 	const inactiveChip = "bg-transparent border-(--ui-border) text-(--ui-text-muted) hover:bg-(--ui-bg-muted) hover:text-(--ui-text)";
@@ -673,7 +673,7 @@
 	};
 	const datePresetClasses = (key: DatePresetKey): string =>
 		isDatePresetActive(key)
-			? "bg-(--ui-info)/15 border-(--ui-info)/40 text-(--ui-info)"
+			? "bg-(--tint-info) border-(--ui-info)/40 text-(--ui-info)"
 			: inactiveChip;
 
 	// --- Row selection (for bulk PDF) -------------------------------------

@@ -61,7 +61,7 @@
 							Has outstanding
 							<span
 								v-if="clientStats.outstandingClients > 0"
-								class="ml-1 text-[10px] opacity-75 tabular-nums"
+								class="ml-1 text-xs tabular-nums"
 							>
 								({{ clientStats.outstandingClients }})
 							</span>

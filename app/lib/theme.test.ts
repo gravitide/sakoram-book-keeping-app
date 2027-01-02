@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isHexColor, THEME_COLORS, themeHex, uiFontStack } from "./theme";
+import { DEFAULT_THEME_COLOR, isHexColor, THEME_COLORS, themeHex, uiFontStack } from "./theme";
 
 describe("isHexColor", () => {
 	it("accepts 6-digit and 3-digit hex, case-insensitively", () => {
@@ -39,17 +39,23 @@ describe("themeHex", () => {
 	});
 
 	// The whole point of the passthrough: without it these would silently
-	// render the red fallback on every generated PDF.
-	it("does not fall back to red for a valid custom hex", () => {
-		expect(themeHex("#000000")).not.toBe("#ef4444");
+	// render the fallback on every generated PDF.
+	it("does not fall back for a valid custom hex", () => {
+		expect(themeHex("#000000")).toBe("#000000");
 		expect(themeHex("#fff")).toBe("#fff");
 	});
 
-	it("falls back to red for malformed or unknown values", () => {
-		expect(themeHex("#12345")).toBe("#ef4444");
-		expect(themeHex("nonsense")).toBe("#ef4444");
-		expect(themeHex(null)).toBe("#ef4444");
-		expect(themeHex(undefined)).toBe("#ef4444");
+	it("falls back to Petrol for malformed or unknown values", () => {
+		const petrol = THEME_COLORS.find((c) => c.label === "Petrol")?.hex;
+		expect(petrol).toBeDefined();
+		for (const v of ["#12345", "nonsense", null, undefined]) expect(themeHex(v)).toBe(petrol);
+	});
+});
+
+describe("default theme colour", () => {
+	it("is not red, which means overdue, expense and delete", () => {
+		expect(DEFAULT_THEME_COLOR).toBe("cyan");
+		expect(THEME_COLORS.find((c) => c.value === DEFAULT_THEME_COLOR)?.label).toBe("Petrol");
 	});
 });
 

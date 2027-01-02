@@ -445,7 +445,7 @@
 					<div>Recording a payment opens a pre-filled voucher form.</div>
 				</div>
 				<table v-else class="w-full text-sm">
-					<thead class="text-left text-xs uppercase tracking-wide text-(--ui-text-muted) border-b border-(--ui-border)">
+					<thead class="text-left text-xs text-(--ui-text-muted) border-b border-(--ui-border)">
 						<tr>
 							<th class="py-2 pl-3 pr-2 font-medium">
 								Voucher
@@ -509,7 +509,7 @@
 				</template>
 
 				<table class="w-full text-sm">
-					<thead class="text-left text-xs uppercase tracking-wide text-(--ui-text-muted) border-b border-(--ui-border)">
+					<thead class="text-left text-xs text-(--ui-text-muted) border-b border-(--ui-border)">
 						<tr>
 							<th class="py-2 pl-3 pr-2 font-medium">
 								Number
@@ -605,7 +605,7 @@
 						number {{ invoice.number }} will not be reused — it'll show
 						as a gap in your sequence.
 					</p>
-					<div v-if="!isDraft" class="rounded-md border border-(--ui-warning)/40 bg-(--ui-warning)/10 p-3 space-y-2">
+					<div v-if="!isDraft" class="rounded-md border border-(--ui-warning)/40 bg-(--tint-warning) p-3 space-y-2">
 						<p class="font-medium text-(--ui-text)">
 							This invoice has been issued ({{ status }}<span v-if="paidCents > 0">, {{ formatLKR(paidCents) }} received</span>).
 						</p>
