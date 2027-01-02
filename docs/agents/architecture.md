@@ -186,7 +186,7 @@ sakoram_app/
 │     ├─ drive_backup.ts              ← per-INSTALL Google Drive backup state (status / busy / progress) bridging the `drive_*` commands; works on the welcome screen with no active tenant
 │     └─ tenants.ts                   ← bridges JS to Rust tenant registry
 └─ src-tauri/
-   ├─ Cargo.toml                      ← Rust deps (tauri 2.10, sqlx 0.8, zip 2, qpdf 0.3 vendored)
+   ├─ Cargo.toml                      ← Rust deps (tauri 2.12, sqlx 0.8, zip 2, qpdf 0.3 vendored)
    ├─ tauri.conf.json                 ← productName, identifier, sidecars, capabilities, decorations: false (Windows-shaped)
    ├─ tauri.macos.conf.json           ← macOS overlay: decorations:true + titleBarStyle:"Overlay" so OS-drawn traffic lights stay visible while our custom titlebar paints behind them. Tauri 2 deep-merges this onto tauri.conf.json for macOS builds.
    ├─ capabilities/
