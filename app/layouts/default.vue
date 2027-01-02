@@ -80,7 +80,7 @@
 									:class="isOpen(block.key) ? '' : '-rotate-90'"
 								/>
 							</button>
-							<div v-else-if="block.label" class="px-3 pt-2 pb-0.5 text-xs font-semibold text-(--ui-text-muted) select-none">
+							<div v-else-if="block.label" class="px-3 pt-2 pb-0.5 text-xs font-semibold uppercase tracking-wide text-(--ui-text-muted) select-none">
 								{{ block.label }}
 							</div>
 
@@ -91,7 +91,7 @@
 								<template v-for="(item, i) in block.items" :key="item.to">
 									<div
 										v-if="item.group && item.group !== block.items[i - 1]?.group"
-										class="px-3 pt-2 pb-0.5 text-xs font-semibold text-(--ui-text-muted) select-none"
+										class="px-3 pt-2 pb-0.5 text-xs font-semibold uppercase tracking-wide text-(--ui-text-muted) select-none"
 									>
 										{{ item.group }}
 									</div>

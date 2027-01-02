@@ -367,8 +367,11 @@ across every page:
   14px, sm / xs 12px). Buttons, badges, chips, table headers and
   section labels were all-caps until v0.174; mixed case reads faster,
   and capitals at 8–11px were the hardest text in the app. Don't bring
-  `uppercase` back, and keep text at 12px or above (chart axis labels
-  are 11px; the page designer's rulers are smaller). The solid-variant
+  `uppercase` back, except on the sidebar's section headings (SALES,
+  PURCHASES, …), which the user asked for in v0.178: one short word each,
+  12px, and the capitals set them apart from the links. Also keep text
+  at 12px or above (chart axis labels are 11px; the page designer's
+  rulers are smaller). The solid-variant
   `compoundVariants` raise NuxtUI's hover fill from 75% to 90% so the
   label stays above 4.5:1.
 - `ui.card.slots.root: "shadow-md shadow-black/10"` — every UCard
