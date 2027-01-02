@@ -65,7 +65,7 @@
 					Pick the <strong>employee</strong>. The payslip number auto-allocates (e.g. <span class="font-mono text-xs">PSL-0027</span>).
 				</li>
 				<li>
-					Set the three dates: <strong>period start</strong>, <strong>period end</strong>, <strong>pay date</strong>. By default they're filled from your payroll cycle settings (Settings → Payroll); adjust if this is a partial period.
+					Set the three dates: <strong>period start</strong>, <strong>period end</strong>, <strong>pay date</strong>. By default they're filled from your payroll cycle settings (Payroll → Settings); adjust if this is a partial period.
 				</li>
 				<li>
 					Add <strong>earnings</strong> lines. Sakoram seeds a "Basic" line for you with the employee's basic salary. Add allowances / overtime / bonus as additional earning lines.

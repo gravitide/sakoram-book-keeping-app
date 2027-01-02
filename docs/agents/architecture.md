@@ -13,7 +13,7 @@ sakoram_app/
 ├─ app/
 │  ├─ app.config.ts                   ← global NuxtUI overrides: primary green / neutral zinc, uppercase + small button text, shadowed UCard, w-full inputs, cursor-pointer buttons
 │  ├─ layouts/
-│  │  ├─ default.vue                  ← TitleBar + floating sidebar + main content
+│  │  ├─ default.vue                  ← TitleBar + floating sidebar (links in lib/nav.ts) + main content + Ctrl+K search
 │  │  ├─ welcome.vue                  ← TitleBar + minimal centered content
 │  │  ├─ help-window.vue              ← the Help window's layout (listens for `help:navigate`)
 │  │  └─ designer-window.vue          ← the page designer window's layout: TitleBar without the business-level buttons + `useAppTheme()` (each window is its own Nuxt app and applies the theme itself)
@@ -338,96 +338,77 @@ Notable allowances:
 
 ---
 
-## Sidebar grouping
+## Sidebar and Ctrl+K search
+
+**The links live in `app/lib/nav.ts`** (`NAV`), read by both the sidebar
+(`default.vue`) and search (`CommandSearch.vue`). Add a page there and it
+appears in both.
 
 ```
-Dashboard
-Calendar              ← month-grid view of every upcoming due date
+Search                  ← opens the Ctrl+K dialog
+Dashboard · Calendar
+Sales                   Quotes · Invoices · Recurring invoices · Credit notes · Clients
+Purchases               Bills · Recurring bills · Vendors · Bill categories
+Banking                 Vouchers · Reconcile
 ─── (divider)
-Quotes
-Invoices
-Recurring             ← /recurring-invoices — invoice templates that generate drafts on a user-initiated cadence
-Credit notes          ← /credit-notes — negative invoices for refunds / returns; optional link to source invoice
-Bills
-Recurring bills       ← /recurring-bills — vendor-side mirror of /recurring-invoices; generates real unpaid bills (not drafts) on a user-initiated cadence
-Vouchers
-Reconcile             ← /reconcile — bank reconciliation; import CSV statement, match rows to vouchers, create vouchers from unmatched rows
-─── (divider)
-Payroll               ← group (expand/collapse only — no page of its own)
-  ├─ Dashboard       ← /payroll/dashboard — cycle / KPIs / MoM chart / recent runs
-  ├─ Employees
-  ├─ Payslips
-  └─ Settings        ← /settings/payroll — cycle template (period_start_day / period_end_day / pay_day)
-─── (divider)
-Reports               ← group; aggregate views over the books (no editing)
-  ├─ Profit & Loss   ← /reports/profit-loss — income − bills − payroll, accrual
-  ├─ VAT             ← /reports/vat — output VAT − input VAT, net payable for the period
-  ├─ Aged receivables ← /reports/aged-receivables — open-invoice snapshot by days past due
-  ├─ Aged payables    ← /reports/aged-payables    — open-bill mirror, per-vendor breakdown
-  └─ Cash flow        ← /reports/cash-flow        — receipts in − payments out by month (cash basis)
-─── (divider)
-Lists                 ← group (expand/collapse only)
-  ├─ Clients         ← /clients
-  ├─ Vendors         ← /vendors
-  └─ Bill categories ← /categories
-─── (divider)
-Business                ← per-business config (mostly exported in backups)
-  ├─ Business details
-  ├─ PDF
-  │   ├─ Page                ← third-level in-page #anchors (pdf-settings-sections.ts),
-  │   └─ Design                 shown only while /settings/pdf is the active route;
-  │                             the page itself is edited in the designer window
-  └─ Security             ← all security for this business in one place
-      ├─ Database            ← #encryption — at-rest DB password (per-business vault)
-      └─ PDF protection      ← #pdf-protection — owner password on generated PDFs
-─── (divider)
-Settings                ← app-wide prefs + multi-tenant administration
-  ├─ Appearance
-  │   ├─ UI font             ← same in-page #anchor pattern as PDF,
-  │   ├─ Theme color            shown only on /settings/appearance
-  │   ├─ Theme
-  │   └─ Zoom
-  ├─ Businesses
-  ├─ Backup             ← /settings/backup — Google Drive backup (DriveBackupCard)
-  └─ Developer          ← /settings/developer — per-machine developer options (breakpoint badge); off by default in every build
-─── (divider)
-Help                  ← /help — in-app library of bookkeeping explainers + how-to guides. Per-page `?` icon (HelpButton) drops users into the relevant topic via modal; this entry exposes the full library.
+Letters
+Payroll   ▸             Dashboard · Employees · Payslips · Settings (/settings/payroll)
+Reports   ▸             Profit & Loss · VAT · Aged receivables / payables · Cash flow
+                        · Sales by client · Expenses by vendor · Payroll register
+Settings  ▸  This business   Business details · Quotes & invoices · PDF · Letters
+                             · Security · Maintenance
+             The app         Appearance · Businesses · Backup · Developer
+─── footer              wordmark · Help (own window) · About
 ```
 
-URLs all live under `/settings/*` regardless of group — only the
-sidebar grouping splits them. The **Business** group is per-business
-data/config (mostly travels with the export bundle); the **Settings**
-group is app-wide UI prefs (Appearance, per-machine) + multi-tenant
-admin (Businesses) that don't belong to any single business.
+- **Everything above the ▸ groups is always visible, and it all fits without
+  scrolling at the default 1280×800 window.** That is the point of the layout:
+  `nav.test.ts` caps the always-visible links at 14. Rows are 28px.
+- **Settings holds two kinds of settings** under small headings: "This
+  business" (belongs to the open business, mostly travels with its backup) and
+  "The app" (per machine, or covers every business). URLs are all
+  `/settings/*`.
+- **Security page** holds *both* kinds of protection: `#encryption` (at-rest
+  database password, see docs/agents/tenancy-and-encryption.md) and
+  `#pdf-protection` (owner password on generated PDFs,
+  `company_settings.pdf_protect_*`). The two passwords are unrelated.
 
-**Security page** (`/settings/security`, Business group) holds *both*
-kinds of business protection, on two `#anchor` sections: `#encryption`
-(at-rest database password — the per-business vault, see
-docs/agents/tenancy-and-encryption.md) and `#pdf-protection` (owner password applied to
-generated PDFs). The two passwords are unrelated. PDF protection lives
-on `company_settings.pdf_protect_*`; the PDF settings page keeps a
-pointer link to it.
+**A block with `collapsible` is a GROUP, not a page** (since v0.160.6). The row
+only opens and closes its links. The old `/payroll`, `/reports`, `/lists`
+landing pages were deleted; don't reintroduce them. Groups start closed. One is
+open when the user opened it (remembered in localStorage,
+`sakoram.ui.openNavGroups`) or while they are on one of its pages; the second
+kind closes by itself on leaving. The rules are `isGroupOpen` / `toggleGroup` in
+`nav.ts`. Opening a group scrolls it into view, since the groups sit at the
+bottom.
 
-**A nav item with `children` is a GROUP, not a page** (since v0.160.6).
-The whole row is one button that only expands / collapses its children
-(chevron right = collapsed, down = expanded); it has a stable `key`
-instead of a `to`, and the old `/payroll`, `/reports`, `/lists` landing
-card-grid pages were deleted — don't reintroduce them or a "Back to
-Reports" link. The group label tints primary while one of its children
-is the active route (`isGroupActive`, prefix match so `/employees/12`
-counts), and navigating into a collapsed group's page re-opens it
-(`expandActiveGroup`, on route change only, so a manual collapse sticks).
-Collapsed keys persist to localStorage (`sidebar-collapsed-groups`).
+**Active link** is a path-prefix match (`isLinkActive`), so `/invoices/12` marks
+Invoices. The pages are flat routes, which Vue Router's own `active-class`
+doesn't treat as nested.
 
-The sidebar nav supports three levels: top-level items, `children`
-(collapsible per group), and an optional third level of `sections` — in-page
-`#anchor` links that appear under a child only while that child's own
-route is active (currently PDF and Appearance). Section links scroll
-to the matching card; the active section is matched on `route.hash`.
-Each target card is wrapped in an `id`'d `<div>` with `scroll-mt-*`,
-and `scrollToSection()` in `default.vue` does the scroll by hand
-(the main content scrolls in its own container, so Vue Router's
-window-level hash handling doesn't reach it).
+**Sections** are in-page `#anchor` links shown under a settings page only while
+on it. Each target is an `id`'d element with `scroll-mt-*`. Main content scrolls
+in its own container, so Vue Router's hash handling doesn't reach it:
+`scrollToSection()` in `default.vue` scrolls by hand, and the `route.path` watch
+does the same when arriving from another page with a hash.
+
+**Ctrl+K search** (`CommandSearch.vue`, mounted once in the default layout; the
+open flag is `useCommandSearch()`):
+
+- Finds pages and sections (`pageEntries`), "New …" actions (`NEW_ACTIONS`, via
+  the pages' `?new=1` triggers) and records.
+- Records come from one `UNION ALL` statement, `buildRecordSearch` in
+  `app/lib/global-search.ts`. It searches the names stored ON the document, not
+  the address book. `bun run verify:sql` runs the real statement. Adding a
+  record type = one entry in `SOURCES`.
+- It shows only the state a record stores (draft, cancelled, archived, paused).
+  Paid and overdue are derived, and a copy of that logic here would be one more
+  to keep in step.
+- All matching is ours, so every group is `ignoreFilter`. Records arrive after
+  the keystroke: the component highlights the first one itself and holds an
+  early Enter until they are in.
+- It doesn't open over another dialog: pages are kept alive, so leaving from
+  under a dialog would strand it open.
 
 The sidebar itself is a floating card (`m-2 mt-0 rounded-lg shadow-lg`)
 sitting against the floor of the titlebar; main content is flush with

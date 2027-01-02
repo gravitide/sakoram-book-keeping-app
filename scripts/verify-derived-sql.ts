@@ -24,6 +24,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { Database } from "bun:sqlite";
 import { billDerivedFrom, clientDerivedFrom, invoiceDerivedFrom } from "../app/lib/derived-status.ts";
+import { buildRecordSearch } from "../app/lib/global-search.ts";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MIGRATIONS = join(REPO, "src-tauri/migrations");
@@ -248,6 +249,31 @@ for (const [theme, pdf, wantTheme, wantPdf] of [
 	check(`PDF ${pdf ?? "unset"} → ${wantPdf ?? "unset"}`, row.pdf_theme_color, wantPdf);
 }
 check("fresh business starts on Petrol", (db.query(`SELECT theme_color FROM company_settings`).get() as { theme_color: string }).theme_color, "cyan");
+
+// --- 15. Ctrl+K record search: the real builder, every table it reads -----
+console.log("\n-- Ctrl+K record search --");
+{
+	const s = new Database(":memory:");
+	for (const f of files) s.exec(readFileSync(join(MIGRATIONS, f), "utf8"));
+	s.exec(`
+		INSERT INTO clients (id, name, phone, is_archived) VALUES (1, 'Galle Hotels Ltd', '0778 888', 0), (2, 'Old Galle Cafe', NULL, 1), (3, '50% Off Store', NULL, 0);
+		INSERT INTO invoices (id, number, client_id, client_snapshot, client_name, issue_date, due_date, status, total_cents, subtotal_cents, tax_cents) VALUES
+			(1, 'INV-0008', 1, '{}', 'Galle Hotels Ltd', '2026-01-01', '2026-02-01', 'sent', 100, 100, 0),
+			(2, 'INV-0018', 1, '{}', 'Galle Hotels Ltd', '2026-03-01', '2026-04-01', 'draft', 200, 200, 0),
+			(3, 'INV-0028', 1, '{}', 'Galle Hotels Ltd', '2026-05-01', '2026-06-01', 'cancelled', 300, 300, 0);
+	`);
+	const find = (q: string) => {
+		const built = buildRecordSearch(q)!;
+		const rows = s.query(built.sql).all(...built.params as string[]) as { kind: string, title: string, state: string | null }[];
+		return rows.map((r) => `${r.title}${r.state ? ` (${r.state})` : ""}`).join(", ");
+	};
+	check("inv-8 finds the exact number first", find("inv-8"), "INV-0008, INV-0028 (cancelled), INV-0018 (draft)");
+	check("every word must match", find("hotels 18"), "INV-0018 (draft)");
+	check("a name that starts with the search comes first, archived is marked", find("galle").startsWith("Galle Hotels Ltd, Old Galle Cafe (archived)"), true);
+	check("a single digit does not search phone numbers", find("8").includes("Galle"), false);
+	check("% is a plain character", find("50%"), "50% Off Store");
+	check("nothing found", find("zzz"), "");
+}
 
 console.log(`\n${failures === 0 ? "ALL CHECKS PASSED" : `${failures} CHECK(S) FAILED`}`);
 process.exit(failures === 0 ? 0 : 1);

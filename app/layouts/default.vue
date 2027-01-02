@@ -40,129 +40,114 @@
 					</button>
 				</UDropdownMenu>
 
+				<!-- Looks like a field, opens the Ctrl+K dialog. -->
+				<button
+					type="button"
+					class="mx-2 mt-2 mb-1 flex items-center gap-2 h-8 px-3 rounded-md border border-(--ui-border) bg-(--ui-bg-muted) text-sm text-(--ui-text-muted) hover:text-(--ui-text) hover:border-(--ui-border-accented) cursor-pointer"
+					aria-keyshortcuts="Control+K Meta+K"
+					@click="searchOpen = true"
+				>
+					<UIcon name="i-lucide-search" class="size-4" />
+					Search
+					<span class="ml-auto flex items-center gap-0.5" aria-hidden="true"><UKbd value="meta" size="sm" /><UKbd value="K" size="sm" /></span>
+				</button>
+
 				<OverlayScrollbar class="flex-1 min-h-0">
-					<nav class="p-2 space-y-1">
-						<template v-for="item in nav" :key="item.to ?? item.key ?? item.label">
-							<!-- Optional rule above this item to break the list into
-					logical groups (documents / contacts / settings). -->
-							<div
-								v-if="item.divider"
-								class="my-2 border-t border-(--ui-border)"
-								aria-hidden="true"
-							/>
-							<!-- Section heading: a non-clickable label that groups the items
-								below it by money-flow direction (INCOMING / OUTGOING / BANKING). -->
-							<div
-								v-if="item.heading"
-								class="px-3 pt-3 pb-1 text-xs font-semibold text-(--ui-text-dimmed) select-none"
-							>
-								{{ item.label }}
-							</div>
-							<!-- Two flavours: navigation items (item.to) render
-							as NuxtLink, action items (item.action) render
-							as a button. The action flavour is currently
-							only used by the Help item which spawns a
-							separate Tauri WebviewWindow instead of
-							navigating — see useHelpWindow. -->
+					<!-- The links themselves are in app/lib/nav.ts. Rows are 28px so that
+						every block fits without scrolling at the default window size. -->
+					<nav ref="navEl" class="p-2" aria-label="Main">
+						<div
+							v-for="block in NAV"
+							:key="block.key"
+							:data-block="block.key"
+							:class="block.divider ? 'mt-2 pt-2 border-t border-(--ui-border)' : ''"
+						>
+							<!-- A group: the whole row opens and closes its links and never
+								navigates. The label is tinted while you are on one of its
+								pages, so a closed group still shows where you are. -->
 							<button
-								v-else-if="item.action"
+								v-if="block.collapsible"
 								type="button"
-								class="w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm text-(--ui-text-muted) hover:bg-(--ui-bg-elevated) hover:text-(--ui-text) cursor-pointer text-left"
-								@click="item.action"
+								class="w-full text-left cursor-pointer" :class="[ROW, activeKey === block.key ? 'text-(--ui-primary) font-medium' : ROW_IDLE]"
+								:aria-expanded="isOpen(block.key)"
+								@click="onToggleGroup(block.key)"
 							>
-								<UIcon :name="item.icon" class="size-4" />
-								{{ item.label }}
-							</button>
-							<!-- Group parent (has children): the whole row is one button
-							that only collapses/expands the sub-items — it never
-							navigates (groups have no page of their own). The label
-							tints primary while one of its children is the active
-							route, so a collapsed group still shows where you are.
-							Collapsed state is persisted per group `key` to
-							localStorage. -->
-							<button
-								v-else-if="item.children"
-								type="button"
-								class="w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm hover:bg-(--ui-bg-elevated) cursor-pointer text-left"
-								:class="isGroupActive(item)
-									? 'text-(--ui-primary) font-medium'
-									: 'text-(--ui-text-muted) hover:text-(--ui-text)'"
-								:aria-expanded="!isGroupCollapsed(item.key)"
-								@click="toggleGroup(item.key)"
-							>
-								<UIcon :name="item.icon" class="size-4" />
-								{{ item.label }}
+								<UIcon :name="block.icon!" class="size-4 shrink-0" />
+								{{ block.label }}
 								<UIcon
 									name="i-lucide-chevron-down"
 									class="size-4 ml-auto shrink-0 transition-transform"
-									:class="isGroupCollapsed(item.key) ? '-rotate-90' : ''"
+									:class="isOpen(block.key) ? '' : '-rotate-90'"
 								/>
 							</button>
-							<NuxtLink
-								v-else
-								:to="item.to"
-								class="flex items-center gap-2 px-3 py-2 rounded-md text-sm text-(--ui-text-muted) hover:bg-(--ui-bg-elevated) hover:text-(--ui-text)"
-								active-class="!bg-(--ui-primary)/10 !text-(--ui-primary) font-medium"
-								exact-active-class="!bg-(--ui-primary)/10 !text-(--ui-primary) font-medium"
-							>
-								<UIcon :name="item.icon" class="size-4" />
-								{{ item.label }}
-							</NuxtLink>
+							<div v-else-if="block.label" class="px-3 pt-2 pb-0.5 text-xs font-semibold text-(--ui-text-muted) select-none">
+								{{ block.label }}
+							</div>
 
-							<!-- Sub-items: collapsible per group via the group button above. -->
-							<div v-if="item.children && !isGroupCollapsed(item.key)" class="ml-3 pl-3 border-l border-(--ui-border) space-y-1">
-								<template v-for="child in item.children" :key="child.to">
-									<NuxtLink
-										:to="child.to"
-										class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm text-(--ui-text-muted) hover:bg-(--ui-bg-elevated) hover:text-(--ui-text)"
-										active-class="!text-(--ui-primary) font-medium"
+							<div
+								v-if="!block.collapsible || isOpen(block.key)"
+								:class="block.collapsible ? 'ml-5 pl-2 border-l border-(--ui-border)' : ''"
+							>
+								<template v-for="(item, i) in block.items" :key="item.to">
+									<div
+										v-if="item.group && item.group !== block.items[i - 1]?.group"
+										class="px-3 pt-2 pb-0.5 text-xs font-semibold text-(--ui-text-muted) select-none"
 									>
-										<UIcon :name="child.icon" class="size-3.5" />
-										{{ child.label }}
+										{{ item.group }}
+									</div>
+									<NuxtLink
+										:to="item.to"
+										:class="[ROW, isLinkActive(item.to, route.path) ? 'bg-(--ui-primary)/10 text-(--ui-primary) font-medium' : ROW_IDLE]"
+										:data-active="isLinkActive(item.to, route.path) || undefined"
+									>
+										<UIcon :name="item.icon" class="size-4 shrink-0" />
+										<span class="truncate">{{ item.label }}</span>
 									</NuxtLink>
 
-									<!-- Third level: in-page section anchors. Shown only while
-							the user is on this child's own page, so the Settings
-							group doesn't balloon on every other route. The active
-							section is matched on the URL hash. -->
+									<!-- Sections of the page, only while on it. -->
 									<div
-										v-if="child.sections && route.path === child.to"
-										class="ml-3 pl-3 border-l border-(--ui-border) space-y-0.5 mt-0.5"
+										v-if="item.sections && route.path === item.to"
+										class="ml-5 pl-2 border-l border-(--ui-border) my-0.5"
 									>
 										<NuxtLink
-											v-for="section in sectionsOf(child)"
+											v-for="section in item.sections"
 											:key="section.hash"
-											:to="`${child.to}${section.hash}`"
-											class="flex items-center gap-2 px-3 py-1 rounded-md text-xs hover:bg-(--ui-bg-elevated) hover:text-(--ui-text)"
-											:class="route.hash === section.hash
-												? '!text-(--ui-primary) font-medium'
-												: 'text-(--ui-text-muted)'"
+											:to="`${item.to}${section.hash}`"
+											class="flex items-center gap-2 px-3 py-1 rounded-md text-xs hover:bg-(--ui-bg-elevated)"
+											:class="route.hash === section.hash ? 'text-(--ui-primary) font-medium' : ROW_IDLE"
 											@click="scrollToSection(section.hash)"
 										>
-											<UIcon :name="section.icon" class="size-3" />
+											<UIcon :name="section.icon" class="size-3 shrink-0" />
 											{{ section.label }}
 										</NuxtLink>
 									</div>
 								</template>
 							</div>
-						</template>
+						</div>
 					</nav>
 				</OverlayScrollbar>
 
-				<div class="px-4 py-3 border-t border-(--ui-border) flex items-center justify-between gap-2">
-					<!-- Wordmark replaces the version label as the footer
-						identity. The PNG/SVG is drawn for a light background;
-						in dark mode we invert + hue-rotate 180° so the dark
-						strokes read as light while the coloured glyph flips
-						back to its original hue. `title` keeps the version
-						readable on hover for the user who wants it. -->
+				<div class="pl-4 pr-2 py-2 border-t border-(--ui-border) flex items-center gap-1">
+					<!-- The wordmark is drawn for a light background; in dark mode
+						invert + hue-rotate 180° turns the strokes light and brings the
+						coloured glyph back to its own hue. The version is on hover. -->
 					<img
 						:src="sakoramLogo"
 						alt="Sakoram"
 						:title="`Sakoram - The desktop bookkeeper! · v${appVersion}`"
-						class="h-5 w-auto select-none dark:invert dark:hue-rotate-180"
+						class="h-5 w-auto mr-auto select-none dark:invert dark:hue-rotate-180"
 						draggable="false"
 					>
+					<!-- Help opens its own window, see useHelpWindow. -->
+					<UButton
+						icon="i-lucide-book-open"
+						size="xs"
+						variant="ghost"
+						color="neutral"
+						@click="helpWindow.openHelpWindow()"
+					>
+						Help
+					</UButton>
 					<UButton
 						icon="i-lucide-info"
 						size="xs"
@@ -380,6 +365,7 @@
 		<!-- Opt-in floating chip showing the active Tailwind breakpoint +
 			viewport width. Self-gates on the Settings → Developer switch. -->
 		<BreakpointBadge />
+		<CommandSearch />
 	</div>
 </template>
 
@@ -387,6 +373,7 @@
 // Layout mounts before any page; ensure the singleton settings row is loaded
 // once for the whole app. Subsequent calls from pages no-op.
 
+	import type { NavGroupState } from "~/lib/nav";
 	import { open as openDialog } from "@tauri-apps/plugin-dialog";
 	import { open as openExternal } from "@tauri-apps/plugin-shell";
 	import pkg from "~~/package.json";
@@ -395,7 +382,7 @@
 	import sakoramLogo from "~/assets/sakoram-wordmark.svg?url";
 	import { useHelpWindow } from "~/composables/useHelpWindow";
 	import { FONT_LICENCE_NAME, FONT_LICENCE_URL, FONT_LICENCES } from "~/lib/font-licences";
-	import { pdfSettingsSections } from "~/lib/pdf-settings-sections";
+	import { activeGroupKey, isGroupOpen, isLinkActive, NAV, toggleGroup } from "~/lib/nav";
 	import { useSettingsStore } from "~/stores/settings";
 	import { useTenantsStore } from "~/stores/tenants";
 
@@ -427,6 +414,7 @@
 	const tenants = useTenantsStore();
 	const router = useRouter();
 	const { sidebarCollapsed } = useUiState();
+	const searchOpen = useCommandSearch();
 	const toast = useToast();
 
 	// Open an existing business folder from anywhere in the app: pick the
@@ -550,251 +538,54 @@
 	// hash links — the third-level section anchors on /settings/pdf and
 	// /settings/appearance — from triggering an unwanted top-snap.
 	const mainEl = ref<HTMLElement | null>(null);
-	watch(() => route.path, () => {
+	watch(() => route.path, async () => {
 		mainEl.value?.scrollTo({ top: 0 });
+		// A link to a section of another page: the page may still be loading, so
+		// give the section a second to appear.
+		const { path, hash } = route;
+		if (!hash) return;
+		for (let tries = 0; tries < 10; tries++) {
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			if (route.path !== path) return;
+			if (document.getElementById(hash.slice(1))) return scrollToSection(hash);
+		}
 	});
 
-	// Sidebar nav. Group order: Dashboard → documents (quotes/invoices/
-	// bills/vouchers) → payroll → reports → lists → settings. `divider: true`
-	// draws a thin rule above the item so the eye can pick out group
-	// boundaries without reading every label.
-	//
-	// An item with `children` is a GROUP: a pure expand/collapse button with
-	// no page of its own (no `to`), identified by a stable `key`.
-	// A child may carry `sections`: in-page #anchors rendered as a third
-	// level, shown only when the user is on that child's route.
-	//
-	// Collapsed group keys persist to localStorage so the user's layout
-	// survives reloads / tenant switches.
-	const COLLAPSED_GROUPS_KEY = "sidebar-collapsed-groups";
-	const collapsedGroups = ref<Set<string>>(new Set());
-	const setCollapsedGroups = (next: Set<string>): void => {
-		collapsedGroups.value = next;
+	// --- Sidebar -------------------------------------------------------------
+	const ROW = "flex items-center gap-2 px-3 py-1 rounded-md text-sm";
+	const ROW_IDLE = "text-(--ui-text-muted) hover:bg-(--ui-bg-elevated) hover:text-(--ui-text)";
+
+	const navEl = ref<HTMLElement | null>(null);
+	// The groups are at the bottom, so their links open below the fold.
+	const showBlock = (key: string | null) =>
+		navEl.value?.querySelector(`[data-block="${key}"]`)?.scrollIntoView({ block: "nearest" });
+
+	// Groups the user opened survive restarts; see "Open and closed groups" in
+	// app/lib/nav.ts for the rules.
+	const OPEN_GROUPS_KEY = "sakoram.ui.openNavGroups";
+	const groupState = ref<NavGroupState>({ open: [], closedActive: null });
+	const activeKey = computed(() => activeGroupKey(route.path));
+	const isOpen = (key: string): boolean => isGroupOpen(groupState.value, key, activeKey.value);
+	const onToggleGroup = (key: string): void => {
+		groupState.value = toggleGroup(groupState.value, key, activeKey.value);
 		try {
-			localStorage.setItem(COLLAPSED_GROUPS_KEY, JSON.stringify([...next]));
-		} catch { /* ignore */ }
+			localStorage.setItem(OPEN_GROUPS_KEY, JSON.stringify(groupState.value.open));
+		} catch { /* private mode etc. */ }
+		if (isOpen(key)) nextTick(() => showBlock(key));
 	};
-	const isGroupCollapsed = (key?: string): boolean => !!key && collapsedGroups.value.has(key);
-	const toggleGroup = (key?: string): void => {
-		if (!key) return;
-		const next = new Set(collapsedGroups.value);
-		if (next.has(key)) next.delete(key);
-		else next.add(key);
-		setCollapsedGroups(next);
-	};
+	watch(activeKey, () => {
+		groupState.value = { ...groupState.value, closedActive: null };
+	});
 
-	interface NavSection { hash: string, label: string, icon: string }
-	// `sections` is a function when the anchors depend on live state (read in
-	// render, so the sidebar follows it).
-	interface NavChild { to: string, label: string, icon: string, sections?: NavSection[] | (() => NavSection[]) }
-	interface NavItem { to?: string, key?: string, label: string, icon?: string, divider?: boolean, children?: NavChild[], action?: () => void, heading?: boolean }
+	// Arriving from search or a dashboard tile opens the page's group.
+	watch(activeKey, (key) => nextTick(() => showBlock(key)));
 
-	const nav: NavItem[] = [
-		{ to: "/", label: "Dashboard", icon: "i-lucide-layout-dashboard" },
-		{ to: "/calendar", label: "Calendar", icon: "i-lucide-calendar-days" },
-		// Documents grouped by money-flow direction. Incoming = sales side
-		// (clients pay us); Outgoing = purchase side (we pay vendors);
-		// Banking = cash ledger + reconciliation, which cut both ways.
-		{ heading: true, label: "Incoming", divider: true },
-		{ to: "/quotes", label: "Quotes", icon: "i-lucide-file-text" },
-		{ to: "/invoices", label: "Invoices", icon: "i-lucide-receipt" },
-		{ to: "/recurring-invoices", label: "Recurring invoices", icon: "i-lucide-repeat" },
-		{ to: "/credit-notes", label: "Credit notes", icon: "i-lucide-rotate-ccw" },
-		{ heading: true, label: "Outgoing", divider: true },
-		{ to: "/bills", label: "Bills", icon: "i-lucide-file-input" },
-		{ to: "/recurring-bills", label: "Recurring bills", icon: "i-lucide-repeat-2" },
-		{ heading: true, label: "Banking", divider: true },
-		{ to: "/vouchers", label: "Vouchers", icon: "i-lucide-ticket" },
-		{ to: "/reconcile", label: "Reconcile", icon: "i-lucide-scale" },
-		{ heading: true, label: "Correspondence", divider: true },
-		{ to: "/letters", label: "Letters", icon: "i-lucide-mail" },
-		{
-			key: "payroll",
-			label: "Payroll",
-			icon: "i-lucide-wallet",
-			divider: true,
-			children: [
-				{ to: "/payroll/dashboard", label: "Dashboard", icon: "i-lucide-layout-dashboard" },
-				{ to: "/employees", label: "Employees", icon: "i-lucide-users-round" },
-				{ to: "/payslips", label: "Payslips", icon: "i-lucide-file-spreadsheet" },
-				// Cycle template (period_start_day / period_end_day /
-				// pay_day) lives at /settings/payroll for historical
-				// reasons but its natural home in the nav is the Payroll
-				// group — the user is more likely to look for it there
-				// than under Settings.
-				{
-					to: "/settings/payroll",
-					label: "Settings",
-					icon: "i-lucide-calendar-clock",
-					sections: [
-						{ hash: "#cycle", label: "Cycle template", icon: "i-lucide-calendar-clock" },
-						{ hash: "#statutory", label: "EPF / ETF", icon: "i-lucide-landmark" },
-						{ hash: "#paye", label: "PAYE (APIT)", icon: "i-lucide-percent" }
-					]
-				}
-			]
-		},
-		{
-			key: "reports",
-			label: "Reports",
-			icon: "i-lucide-chart-pie",
-			divider: true,
-			children: [
-				{ to: "/reports/profit-loss", label: "Profit & Loss", icon: "i-lucide-trending-up" },
-				{ to: "/reports/vat", label: "VAT", icon: "i-lucide-percent" },
-				{ to: "/reports/aged-receivables", label: "Aged receivables", icon: "i-lucide-clock" },
-				{ to: "/reports/aged-payables", label: "Aged payables", icon: "i-lucide-clock-alert" },
-				{ to: "/reports/cash-flow", label: "Cash flow", icon: "i-lucide-arrow-left-right" },
-				{ to: "/reports/sales-by-client", label: "Sales by client", icon: "i-lucide-users-round" },
-				{ to: "/reports/expenses-by-vendor", label: "Expenses by vendor", icon: "i-lucide-store" },
-				{ to: "/reports/payroll-register", label: "Payroll register", icon: "i-lucide-clipboard-list" }
-			]
-		},
-		{
-			key: "lists",
-			label: "Lists",
-			icon: "i-lucide-library",
-			divider: true,
-			children: [
-				{ to: "/clients", label: "Clients", icon: "i-lucide-users" },
-				{ to: "/vendors", label: "Vendors", icon: "i-lucide-store" },
-				{ to: "/categories", label: "Bill categories", icon: "i-lucide-tags" }
-			]
-		},
-		{
-			// Per-business configuration — the data here belongs to the
-			// business and (mostly) travels with the export bundle. Includes
-			// all security for this business: database encryption + PDF
-			// protection both live on the Security page.
-			key: "business",
-			label: "Business",
-			icon: "i-lucide-building-2",
-			divider: true,
-			children: [
-				{
-					to: "/settings/company",
-					label: "Business details",
-					icon: "i-lucide-building-2",
-					sections: [
-						{ hash: "#company", label: "Company", icon: "i-lucide-building-2" },
-						{ hash: "#address", label: "Address", icon: "i-lucide-map-pin" },
-						{ hash: "#bank-accounts", label: "Bank accounts", icon: "i-lucide-landmark" },
-						{ hash: "#signatures", label: "Signatures", icon: "i-lucide-pen-line" },
-						{ hash: "#defaults", label: "Defaults", icon: "i-lucide-sliders-horizontal" }
-					]
-				},
-				{
-					to: "/settings/documents",
-					label: "Quotes & invoices",
-					icon: "i-lucide-files",
-					sections: [
-						{ hash: "#footer-notes", label: "Notes", icon: "i-lucide-file-text" },
-						{ hash: "#defaults", label: "Defaults", icon: "i-lucide-sliders-horizontal" }
-					]
-				},
-				{
-					to: "/settings/pdf",
-					label: "PDF",
-					icon: "i-lucide-file-text",
-					// The page's three sections: Page, Design, Font.
-					sections: pdfSettingsSections()
-				},
-				{
-					to: "/settings/letters",
-					label: "Letters",
-					icon: "i-lucide-mail",
-					sections: [
-						{ hash: "#categories", label: "Categories", icon: "i-lucide-tags" },
-						{ hash: "#page-design", label: "Page design", icon: "i-lucide-layout-template" }
-					]
-				},
-				{
-					to: "/settings/security",
-					label: "Security",
-					icon: "i-lucide-shield-check",
-					sections: [
-						{ hash: "#encryption", label: "Database", icon: "i-lucide-database" },
-						{ hash: "#pdf-protection", label: "PDF protection", icon: "i-lucide-file-text" }
-					]
-				},
-				{
-					to: "/settings/maintenance",
-					label: "Maintenance",
-					icon: "i-lucide-database",
-					sections: [
-						{ hash: "#optimize", label: "Optimize", icon: "i-lucide-sparkles" },
-						{ hash: "#integrity", label: "Check integrity", icon: "i-lucide-shield-check" }
-					]
-				}
-			]
-		},
-		{
-			// App-wide preferences + multi-tenant administration — not tied
-			// to any single business (Appearance is per-machine; Businesses
-			// manages the whole tenant set).
-			key: "settings",
-			label: "Settings",
-			icon: "i-lucide-settings",
-			divider: true,
-			children: [
-				{
-					to: "/settings/appearance",
-					label: "Appearance",
-					icon: "i-lucide-palette",
-					sections: [
-						{ hash: "#ui-font", label: "UI font", icon: "i-lucide-type" },
-						{ hash: "#theme-color", label: "Theme color", icon: "i-lucide-palette" },
-						{ hash: "#theme", label: "Theme", icon: "i-lucide-sun-moon" },
-						{ hash: "#zoom", label: "Zoom", icon: "i-lucide-zoom-in" }
-					]
-				},
-				{ to: "/settings/businesses", label: "Businesses", icon: "i-lucide-briefcase" },
-				{ to: "/settings/backup", label: "Backup", icon: "i-lucide-cloud-upload" },
-				{ to: "/settings/developer", label: "Developer", icon: "i-lucide-code-xml" }
-			]
-		},
-		{
-			// Help library — plain-English bookkeeping explainers,
-			// when-to-use-it scenarios, and how-to-do-it-in-Sakoram
-			// walkthroughs. Per-page HelpButton (the ? icon) drops
-			// users straight into the relevant topic via a modal;
-			// this entry spawns the dedicated docs WebviewWindow.
-			// Note `action` instead of `to` — the docs live in a
-			// separate window, not inside the main app's layout.
-			action: () => {
-				void helpWindow.openHelpWindow();
-			},
-			label: "Help",
-			icon: "i-lucide-book-open",
-			divider: true
-		}
-	];
-
-	const sectionsOf = (child: NavChild): NavSection[] =>
-		typeof child.sections === "function" ? child.sections() : child.sections ?? [];
-
-	// A child owns its route and everything nested under it
-	// (`/employees` covers `/employees/12`).
-	const isChildActive = (child: NavChild): boolean =>
-		route.path === child.to || route.path.startsWith(`${child.to}/`);
-	const isGroupActive = (item: NavItem): boolean => !!item.children?.some(isChildActive);
-
-	// Navigating into a collapsed group's page from elsewhere (a dashboard
-	// tile, a row action) re-opens that group so the active item is visible.
-	// Only fires on route change, so the user can still collapse it by hand.
-	const expandActiveGroup = (): void => {
-		const active = nav.find((item) => isGroupActive(item));
-		if (!active?.key || !collapsedGroups.value.has(active.key)) return;
-		const next = new Set(collapsedGroups.value);
-		next.delete(active.key);
-		setCollapsedGroups(next);
-	};
 	onMounted(() => {
 		try {
-			const raw = localStorage.getItem(COLLAPSED_GROUPS_KEY);
-			if (raw) collapsedGroups.value = new Set(JSON.parse(raw) as string[]);
+			const saved: unknown = JSON.parse(localStorage.getItem(OPEN_GROUPS_KEY) ?? "[]");
+			if (Array.isArray(saved)) groupState.value.open = saved.filter((k) => typeof k === "string");
+			localStorage.removeItem("sidebar-collapsed-groups");
 		} catch { /* ignore malformed storage */ }
-		expandActiveGroup();
+		nextTick(() => showBlock(activeKey.value));
 	});
-	watch(() => route.path, expandActiveGroup);
 </script>

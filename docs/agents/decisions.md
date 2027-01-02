@@ -340,10 +340,9 @@ the same `HelpTopicView` renderer:
     can spawn. The windows array includes `help-main` (and the
     wildcard `help-*` is kept too, harmlessly, in case we ever
     re-enable multi-window).
-  - **Sidebar Help entry** uses the nav item's `action` field
-    (instead of `to`) to call `openHelpWindow()` directly — there's
-    no in-app navigation to `/help`, so we don't render the
-    sidebar item as a NuxtLink.
+  - **Sidebar Help** is a button in the sidebar footer that calls
+    `openHelpWindow()` directly — there's no in-app navigation to
+    `/help`. Ctrl+K has an "Open help" action too.
   - Dev fallback: outside the Tauri runtime (`bun run dev` without
     the shell), `openHelpWindow` falls back to `router.push("/help")`
     so dev iteration still works without spawning real windows.

@@ -167,7 +167,7 @@ pointers — read the matching doc **before** editing in that area:
 - **List pages** — filter strip, `ResizableDataTable`, server pagination,
   derived-status lists → `docs/agents/list-pages.md`
 - **Codebase map** — where a file lives and what it does, data flows,
-  sidebar structure, Tauri capabilities → `docs/agents/architecture.md`
+  sidebar structure, Ctrl+K search, Tauri capabilities → `docs/agents/architecture.md`
 - **Design rationale** — why the titlebar / zoom / fonts / icons / help
   topics / UI tokens / theme work the way they do → `docs/agents/decisions.md`
 - **Feature history** — how a shipped feature works, the roadmap and the
@@ -550,7 +550,6 @@ PDF / Typst / page design landmines are in `docs/agents/pdf-rendering.md`.
 Shipped work is in git history; how each feature works is in
 `docs/agents/feature-notes.md`. Still open:
 
-- **Cmd/Ctrl+K command palette**: the next "feels native" win.
 - **macOS titlebar visual QA**: the overlay traffic-light layout has never
   been checked on real hardware.
 - **Installer firewall rule** for the phone-upload LAN server.
