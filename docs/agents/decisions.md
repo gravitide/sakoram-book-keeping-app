@@ -38,7 +38,7 @@ calendar). See `app/layouts/default.vue`.
 
 ### Why root-`font-size` for UI zoom (not CSS `zoom` or `transform: scale`)
 
-User-facing zoom levels (80, 90, 100, 110, 125, 150 %) are applied via
+User-facing zoom levels (`ZOOM_LEVELS`, 80 to 150 %) are applied via
 `document.documentElement.style.fontSize = '<level%>'`. Tailwind v4 +
 NuxtUI 4 are almost entirely rem-based, so the whole interface scales
 proportionally — fonts, paddings, icons, gaps, modals, teleported
@@ -369,7 +369,7 @@ across every page:
   and capitals at 8–11px were the hardest text in the app. Don't bring
   `uppercase` back, except on the sidebar's section headings (SALES,
   PURCHASES, …), which the user asked for in v0.178: a word or two
-  each, 11px because capitals read larger, and they set the cards apart.
+  each, 10px because capitals read larger, and they set the cards apart.
   Also keep text at 12px or above (chart axis labels are 11px; the page
   designer's rulers are smaller). The solid-variant
   `compoundVariants` raise NuxtUI's hover fill from 75% to 90% so the
@@ -529,3 +529,9 @@ The picker on `/settings/appearance` uses `useColorMode()` from
 `system` (default — follows the OS), `light`, `dark`. Preference is
 per-machine (localStorage), not per-tenant — doesn't ride the export
 bundle.
+
+That page is split by where a setting is kept, because it decides how the
+setting behaves: theme and zoom belong to the computer and apply at once,
+theme color and UI font belong to the business and wait for Save. Zoom is
+set with `SteppedSlider`, which applies on release: zoom resizes the page,
+so applying during a drag would move the track from under the pointer.
