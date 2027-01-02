@@ -2,17 +2,18 @@
 	<div
 		ref="rootEl"
 		class="relative overflow-hidden"
+		:style="{ '--fade-top': `${fadeTop}px`, '--fade-bottom': `${fadeBottom}px` }"
 		@pointerenter="hovering = true"
 		@pointerleave="hovering = false"
 	>
 		<div
 			ref="viewportEl"
 			class="overlay-scroll-viewport h-full w-full overflow-y-auto"
-			:style="{ '--fade-top': `${fadeTop}px`, '--fade-bottom': `${fadeBottom}px` }"
 			@scroll="onScroll"
 		>
 			<slot />
 		</div>
+		<div class="overlay-scroll-dim" />
 		<!-- Custom thumb: floats over the content's right edge, so it reserves
 			zero layout width (unlike a native Chromium scrollbar). Fades in on
 			hover / while scrolling / while dragging. -->
@@ -151,6 +152,37 @@
 		width: 0;
 		height: 0;
 		display: none;
+	}
+
+	/* Dark theme: the cards are darker than the page, so fading them out lights
+		them up into a grey haze. Keep the cards solid instead and fade only what
+		is lighter than the page: `darken` takes text and icons down to the page
+		colour and leaves the darker cards alone. */
+	.overlay-scroll-dim {
+		display: none;
+	}
+	.dark .overlay-scroll-viewport {
+		mask-image: linear-gradient(
+			to bottom,
+			transparent,
+			#000 min(6px, var(--fade-top)),
+			#000 calc(100% - min(6px, var(--fade-bottom))),
+			transparent
+		);
+	}
+	.dark .overlay-scroll-dim {
+		display: block;
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		mix-blend-mode: darken;
+		background: linear-gradient(
+			to bottom,
+			var(--ui-bg-muted),
+			transparent var(--fade-top),
+			transparent calc(100% - var(--fade-bottom)),
+			var(--ui-bg-muted)
+		);
 	}
 
 	.overlay-scroll-thumb {
