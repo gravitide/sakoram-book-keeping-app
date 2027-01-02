@@ -47,11 +47,11 @@ sakoram_app/
 │  │  ├─ help/                        ← in-app help library. /help index lists all topics grouped by category; /help/[slug] is the full-page reading view. Plain-English bookkeeping explainers tuned for SL businesses (LKR examples, IRD references, fiscal year April–March).
 │  │  └─ settings/
 │  │     ├─ index.vue                 ← redirect to /settings/company
-│  │     ├─ company.vue               ← business info, address, bank, signatures, defaults, logo
+│  │     ├─ company.vue               ← three cards: **Your business** (name, logo, contact, address), **Payment and sign-off** (bank accounts, signatures; each change writes at once), **Money and defaults** (currency, VAT + terms, fiscal year)
 │  │     ├─ pdf.vue                   ← a launcher: the saved design's live page-1 render, a summary, **Open page designer** (+ its help ?). Everything about the page is edited in the designer window
 │  │     ├─ appearance.vue            ← two cards: **This computer** (theme tiles, zoom; both apply at once) and **This business** (theme color, UI font; saved with the save bar)
 │  │     ├─ payroll.vue               ← cycle template (period_start_day / period_end_day / pay_day)
-│  │     ├─ letters.vue               ← manage letter_categories (name-only lookup) + an **Open page designer** button. A letter's "pre-printed paper" choice prints none of the design (keeps its safe area)
+│  │     ├─ letters.vue               ← manage letter_categories (name-only lookup, ⋮ menu per row) + an **Open page designer** button. A letter's "pre-printed paper" choice prints none of the design (keeps its safe area)
 │  │     ├─ businesses.vue            ← tenant CRUD + Export/Import (local .zip)
 │  │     ├─ backup.vue                ← Google Drive backup — hosts DriveBackupCard (moved off the Businesses page in v0.163.0 so it is findable); shows a "not available in this build" note when there are no Google credentials
 │  │     └─ developer.vue             ← per-machine developer options (localStorage via useUiState, no save bar). Currently: the breakpoint-badge switch. Everything defaults OFF in every build.
@@ -76,7 +76,7 @@ sakoram_app/
 │  │  ├─ NewInvoiceModal.vue          ← "New invoice" form-in-a-modal — replaces /invoices/new
 │  │  ├─ NewBillModal.vue             ← "New bill" form-in-a-modal (vendor picker) — replaces /bills/new
 │  │  ├─ NewPayslipModal.vue          ← "New payslip" form-in-a-modal (employee + 3 dates + dup-period guard) — replaces /payslips/new
-│  │  ├─ SectionCard.vue              ← header-with-icon card; used on company / client / vendor / employee edit pages. Optional `#title-extra` slot sits beside the title (the Drive backup card puts its HelpButton there)
+│  │  ├─ SectionCard.vue              ← header-with-icon card; used on client / vendor / employee edit pages and the other settings pages. Optional `#title-extra` slot sits beside the title (the Drive backup card puts its HelpButton there)
 │  │  ├─ DateField.vue                ← UInputDate + UCalendar wrapper; ISO-string v-model + min/max with is-date-unavailable strikethrough. Renders shrink-to-content by default — pass class="w-full" when it sits in a row next to full-width inputs (heights already match; width is the only mismatch)
 │  │  ├─ DateRangeField.vue           ← same idea, range mode (v-model:from / v-model:to)
 │  │  ├─ DayOfMonthField.vue          ← 1–31 integer input + "Last day of month" toggle (used on payroll settings)
@@ -91,6 +91,8 @@ sakoram_app/
 │  │  ├─ PhoneUploadModal.vue         ← QR + LAN-server flow to attach a photo from a phone
 │  │  ├─ AttachmentsCard.vue          ← shared attachments card (local + phone upload) for all document detail pages
 │  │  ├─ SteppedSlider.vue            ← slider over a fixed list of values (Appearance zoom). Knob, dots and labels share one position function in `lib/stepped-slider.ts`; sends its value on release, not while dragging
+│  │  ├─ SettingsCard.vue / SettingsRow.vue ← the settings-page layout: a card of rows, each with its name + hint on the left and the control on the right. Used by Appearance, Business details, Quotes & invoices, Letters and Security; use them for any settings page you touch
+│  │  ├─ SettingsSaveBar.vue          ← their sticky "Unsaved changes" bar. `submit` inside a UForm, else listen to `save`
 │  │  ├─ StatusBadge.vue              ← color-coded status badges (no `primary` — theme-stable semantic colours only). min-w-24 + uppercase + tracking-wider so every badge sits at uniform width.
 │  │  ├─ StatChip.vue                 ← joined-pill stat readout (filled label + outlined value). Used for the filtered-totals row above every list table.
 │  │  ├─ LinkedBillField.vue          ← USelectMenu of open bills with status badge + remaining balance — used by the new-voucher form
@@ -371,7 +373,9 @@ Settings  ▸  This business   Business details · Quotes & invoices · PDF · L
   join the card above: Letters and Settings share the last one.
 - **Only Sales starts open** (`startsOpen`). The default 1280×800 window has
   room for that plus Banking without scrolling (`nav.test.ts` checks the
-  height); opening a bigger group scrolls. Rows are 30px
+  height); opening a bigger group scrolls, and the
+  scroll area has the cards' own corner radius (`OverlayScrollbar`), so a cut-off
+  card still ends in round corners. Rows are 30px
   with 13px text (pages use 14px), headings 10px.
 - **A group without an icon is drawn as a heading** (SALES) with its links level
   with it; one with an icon is drawn as a row with its links indented.

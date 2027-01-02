@@ -535,3 +535,7 @@ setting behaves: theme and zoom belong to the computer and apply at once,
 theme color and UI font belong to the business and wait for Save. Zoom is
 set with `SteppedSlider`, which applies on release: zoom resizes the page,
 so applying during a drag would move the track from under the pointer.
+
+Business details follows the same rule: a card's subtitle (or a row's hint)
+says when a change is saved, because the logo, bank accounts and signatures
+write at once while typed fields wait for the save bar.

@@ -3,228 +3,160 @@
 		<!-- select-none on the page root: static labels aren't selectable;
 			form fields + the recovery key stay selectable via main.css /
 			explicit select-text. -->
-		<header class="mb-6 max-w-2xl mx-auto">
+		<header class="mb-6 max-w-4xl mx-auto">
 			<h1 class="text-2xl font-semibold flex items-center gap-2">
-				<UIcon name="i-lucide-shield-check" class="size-6 text-(--ui-primary)" />
 				Security
 				<HelpButton slug="security" />
 			</h1>
 			<p class="text-sm text-(--ui-text-muted)">
-				How <span class="font-medium">{{ tenants.activeTenant?.name }}</span> is protected — the
-				database password that locks it on this computer, and the separate password that locks
-				its generated PDFs. These are two different things, set independently.
+				Two separate passwords: one locks {{ tenants.activeTenant?.name }} on this computer, the other protects the PDFs it makes.
 			</p>
 		</header>
 
-		<div class="space-y-10 max-w-2xl mx-auto">
-			<!-- ============ Database encryption ============ -->
-			<section id="encryption" class="scroll-mt-6 space-y-4">
-				<div>
-					<h2 class="text-sm font-semibold flex items-center gap-2">
-						<UIcon name="i-lucide-database" class="size-4 text-(--ui-text-muted)" />
-						Database encryption
-					</h2>
-					<p class="text-xs text-(--ui-text-muted) mt-0.5">
-						Encrypts this business's database file at rest. Opening the business requires this
-						password — protects your data if this computer's files are copied or stolen.
-					</p>
-				</div>
+		<div class="max-w-4xl mx-auto">
+			<div class="space-y-6">
+				<SettingsCard id="encryption" title="Database encryption" subtitle="Protects your data if this computer's files are copied or stolen.">
+					<SettingsRow title="Status">
+						<div class="flex items-center gap-3">
+							<div
+								class="size-10 rounded-md flex items-center justify-center shrink-0"
+								:class="isEncrypted ? 'bg-(--tint-success)' : 'bg-(--ui-bg-muted)'"
+							>
+								<UIcon
+									:name="isEncrypted ? 'i-lucide-shield-check' : 'i-lucide-shield-off'"
+									class="size-5"
+									:class="isEncrypted ? 'text-(--ui-success)' : 'text-(--ui-text-muted)'"
+								/>
+							</div>
+							<div class="min-w-0">
+								<div class="text-sm font-medium">
+									{{ isEncrypted ? "Protected" : "Not protected" }}
+								</div>
+								<div class="text-xs text-(--ui-text-muted)">
+									{{ isEncrypted
+										? "This business is encrypted and needs its password to open."
+										: "Anyone who can get at this computer's files can read this business." }}
+								</div>
+							</div>
+						</div>
+					</SettingsRow>
 
-				<!-- Status -->
-				<UCard>
-					<div class="flex items-center gap-3">
-						<div
-							class="size-10 rounded-md flex items-center justify-center shrink-0"
-							:class="isEncrypted ? 'bg-(--tint-success)' : 'bg-(--ui-bg-muted)'"
-						>
-							<UIcon
-								:name="isEncrypted ? 'i-lucide-shield-check' : 'i-lucide-shield-off'"
-								class="size-5"
-								:class="isEncrypted ? 'text-(--ui-success)' : 'text-(--ui-text-muted)'"
-							/>
-						</div>
-						<div class="min-w-0">
-							<div class="font-medium">
-								{{ isEncrypted ? "Protected" : "Not protected" }}
+					<SettingsRow v-if="!isEncrypted" title="Turn on encryption" hint="You'll need this password each time you open the business.">
+						<div class="space-y-4">
+							<div class="text-sm text-(--ui-warning) bg-(--tint-warning) border border-(--ui-warning)/30 rounded-md p-3 flex gap-2">
+								<UIcon name="i-lucide-triangle-alert" class="size-4 shrink-0 mt-0.5" />
+								<div>
+									You'll see a <span class="font-semibold">recovery key</span> once, right after enabling.
+									Save it somewhere safe. If you forget the password <span class="font-semibold">and</span>
+									lose the recovery key, nobody can get this business's data back.
+								</div>
 							</div>
-							<div class="text-xs text-(--ui-text-muted)">
-								{{ isEncrypted
-									? "This business's database is encrypted at rest and needs a password to open."
-									: "This business's database is stored unencrypted — anyone with access to this computer's files can read it." }}
+							<div class="grid gap-4 @2xl:grid-cols-2">
+								<UFormField label="Password" required>
+									<PasswordInput v-model="enablePw" placeholder="Choose a strong password" :disabled="busy" />
+								</UFormField>
+								<UFormField label="Confirm password" required :error="enableMismatch ? 'Passwords don\'t match' : undefined">
+									<PasswordInput
+										v-model="enablePw2"
+										placeholder="Type it again"
+										:disabled="busy"
+										@enter="onEnable"
+									/>
+								</UFormField>
 							</div>
-						</div>
-					</div>
-				</UCard>
-
-				<!-- Enable (shown when the business is not yet encrypted) -->
-				<UCard v-if="!isEncrypted">
-					<template #header>
-						<div class="font-medium">
-							Enable password protection
-						</div>
-					</template>
-					<div class="space-y-4">
-						<div class="text-sm text-(--ui-warning) bg-(--tint-warning) border border-(--ui-warning)/30 rounded p-3 flex gap-2">
-							<UIcon name="i-lucide-triangle-alert" class="size-4 shrink-0 mt-0.5" />
-							<div>
-								You'll see a <span class="font-semibold">recovery key</span> once, right after enabling.
-								Save it somewhere safe. If you forget the password <span class="font-semibold">and</span>
-								lose the recovery key, this business's data is unrecoverable — there's no backdoor.
-							</div>
-						</div>
-						<UFormField label="Password" required>
-							<PasswordInput v-model="enablePw" placeholder="Choose a strong password" :disabled="busy" />
-						</UFormField>
-						<UFormField label="Confirm password" required :error="enableMismatch ? 'Passwords don\'t match' : undefined">
-							<PasswordInput
-								v-model="enablePw2"
-								placeholder="Re-enter the password"
-								:disabled="busy"
-								@enter="onEnable"
-							/>
-						</UFormField>
-						<div class="flex justify-end">
 							<UButton icon="i-lucide-lock" :loading="busy" :disabled="busy || !enablePw || enableMismatch" @click="onEnable">
 								Enable encryption
 							</UButton>
 						</div>
-					</div>
-				</UCard>
+					</SettingsRow>
 
-				<!-- Manage (shown when the business is encrypted + unlocked) -->
-				<template v-else>
-					<UCard>
-						<template #header>
-							<div class="font-medium">
-								Change password
-							</div>
-						</template>
-						<div class="space-y-4">
-							<UFormField label="Current password" required>
-								<PasswordInput v-model="cpOld" :disabled="busy" />
-							</UFormField>
-							<UFormField label="New password" required>
-								<PasswordInput v-model="cpNew" :disabled="busy" />
-							</UFormField>
-							<UFormField label="Confirm new password" required :error="cpMismatch ? 'Passwords don\'t match' : undefined">
-								<PasswordInput v-model="cpNew2" :disabled="busy" @enter="onChangePassword" />
-							</UFormField>
-							<div class="flex justify-end">
-								<UButton
-									variant="outline"
-									icon="i-lucide-key-round"
-									:loading="busy"
-									:disabled="busy || !cpOld || !cpNew || cpMismatch"
-									@click="onChangePassword"
-								>
-									Change password
-								</UButton>
-							</div>
-						</div>
-					</UCard>
-
-					<UCard>
-						<template #header>
-							<div class="font-medium">
-								Lock now
-							</div>
-						</template>
-						<div class="flex items-center justify-between gap-4">
-							<p class="text-sm text-(--ui-text-muted)">
-								Seal this business and return to the unlock screen without closing the app.
-							</p>
+					<!-- Encrypted, and unlocked (the page can't be reached otherwise). -->
+					<template v-else>
+						<SettingsRow title="Lock now" hint="Goes back to the unlock screen without closing the app.">
 							<UButton color="neutral" variant="outline" icon="i-lucide-lock" :disabled="busy" @click="onLockNow">
 								Lock
 							</UButton>
-						</div>
-					</UCard>
+						</SettingsRow>
 
-					<UCard>
-						<template #header>
-							<div class="font-medium text-(--ui-error)">
-								Remove protection
+						<SettingsRow title="Change password">
+							<div class="grid gap-4 @2xl:grid-cols-2">
+								<UFormField label="Current password" required class="@2xl:col-span-2">
+									<PasswordInput v-model="cpOld" :disabled="busy" />
+								</UFormField>
+								<UFormField label="New password" required>
+									<PasswordInput v-model="cpNew" :disabled="busy" />
+								</UFormField>
+								<UFormField label="Confirm new password" required :error="cpMismatch ? 'Passwords don\'t match' : undefined">
+									<PasswordInput v-model="cpNew2" :disabled="busy" @enter="onChangePassword" />
+								</UFormField>
 							</div>
-						</template>
-						<div class="space-y-4">
-							<p class="text-sm text-(--ui-text-muted)">
-								Decrypt this business and store it unencrypted again. Requires the current password.
-							</p>
+							<UButton
+								class="mt-4"
+								variant="soft"
+								icon="i-lucide-key-round"
+								:loading="busy"
+								:disabled="busy || !cpOld || !cpNew || cpMismatch"
+								@click="onChangePassword"
+							>
+								Change password
+							</UButton>
+						</SettingsRow>
+
+						<SettingsRow title="Remove protection" hint="Stores this business unencrypted again, readable by anyone who can get at this computer's files.">
 							<UFormField label="Current password" required>
 								<PasswordInput v-model="disablePw" :disabled="busy" @enter="onDisable" />
 							</UFormField>
-							<div class="flex justify-end">
-								<UButton
-									color="error"
-									variant="soft"
-									icon="i-lucide-shield-off"
-									:loading="busy"
-									:disabled="busy || !disablePw"
-									@click="onDisable"
-								>
-									Remove encryption
-								</UButton>
-							</div>
+							<UButton
+								class="mt-4"
+								color="error"
+								variant="soft"
+								icon="i-lucide-shield-off"
+								:loading="busy"
+								:disabled="busy || !disablePw"
+								@click="onDisable"
+							>
+								Remove encryption
+							</UButton>
+						</SettingsRow>
+					</template>
+				</SettingsCard>
+
+				<SettingsCard
+					id="pdf-protection"
+					title="PDF protection"
+					subtitle="Protected PDFs still open and print without a password, but they can't be edited, copied from or annotated."
+				>
+					<SettingsRow title="Owner password" hint="Leave it empty to turn protection off. Keep it safe: it's needed later to lift the limits.">
+						<PasswordInput v-model="pdfForm.password" placeholder="No protection" aria-label="Owner password" />
+					</SettingsRow>
+
+					<SettingsRow title="Documents to protect">
+						<div class="flex flex-wrap gap-x-6 gap-y-3">
+							<UCheckbox v-model="pdfForm.quote" label="Quotes" />
+							<UCheckbox v-model="pdfForm.invoice" label="Invoices" />
+							<UCheckbox v-model="pdfForm.bill" label="Bills" />
+							<UCheckbox v-model="pdfForm.voucher" label="Vouchers" />
+							<UCheckbox v-model="pdfForm.payslip" label="Payslips" />
 						</div>
-					</UCard>
-				</template>
-			</section>
-
-			<!-- ============ PDF protection ============ -->
-			<section id="pdf-protection" class="scroll-mt-6 space-y-4">
-				<div>
-					<h2 class="text-sm font-semibold flex items-center gap-2">
-						<UIcon name="i-lucide-file-text" class="size-4 text-(--ui-text-muted)" />
-						PDF protection
-					</h2>
-					<p class="text-xs text-(--ui-text-muted) mt-0.5">
-						A separate owner password applied to generated PDFs. Protected documents still open
-						without a prompt, but editing, copying, and annotating are blocked — printing stays
-						allowed. <span class="font-medium">This is unrelated to the database password above.</span>
-					</p>
-				</div>
-
-				<UCard>
-					<div class="space-y-4">
-						<UFormField label="Owner password" help="Leave blank to disable. Keep it safe — it's needed later to remove restrictions.">
-							<PasswordInput v-model="pdfForm.password" placeholder="No protection" class="max-w-md" />
-						</UFormField>
-
-						<div>
-							<div class="text-xs text-(--ui-text-muted) mb-2">
-								Protect these document types:
-							</div>
-							<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-								<UCheckbox v-model="pdfForm.quote" label="Quotes" />
-								<UCheckbox v-model="pdfForm.invoice" label="Invoices" />
-								<UCheckbox v-model="pdfForm.bill" label="Bills" />
-								<UCheckbox v-model="pdfForm.voucher" label="Vouchers" />
-								<UCheckbox v-model="pdfForm.payslip" label="Payslips" />
-							</div>
-						</div>
-
 						<div
 							v-if="pdfGapWarning"
-							class="flex items-start gap-2 p-3 rounded-md border border-(--ui-warning)/40 bg-(--ui-warning)/5 text-sm"
+							class="mt-4 flex items-start gap-2 p-3 rounded-md border border-(--ui-warning)/30 bg-(--tint-warning) text-sm text-(--ui-warning)"
 						>
-							<UIcon name="i-lucide-triangle-alert" class="size-4 mt-0.5 text-(--ui-warning) shrink-0" />
-							<span class="text-(--ui-text-muted)">
-								You've selected document types to protect but haven't set a password — nothing will be encrypted until you enter one above.
-							</span>
+							<UIcon name="i-lucide-triangle-alert" class="size-4 mt-0.5 shrink-0" />
+							<span>Nothing is protected until you enter an owner password above.</span>
 						</div>
+					</SettingsRow>
+				</SettingsCard>
+			</div>
 
-						<div class="flex justify-end">
-							<UButton
-								icon="i-lucide-save"
-								:loading="settings.saving"
-								:disabled="!pdfDirty"
-								@click="savePdfProtection"
-							>
-								Save
-							</UButton>
-						</div>
-					</div>
-				</UCard>
-			</section>
+			<!-- PDF protection only: each database action above has its own button. -->
+			<SettingsSaveBar
+				label="Unsaved PDF protection changes"
+				:dirty="pdfDirty"
+				:saving="settings.saving"
+				@save="savePdfProtection"
+				@discard="discardPdf"
+			/>
 		</div>
 
 		<!-- Recovery key — shown ONCE right after enabling. Non-dismissible;
@@ -461,6 +393,12 @@
 		!pdfForm.password.trim()
 		&& (pdfForm.quote || pdfForm.invoice || pdfForm.bill || pdfForm.voucher || pdfForm.payslip)
 	);
+
+	const discardPdf = () => {
+		hydratePdf();
+		pdfBaseline.value = pdfSnapshot.value;
+		toast.add({ title: "Changes discarded", color: "info", icon: "i-lucide-rotate-ccw" });
+	};
 
 	const savePdfProtection = async () => {
 		try {

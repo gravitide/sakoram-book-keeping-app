@@ -2,94 +2,56 @@
 	<div class="select-none">
 		<!-- select-none on the page root: static labels aren't selectable;
 			form fields stay selectable via the input rule in main.css. -->
-		<header class="mb-6 max-w-5xl mx-auto">
+		<header class="mb-6 max-w-4xl mx-auto">
 			<h1 class="text-2xl font-semibold">
 				Quotes &amp; invoices
 			</h1>
 			<p class="text-sm text-(--ui-text-muted)">
-				Defaults and footer notes that apply to the quotes and invoices you create.
+				<NuxtLink to="/settings/company#defaults" class="text-(--ui-primary) hover:underline">
+					Business details
+				</NuxtLink>
+				has the VAT rate and day limits.
 			</p>
 		</header>
 
 		<UForm
 			:state="form"
-			class="max-w-5xl mx-auto"
+			class="max-w-4xl mx-auto"
 			@submit="onSubmit"
 		>
-			<div class="space-y-6">
-				<div id="footer-notes" class="scroll-mt-6">
-					<SectionCard
-						icon="i-lucide-file-text"
-						title="Default notes"
-						subtitle="Pre-filled as the note on new quotes and invoices — you can edit it on each document. Printed near the foot of the PDF."
-					>
-						<UFormField label="Invoice note" name="invoice_footer_notes" help="Seeded onto new invoices; editable per invoice.">
-							<UTextarea v-model="form.invoice_footer_notes" :rows="5" autoresize class="w-full" />
-						</UFormField>
-						<UFormField label="Quote note" name="quote_footer_notes" help="Seeded onto new quotes; editable per quote.">
-							<UTextarea v-model="form.quote_footer_notes" :rows="5" autoresize class="w-full" />
-						</UFormField>
-					</SectionCard>
-				</div>
-
-				<div id="defaults" class="scroll-mt-6">
-					<SectionCard
-						icon="i-lucide-pen-line"
-						title="Defaults"
-						subtitle="Pre-filled onto a new quote or invoice — you can still change it on any individual document."
-					>
-						<UFormField
-							label="Prepared by"
-							name="default_prepared_by"
-							help="The name shown on the sign-off line of the PDF. Seeded onto new quotes and invoices."
-						>
-							<UInput v-model="form.default_prepared_by" placeholder="e.g. Your name" class="w-full sm:w-1/2" />
-						</UFormField>
-					</SectionCard>
-				</div>
-			</div>
-
-			<!-- Sticky save bar — same shape as the other settings pages. -->
-			<div
-				class="sticky bottom-0 -mx-2 mt-6 transition-all duration-200"
-				:class="dirty
-					? 'opacity-100 translate-y-0 pointer-events-auto'
-					: 'opacity-0 translate-y-3 pointer-events-none'"
-			>
-				<div class="rounded-xl backdrop-blur-md bg-(--ui-bg)/90 border border-(--ui-border) shadow-lg px-4 py-3 flex items-center justify-between gap-4">
-					<div class="flex items-center gap-2 text-sm">
-						<span class="relative flex size-2">
-							<span class="absolute inline-flex h-full w-full rounded-full bg-(--ui-warning) opacity-75 animate-ping" />
-							<span class="relative inline-flex size-2 rounded-full bg-(--ui-warning)" />
-						</span>
-						<span class="text-(--ui-text)">Unsaved changes</span>
+			<SettingsCard title="New quotes and invoices" subtitle="What each one starts with. You can change it on the document.">
+				<SettingsRow id="prepared-by" title="Prepared by" hint="The sign-off at the bottom of the PDF: a name, a job title, or a saved signature.">
+					<!-- The same pair as on the quote / invoice page: the value is copied
+						there as is, so it has to be edited as rich text here too. -->
+					<div class="space-y-2">
+						<div class="flex justify-end">
+							<SignaturePicker v-model="preparedBy" />
+						</div>
+						<RichTextEditor v-model="preparedBy" :min-height="110" />
 					</div>
-					<div class="flex items-center gap-2">
-						<UButton
-							variant="ghost"
-							color="neutral"
-							:disabled="store.saving || !dirty"
-							@click="onDiscard"
-						>
-							Discard
-						</UButton>
-						<UButton
-							:loading="store.saving"
-							:disabled="!dirty"
-							icon="i-lucide-save"
-							type="submit"
-						>
-							Save changes
-						</UButton>
-					</div>
-				</div>
-			</div>
+				</SettingsRow>
+
+				<SettingsRow id="invoice-note" title="Invoice note" hint="Printed near the foot of the PDF, such as how to pay.">
+					<UFormField name="invoice_footer_notes">
+						<UTextarea v-model="form.invoice_footer_notes" :rows="4" autoresize class="w-full" aria-label="Invoice note" />
+					</UFormField>
+				</SettingsRow>
+
+				<SettingsRow id="quote-note" title="Quote note" hint="Printed near the foot of the PDF, such as what the price includes.">
+					<UFormField name="quote_footer_notes">
+						<UTextarea v-model="form.quote_footer_notes" :rows="4" autoresize class="w-full" aria-label="Quote note" />
+					</UFormField>
+				</SettingsRow>
+			</SettingsCard>
+
+			<SettingsSaveBar submit :dirty="dirty" :saving="store.saving" @discard="onDiscard" />
 		</UForm>
 	</div>
 </template>
 
 <script setup lang="ts">
 	import type { SettingsUpdate } from "~/stores/settings";
+	import { isRichTextBlank } from "~/lib/rich-text";
 	import { useSettingsStore } from "~/stores/settings";
 
 	definePageMeta({ title: "Quotes & invoices" });
@@ -106,6 +68,14 @@
 		invoice_footer_notes: "",
 		quote_footer_notes: "",
 		default_prepared_by: ""
+	});
+
+	// TipTap JSON, or a plain name saved before this field was rich text.
+	const preparedBy = computed({
+		get: () => form.default_prepared_by ?? "",
+		set: (v: string) => {
+			form.default_prepared_by = v;
+		}
 	});
 
 	const hydrate = () => {
@@ -132,7 +102,7 @@
 			await store.save({
 				invoice_footer_notes: form.invoice_footer_notes,
 				quote_footer_notes: form.quote_footer_notes,
-				default_prepared_by: form.default_prepared_by?.trim() || null
+				default_prepared_by: isRichTextBlank(form.default_prepared_by) ? null : form.default_prepared_by
 			});
 			refreshBaseline();
 			toast.add({ title: "Saved", color: "success", icon: "i-lucide-check" });

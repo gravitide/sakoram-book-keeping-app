@@ -146,11 +146,15 @@ export const NAV: NavBlock[] = [
 				keywords: "company logo currency",
 				group: THIS_BUSINESS,
 				sections: [
-					{ hash: "#company", label: "Company", icon: "i-lucide-building-2" },
+					{ hash: "#company", label: "Name and tax number", icon: "i-lucide-building-2" },
+					{ hash: "#logo", label: "Logo", icon: "i-lucide-image" },
+					{ hash: "#contact", label: "Contact", icon: "i-lucide-phone" },
 					{ hash: "#address", label: "Address", icon: "i-lucide-map-pin" },
 					{ hash: "#bank-accounts", label: "Bank accounts", icon: "i-lucide-landmark" },
 					{ hash: "#signatures", label: "Signatures", icon: "i-lucide-pen-line" },
-					{ hash: "#defaults", label: "Defaults", icon: "i-lucide-sliders-horizontal" }
+					{ hash: "#currency", label: "Currency", icon: "i-lucide-coins" },
+					{ hash: "#defaults", label: "New documents", icon: "i-lucide-file-plus" },
+					{ hash: "#fiscal-year", label: "Fiscal year", icon: "i-lucide-calendar-range" }
 				]
 			},
 			{
@@ -160,8 +164,9 @@ export const NAV: NavBlock[] = [
 				icon: "i-lucide-files",
 				group: THIS_BUSINESS,
 				sections: [
-					{ hash: "#footer-notes", label: "Notes", icon: "i-lucide-file-text" },
-					{ hash: "#defaults", label: "Defaults", icon: "i-lucide-sliders-horizontal" }
+					{ hash: "#prepared-by", label: "Prepared by", icon: "i-lucide-pen-line" },
+					{ hash: "#invoice-note", label: "Invoice note", icon: "i-lucide-receipt-text" },
+					{ hash: "#quote-note", label: "Quote note", icon: "i-lucide-file-text" }
 				]
 			},
 			{
@@ -190,7 +195,7 @@ export const NAV: NavBlock[] = [
 				keywords: "password encryption lock",
 				group: THIS_BUSINESS,
 				sections: [
-					{ hash: "#encryption", label: "Database", icon: "i-lucide-database" },
+					{ hash: "#encryption", label: "Database encryption", icon: "i-lucide-database" },
 					{ hash: "#pdf-protection", label: "PDF protection", icon: "i-lucide-file-text" }
 				]
 			},

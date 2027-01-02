@@ -125,6 +125,12 @@
 	/* Hide the native scrollbar entirely so it reserves no layout width. */
 	.overlay-scroll-viewport {
 		scrollbar-width: none;
+		/* Rounded like the sidebar cards it scrolls (`rounded-xl`, inside a
+			`px-2` gutter), so a card cut off by an edge still ends in card
+			corners. The gutter itself is clipped; the thumb sits outside this. */
+		clip-path: inset(0 0.5rem round var(--radius-xl));
+		/* A row scrolled into view (Tab, opening a group) stops clear of the corners. */
+		scroll-padding-block: var(--radius-xl);
 	}
 	.overlay-scroll-viewport::-webkit-scrollbar {
 		width: 0;

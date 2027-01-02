@@ -56,8 +56,9 @@
 					</button>
 				</div>
 
-				<!-- Wider than the cards by the gutter on each side, so their shadows
-					aren't cut off and the scroll thumb sits beside them. -->
+				<!-- Wider than the cards by the gutter on each side, so the scroll
+					thumb sits beside them. OverlayScrollbar clips to the cards' width
+					and corners: keep px-2 and rounded-xl in step with it. -->
 				<OverlayScrollbar class="flex-1 min-h-0 -mx-2">
 					<nav ref="navEl" class="px-2 pb-1 flex flex-col gap-2" aria-label="Main">
 						<div v-for="blocks in ISLANDS" :key="blocks[0]!.key" class="p-[3px]" :class="CARD">
